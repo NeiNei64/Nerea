@@ -873,7 +873,7 @@
 
         <div id="configtab-example" class="configtab-content p-4 hidden">
           <h3 class="text-lg font-bold mb-1" data-eu="Txantiloiak, trastornoaren arabera" data-fr="Modèles par trouble">Txantiloiak</h3>
-          <p class="text-sm text-gray-500 mb-3" data-eu="Hemengo aldaketak profil bat berriro markatzean aplikatzen dira; ez dute ikasleen zerrendarik aldatzen." data-fr="Les changements s'appliquent quand vous cochez un profil ; ils ne modifient pas les listes déjà en place.">Txantiloiak.</p>
+          <p class="text-sm text-gray-500 mb-3" data-eu="Hemengo aldaketak berehala aplikatzen dira profil hori duten ikasleetan. Ikasle batean eskuz aldatu duzuna errespetatzen da." data-fr="Les changements s'appliquent tout de suite aux élèves qui ont ce profil. Ce que vous avez modifié chez un élève est conservé.">Txantiloiak.</p>
           <div id="catalogList" class="space-y-2 mb-3"></div>
           <button type="button" id="downloadExamplesBtn" class="px-4 py-2 mb-6 bg-blue-600 text-white rounded text-sm font-semibold min-h-[44px]">⬇️ <span data-eu="Adibideak deskargatu" data-fr="Télécharger les exemples">Adibideak deskargatu</span></button>
           <h3 class="text-lg font-bold mb-1" data-eu="Kopia anonimoak" data-fr="Copies anonymes">Kopia anonimoak</h3>
@@ -964,7 +964,7 @@
 /* =================================================================
    VERSIONADO Y MIGRACIÓN
    ================================================================= */
-const APP_VERSION = '6.12.0';
+const APP_VERSION = '6.13.0';
 const STORAGE_VERSION_KEY = 'aesh_app_version';
 const savedVersion = localStorage.getItem(STORAGE_VERSION_KEY);
 
@@ -1056,7 +1056,8 @@ const I18N = {
     backupNever: "Oraindik ez da babeskopiarik erregistratu gailu honetan.",
     backupOld: "Azken babeskopia duela {n} egun egin zen.",
     addItem: "Gehitu",
-    confirmDeleteTemplate: "Txantiloi hau ezabatu?",
+    confirmDeleteTemplate: "Txantiloi hau ezabatu? Profil hori duten ikasleen erregistrotik ere kenduko da.",
+    templateUsers: "Profil hau duten ikasleak: {n}",
     exampleLabel: "Adibidea",
     openExample: "Ireki",
     noExamples: "Oraindik ez dago adibiderik.",
@@ -1228,7 +1229,8 @@ const I18N = {
     backupNever: "Aucune sauvegarde n'est encore enregistrée sur cet appareil.",
     backupOld: "La dernière sauvegarde date d'il y a {n} jours.",
     addItem: "Ajouter",
-    confirmDeleteTemplate: "Supprimer ce modèle ?",
+    confirmDeleteTemplate: "Supprimer ce modèle ? Il sera aussi retiré du registre des élèves qui ont ce profil.",
+    templateUsers: "Élèves avec ce profil : {n}",
     exampleLabel: "Exemple",
     openExample: "Ouvrir",
     noExamples: "Aucun exemple pour l'instant.",
@@ -1888,6 +1890,79 @@ document.getElementById('profileList').addEventListener('change', e => {
   renderProfile();
 });
 
+/* ---------- las plantillas se reflejan en los alumnos con ese perfil ----------
+   Solo se tocan casillas que siguen igual que en la plantilla: lo que se haya
+   modificado o borrado en un alumno se respeta. */
+const studentsWithProfile = id => Object.keys(studentInfo).filter(k => (studentInfo[k].profile || []).includes(id));
+const samePair = (o, k, pair) => o.eu[k].findIndex((e, i) => e === pair[0] && o.fr[k][i] === pair[1]);
+
+function addToStudent(o, id, k, [eu, fr]) {
+  o.auto = o.auto || {};
+  const auto = o.auto[k] = o.auto[k] || {};
+  const i = o.eu[k].findIndex((e, n) => e.trim().toLowerCase() === eu.trim().toLowerCase() || o.fr[k][n].trim().toLowerCase() === fr.trim().toLowerCase());
+  if (i === -1) { o.eu[k].push(eu); o.fr[k].push(fr); auto[eu] = [id]; return true; }
+  if (auto[o.eu[k][i]] && !auto[o.eu[k][i]].includes(id)) { auto[o.eu[k][i]].push(id); return true; }
+  return false;
+}
+function removeFromStudent(o, id, k, eu) {
+  const auto = o.auto && o.auto[k];
+  if (!auto || !auto[eu] || !auto[eu].includes(id)) return false;
+  auto[eu] = auto[eu].filter(x => x !== id);
+  if (!auto[eu].length) {   // ningún otro perfil la usa
+    delete auto[eu];
+    const i = o.eu[k].indexOf(eu);
+    if (i > -1) { o.eu[k].splice(i, 1); o.fr[k].splice(i, 1); }
+    if (o.fav && o.fav[k]) o.fav[k] = o.fav[k].filter(v => v !== eu);
+  }
+  return true;
+}
+// oldPair = null: nueva · newPair = null: borrada · las dos: modificada
+function propagateTemplate(id, k, oldPair, newPair) {
+  studentsWithProfile(id).forEach(key => {
+    const o = optionsOf(key);
+    let changed = false;
+    if (!oldPair) changed = addToStudent(o, id, k, newPair);
+    else if (!newPair) changed = removeFromStudent(o, id, k, oldPair[0]);
+    else {
+      const i = samePair(o, k, oldPair);
+      if (i === -1) return;
+      const owners = o.auto && o.auto[k] && o.auto[k][oldPair[0]];
+      const clash = o.eu[k].some((e, n) => n !== i && (e === newPair[0] || o.fr[k][n] === newPair[1]));
+      if ((owners && owners.some(x => x !== id)) || clash) {
+        removeFromStudent(o, id, k, oldPair[0]);
+        addToStudent(o, id, k, newPair);
+      } else {
+        const fav = o.fav && (o.fav[k] || []).includes(oldPair[0]);
+        o.eu[k][i] = newPair[0]; o.fr[k][i] = newPair[1];
+        if (owners) { o.auto[k][newPair[0]] = owners; if (newPair[0] !== oldPair[0]) delete o.auto[k][oldPair[0]]; }
+        if (fav) o.fav[k] = o.fav[k].map(v => v === oldPair[0] ? newPair[0] : v);
+      }
+      changed = true;
+    }
+    if (!changed) return;
+    moveOtherLast(o, k);
+    o.updatedAt = Date.now();
+  });
+  saveStudentOptions();
+}
+// Pone al día los cambios de plantillas hechos antes de esta versión
+function syncTemplates() {
+  Object.keys(studentInfo).forEach(key => {
+    const ids = studentInfo[key].profile || [];
+    if (!ids.length) return;
+    const o = optionsOf(key);
+    ids.forEach(id => PHASES.forEach(k => {
+      catalog.items[id][k].filter(p => !BASE_CATALOG[id][k].some(b => b[0] === p[0] && b[1] === p[1]))
+        .forEach(p => addToStudent(o, id, k, p));
+      Object.keys((o.auto && o.auto[k]) || {}).forEach(eu => {
+        if (o.auto[k][eu].includes(id) && !catalog.items[id][k].some(p => p[0] === eu)) removeFromStudent(o, id, k, eu);
+      });
+      moveOtherLast(o, k);
+    }));
+  });
+  saveStudentOptions();
+}
+
 /* ---------- catálogo en la pestaña Ejemplos ---------- */
 let catalogEdit = null;   // { id, phase, index }
 let openProfiles = new Set();
@@ -1895,7 +1970,8 @@ function renderCatalog() {
   const root = document.getElementById('catalogList');
   const li = lang === 'eu' ? 0 : 1;
   root.innerHTML = Object.keys(PROFILE_NAMES).map(id => `<details class="border rounded" data-id="${id}" ${openProfiles.has(id) ? 'open' : ''}>
-    <summary class="p-3 font-semibold text-sm cursor-pointer">${escapeHtml(PROFILE_NAMES[id][lang])}</summary>
+    <summary class="p-3 font-semibold text-sm cursor-pointer">${escapeHtml(PROFILE_NAMES[id][lang])}
+      <span class="block text-xs font-normal text-gray-500">${t('templateUsers').replace('{n}', studentsWithProfile(id).filter(k => !isExample(k)).length)}</span></summary>
     <div class="px-3 pb-3 space-y-3">${PHASES.map(k => `<div data-phase="${k}">
       <div class="flex items-center justify-between gap-2"><span class="text-xs font-bold text-gray-600">${phaseLabel(k)}</span>
         <button type="button" data-act="add" class="text-xs bg-indigo-100 text-indigo-700 px-2 py-1 rounded min-h-[36px]">+ ${t('addItem')}</button></div>
@@ -1912,7 +1988,8 @@ document.getElementById('catalogList').addEventListener('click', e => {
   const row = b.closest('[data-index]'), index = row ? +row.dataset.index : null;
   if (b.dataset.act === 'del') {
     if (!confirm(t('confirmDeleteTemplate') + '\n' + catalog.items[id][phase][index][lang === 'eu' ? 0 : 1])) return;
-    catalog.items[id][phase].splice(index, 1); saveCatalog(); renderCatalog();
+    const [removed] = catalog.items[id][phase].splice(index, 1);
+    saveCatalog(); propagateTemplate(id, phase, removed, null); renderCatalog();
     return;
   }
   catalogEdit = { id, phase, index };
@@ -1925,8 +2002,9 @@ function saveCatalogItem(val, val2) {
   if (index !== null && val2 === list[index][0] && val2 === list[index][1]) val2 = '';
   const pair = lang === 'eu' ? [val, val2 || val] : [val2 || val, val];
   if (list.some((p, i) => i !== index && (p[0] === pair[0] || p[1] === pair[1]))) { alert(t('optionExists')); return; }
+  const before = index === null ? null : list[index];
   index === null ? list.push(pair) : (list[index] = pair);
-  saveCatalog(); renderCatalog();
+  saveCatalog(); propagateTemplate(id, phase, before, pair); renderCatalog();
 }
 document.getElementById('downloadExamplesBtn').onclick = () => {
   const data = { type: 'nereapp-examples', version: APP_VERSION, exportedAt: new Date().toISOString(), profiles: PROFILE_NAMES, catalog };
@@ -2039,8 +2117,10 @@ function rankOptions(student, k) {
     const fr = o.fr[k][i];
     const used = mine.filter(inc => (inc[k] || []).some(v => v === eu || v === fr)).length;
     const fav = !!(o.fav && o.fav[k] && o.fav[k].includes(eu));
-    const added = (o.auto && o.auto[k] && o.auto[k][eu]) || !defaultOptions.eu[k].includes(eu);
-    return { i, fav, used, added: added ? 1 : 0, other: isOther(eu) };
+    const inBase = Object.values(BASE_CATALOG).some(c => c[k].some(p => p[0] === eu));
+    const own = !inBase && !defaultOptions.eu[k].includes(eu);
+    const added = own ? 2 : (o.auto && o.auto[k] && o.auto[k][eu]) || inBase ? 1 : 0;
+    return { i, fav, used, added, other: isOther(eu) };
   }).sort((a, b) => a.other - b.other || b.fav - a.fav || b.used - a.used || b.added - a.added || a.i - b.i);
 }
 function toggleFavourite(student, k, i) {
@@ -4565,6 +4645,7 @@ async function mergeBackup(data) {
   }
   ensureStudentData();
   upgradeProfiles();
+  if (inCat) syncTemplates();
 
   if (Array.isArray(data.slots) && data.slots.length > 0) {
     const existing = new Set((slots || []).map(s => slotsToValue(s)));
@@ -5459,6 +5540,7 @@ function wizardFinish() {
   runMigrations(savedVersion, APP_VERSION);
   ensureStudentData();   // cada alumno existente recibe su propia copia de las opciones
   upgradeProfiles();
+  if (!localStorage.getItem('aesh_templates_synced')) { syncTemplates(); localStorage.setItem('aesh_templates_synced', '1'); }
   if (isExample(activeStudent)) setActiveStudent(null);
   sortStudents();
   applyLang();
