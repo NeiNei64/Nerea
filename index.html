@@ -462,6 +462,7 @@
       <input type="text" id="mainTitle" class="text-lg md:text-2xl font-bold text-indigo-700 bg-transparent border-b-2 border-indigo-200 focus:outline-none focus:border-indigo-600 flex-1 min-w-0" value="NereApp">
     </div>
     <div class="flex gap-2 flex-wrap">
+      <button type="button" id="helpBtn" onclick="openHelp()" class="px-3 py-2 bg-white border rounded text-sm font-semibold text-gray-700 hover:bg-gray-50 min-h-[44px]" data-eu="❓ Laguntza" data-fr="❓ Aide">❓ Laguntza</button>
       <button id="langBtn" class="px-3 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700 text-sm font-semibold">FR</button>
     </div>
   </header>
@@ -921,6 +922,17 @@
   </main>
 </div>
 
+<!-- AYUDA -->
+<div id="helpModal" class="fixed inset-0 bg-black bg-opacity-60 hidden items-center justify-center p-4 no-print" style="z-index:70" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="bg-white rounded-lg w-full max-w-md shadow-xl flex flex-col" style="max-height:85vh">
+    <h3 id="helpTitle" class="font-bold text-lg text-indigo-800 p-4 border-b bg-indigo-50" data-eu="❓ Laguntza" data-fr="❓ Aide">❓ Laguntza</h3>
+    <div id="helpBody" class="p-3" style="overflow-y:auto"></div>
+    <div class="p-3 border-t">
+      <button type="button" onclick="closeHelp()" class="w-full px-4 py-2 bg-indigo-600 text-white rounded font-semibold min-h-[44px]" data-eu="Itxi" data-fr="Fermer">Itxi</button>
+    </div>
+  </div>
+</div>
+
 <!-- WIZARD PRIMER USO -->
 <div id="wizardModal" class="fixed inset-0 bg-black bg-opacity-60 hidden items-center justify-center z-50 p-4 no-print">
   <div class="bg-white rounded-lg w-full max-w-md shadow-xl overflow-hidden">
@@ -964,7 +976,7 @@
 /* =================================================================
    VERSIONADO Y MIGRACIÓN
    ================================================================= */
-const APP_VERSION = '6.13.0';
+const APP_VERSION = '6.14.0';
 const STORAGE_VERSION_KEY = 'aesh_app_version';
 const savedVersion = localStorage.getItem(STORAGE_VERSION_KEY);
 
@@ -5490,6 +5502,7 @@ function renderWizardStep() {
       <p class="text-sm text-gray-600 mb-4">${t('wizardStep3Desc')}</p>
       <input type="text" id="wizardStudentName" class="w-full border rounded px-3 py-2 mb-3" placeholder="${t('studentNamePlaceholder')}">
       <button onclick="wizardFinish()" class="w-full px-4 py-3 bg-indigo-600 text-white rounded font-semibold">${t('wizardFinish')}</button>
+      <button type="button" onclick="openHelp()" class="w-full mt-2 py-2 text-indigo-700 underline text-sm font-semibold min-h-[44px]">${lang === 'eu' ? '❓ Nola erabiltzen da?' : '❓ Comment ça marche ?'}</button>
     `;
     nextBtn.textContent = t('wizardFinish');
     nextBtn.onclick = wizardFinish;
@@ -5532,6 +5545,59 @@ function wizardFinish() {
   }
   closeWizard();
 }
+
+/* =================================================================
+   AYUDA (preguntas cortas en el idioma elegido)
+   ================================================================= */
+const HELP = {
+  eu: [
+    ['Nola gehitu ikasle bat?', 'Hasieran, sakatu «+ Ikaslea». Gero, ikaslearen fitxan, ireki «🧩 Profila / Beharrak» eta markatu dagokiona.'],
+    ['Nola erregistratu gorabehera bat?', 'Sakatu «Egunerokoaren erregistroa» eta aukeratu ikaslea, edo ikaslearen fitxan «+ Gorabehera». Aukeratu ordutegia, eragilea, jokabidea eta esku-hartzea, eta sakatu «✓ Gorde gorabehera».'],
+    ['Non daude beste aukerak?', 'Sakatu «Denak ikusi». «Bestelakoa» markatuta, nahi baduzu, zer den idatz dezakezu.'],
+    ['Astirik ez dut orain', 'Aukeratu ordutegia eta sakatu «⚡ Geroago osatu». Gero, ikaslearen historian, sakatu «Osatu».'],
+    ['Nola aldatu zerrenda edo jarri gogokoak?', 'Sakatu «✏️ Zerrenda aldatu»: ☆ gogoko egiteko, ✏️ aldatzeko, ✕ ezabatzeko. «+ Pertsonalizatu» botoiak aukera berri bat gehitzen du. Ikasle horri bakarrik eragiten dio.'],
+    ['Txantiloia edo ikaslearen zerrenda?', 'Ikaslearen zerrendan egindako aldaketa harentzat bakarrik da. Txantiloia («Konfigurazioa → Adibideak») aldatzen baduzu, profil hori duten ikasleetara ere iristen da; ikasle batean zuk aldatutakoa errespetatzen da.'],
+    ['Nola egin PDF bat?', 'Ikaslearen fitxan, sakatu «💾 PDF». Aurretik, osatu zain dauden gorabeherak. Profila ez da agertzen, baina zure oharrak eta aukerak bai.'],
+    ['Nola gorde edo beste gailu batera eraman datuak?', '«Konfigurazioa → Babeskopia → Babeskopia osoa deskargatu». Beste gailuan, leku berean, sakatu «Babeskopia kargatu».'],
+    ['Eta pribatutasuna?', 'Datuak gailu honetan gordetzen dira. Babeskopia osoak osasun-datuak ditu: ez partekatu edonola. Aplikazioa erakusteko, erabili kopia anonimoa («Konfigurazioa → Adibideak») eta berrikusi aurretik.']
+  ],
+  fr: [
+    ['Comment ajouter un élève ?', 'Sur l\'accueil, touchez « + Élève ». Puis, dans sa fiche, ouvrez « 🧩 Profil / Besoins » et cochez ce qui le concerne.'],
+    ['Comment noter un incident ?', 'Touchez « Registre quotidien » et choisissez l\'élève, ou « + Incident » dans sa fiche. Choisissez le créneau, le déclencheur, le comportement et l\'intervention, puis « ✓ Enregistrer l\'incident ».'],
+    ['Où sont les autres options ?', 'Touchez « Voir tout ». Si vous cochez « Autre », vous pouvez préciser, sans obligation.'],
+    ['Je n\'ai pas le temps maintenant', 'Choisissez le créneau et touchez « ⚡ Compléter plus tard ». Ensuite, dans l\'historique de l\'élève, touchez « Compléter ».'],
+    ['Comment modifier la liste ou mettre en favori ?', 'Touchez « ✏️ Modifier la liste » : ☆ pour le favori, ✏️ pour modifier, ✕ pour supprimer. « + Personnaliser » ajoute une option. Cela ne concerne que cet élève.'],
+    ['Modèle ou liste de l\'élève ?', 'Un changement dans la liste d\'un élève ne vaut que pour lui. Un changement dans un modèle (« Configuration → Exemples ») atteint aussi les élèves qui ont ce profil ; ce que vous avez modifié chez un élève est respecté.'],
+    ['Comment faire un PDF ?', 'Dans la fiche de l\'élève, touchez « 💾 PDF ». Complétez d\'abord les incidents en attente. Le profil n\'y figure pas, mais vos notes et vos options, oui.'],
+    ['Comment sauvegarder ou changer d\'appareil ?', '« Configuration → Sauvegarde → Télécharger la sauvegarde complète ». Sur l\'autre appareil, au même endroit, touchez « Charger une sauvegarde ».'],
+    ['Et la confidentialité ?', 'Les données restent sur cet appareil. La sauvegarde complète contient des données de santé : ne la partagez pas librement. Pour montrer l\'application, utilisez une copie anonyme (« Configuration → Exemples ») et relisez-la avant.']
+  ]
+};
+
+function openHelp() {
+  const body = document.getElementById('helpBody');
+  body.textContent = '';
+  HELP[lang].forEach(([q, a]) => {
+    const d = document.createElement('details');
+    d.className = 'border-b';
+    const s = document.createElement('summary');
+    s.className = 'font-semibold text-sm text-gray-800 cursor-pointer py-3';
+    s.textContent = q;
+    const par = document.createElement('p');
+    par.className = 'text-sm text-gray-600 pb-3';
+    par.textContent = a;
+    d.append(s, par);
+    body.appendChild(d);
+  });
+  document.getElementById('helpModal').classList.remove('hidden');
+  document.getElementById('helpModal').classList.add('flex');
+}
+function closeHelp() {
+  document.getElementById('helpModal').classList.add('hidden');
+  document.getElementById('helpModal').classList.remove('flex');
+}
+document.getElementById('helpModal').addEventListener('click', e => { if (e.target.id === 'helpModal') closeHelp(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeHelp(); });
 
 /* =================================================================
    INIT + SERVICE WORKER
