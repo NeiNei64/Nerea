@@ -542,14 +542,15 @@
             <div id="studentDetailMeta" class="text-xs text-gray-500 mt-1"></div>
           </div>
           <div class="flex gap-1">
-            <button onclick="openIncidentForm(activeStudent)" class="px-3 py-2 bg-emerald-100 text-emerald-800 rounded-lg font-bold text-sm hover:bg-emerald-200 flex items-center gap-1 min-h-[44px]">
-              <span>+</span> <span data-eu="Gorabehera" data-fr="Incident">Gorabehera</span>
-            </button>
             <button id="changeStudentBtn" class="icon-btn bg-gray-100 rounded-lg text-gray-700 hover:bg-gray-200" title="Cambiar">
               <span class="text-lg leading-none">👤</span>
             </button>
           </div>
         </div>
+        <button type="button" id="studentRecordBtn" onclick="openIncidentForm(activeStudent)" class="w-full mt-3 px-4 py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-md flex items-center justify-center gap-2 transition-transform active:scale-95 no-print" style="min-height:60px">
+          <span class="text-2xl" aria-hidden="true">✍️</span>
+          <span class="text-lg" data-eu="+ Erregistroa" data-fr="+ Registre">+ Erregistroa</span>
+        </button>
         <details id="profileBox" class="mt-3 no-print">
           <summary>
             <span style="font-size:1.8rem" aria-hidden="true">🧩</span>
@@ -883,7 +884,7 @@
         </div>
 
         <div id="configtab-example" class="configtab-content p-4 hidden">
-          <h3 class="text-lg font-bold mb-1" data-eu="Txantiloiak, trastornoaren arabera" data-fr="Modèles par trouble">Txantiloiak</h3>
+          <h3 class="text-lg font-bold mb-1" data-eu="Txantiloiak, nahasmenduaren arabera" data-fr="Modèles par trouble">Txantiloiak</h3>
           <p class="text-sm text-gray-500 mb-3" data-eu="Hemengo aldaketak berehala aplikatzen dira profil hori duten ikasleetan. Ikasle batean eskuz aldatu duzuna errespetatzen da." data-fr="Les changements s'appliquent tout de suite aux élèves qui ont ce profil. Ce que vous avez modifié chez un élève est conservé.">Txantiloiak.</p>
           <div id="catalogList" class="space-y-2 mb-6"></div>
           <h3 class="text-lg font-bold mb-1" data-eu="Kopia anonimoak" data-fr="Copies anonymes">Kopia anonimoak</h3>
@@ -985,7 +986,7 @@
 /* =================================================================
    VERSIONADO Y MIGRACIÓN
    ================================================================= */
-const APP_VERSION = '6.15.0';
+const APP_VERSION = '6.16.0';
 const STORAGE_VERSION_KEY = 'aesh_app_version';
 const savedVersion = localStorage.getItem(STORAGE_VERSION_KEY);
 
@@ -5545,7 +5546,7 @@ function wizardFinish() {
 const HELP = {
   eu: [
     ['Nola gehitu ikasle bat?', 'Hasieran, sakatu «+ Ikaslea». Gero, ikaslearen fitxan, ireki «🧩 Profila / Beharrak» eta markatu dagokiona.'],
-    ['Nola erregistratu gorabehera bat?', 'Sakatu «Egunerokoaren erregistroa» eta aukeratu ikaslea, edo ikaslearen fitxan «+ Gorabehera». Aukeratu ordutegia, eragilea, jokabidea eta esku-hartzea, eta sakatu «✓ Gorde gorabehera».'],
+    ['Nola erregistratu gorabehera bat?', 'Sakatu «Egunerokoaren erregistroa» eta aukeratu ikaslea, edo ikaslearen fitxan «+ Erregistroa». Aukeratu ordutegia, eragilea, jokabidea eta esku-hartzea, eta sakatu «✓ Gorde gorabehera».'],
     ['Non daude beste aukerak?', 'Sakatu «Denak ikusi». «Bestelakoa» markatuta, nahi baduzu, zer den idatz dezakezu.'],
     ['Astirik ez dut orain', 'Aukeratu ordutegia eta sakatu «⚡ Geroago osatu». Gero, ikaslearen historian, sakatu «Osatu».'],
     ['Nola aldatu zerrenda edo jarri gogokoak?', 'Sakatu «✏️ Zerrenda aldatu»: ☆ gogoko egiteko, ✏️ aldatzeko, ✕ ezabatzeko. «+ Pertsonalizatu» botoiak aukera berri bat gehitzen du. Ikasle horri bakarrik eragiten dio.'],
@@ -5556,7 +5557,7 @@ const HELP = {
   ],
   fr: [
     ['Comment ajouter un élève ?', 'Sur l\'accueil, touchez « + Élève ». Puis, dans sa fiche, ouvrez « 🧩 Profil / Besoins » et cochez ce qui le concerne.'],
-    ['Comment noter un incident ?', 'Touchez « Registre quotidien » et choisissez l\'élève, ou « + Incident » dans sa fiche. Choisissez le créneau, le déclencheur, le comportement et l\'intervention, puis « ✓ Enregistrer l\'incident ».'],
+    ['Comment noter un incident ?', 'Touchez « Registre quotidien » et choisissez l\'élève, ou « + Registre » dans sa fiche. Choisissez le créneau, le déclencheur, le comportement et l\'intervention, puis « ✓ Enregistrer l\'incident ».'],
     ['Où sont les autres options ?', 'Touchez « Voir tout ». Si vous cochez « Autre », vous pouvez préciser, sans obligation.'],
     ['Je n\'ai pas le temps maintenant', 'Choisissez le créneau et touchez « ⚡ Compléter plus tard ». Ensuite, dans l\'historique de l\'élève, touchez « Compléter ».'],
     ['Comment modifier la liste ou mettre en favori ?', 'Touchez « ✏️ Modifier la liste » : ☆ pour le favori, ✏️ pour modifier, ✕ pour supprimer. « + Personnaliser » ajoute une option. Cela ne concerne que cet élève.'],
