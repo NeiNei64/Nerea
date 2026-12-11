@@ -769,7 +769,7 @@ details.filters > summary { color: var(--primary); }
   <aside id="sidebar" class="no-print" aria-label="NereApp">
     <button type="button" id="homeBtn" class="side-brand" aria-label="NereApp">
       <span class="mark"><span class="ico" data-icon="logo"></span></span>
-      <span><b>NereApp</b><span class="sub" data-eu="Eguneroko gorabeherak" data-fr="Incidents quotidiens">Eguneroko gorabeherak</span></span>
+      <span><b>NereApp</b><span class="sub" data-eu="Eguneroko erregistroak" data-fr="Incidents quotidiens">Eguneroko erregistroak</span></span>
     </button>
     <div class="side-search">
       <span class="ico" data-icon="search"></span>
@@ -818,7 +818,7 @@ details.filters > summary { color: var(--primary); }
         <div class="flex gap-2 flex-wrap">
           <button id="editStudentsBtn" type="button" class="btn-ghost"><span class="ico" data-icon="pencil"></span><span data-eu="Editatu" data-fr="Modifier">Editatu</span></button>
           <button id="addStudentHomeBtn" type="button" class="btn-ghost"><span class="ico" data-icon="plus"></span><span data-eu="Ikaslea" data-fr="Élève">Ikaslea</span></button>
-          <button type="button" onclick="openIncidentForm(null)" class="btn-primary"><span class="ico" data-icon="plus"></span><span data-eu="Gorabehera berria" data-fr="Nouvel incident">Gorabehera berria</span></button>
+          <button type="button" onclick="openIncidentForm(null)" class="btn-primary"><span class="ico" data-icon="plus"></span><span data-eu="Erregistro berria" data-fr="Nouvel incident">Erregistro berria</span></button>
         </div>
       </div>
 
@@ -864,10 +864,10 @@ details.filters > summary { color: var(--primary); }
             <div id="studentDetailMeta"></div>
           </div>
           <button type="button" id="changeStudentBtn" class="btn-ghost"><span class="ico" data-icon="users"></span><span data-eu="Ikasleak" data-fr="Élèves">Ikasleak</span></button>
-          <button type="button" id="studentRecordBtn" onclick="openIncidentForm(activeStudent)" class="btn-primary"><span class="ico" data-icon="plus"></span><span data-eu="Gorabehera berria" data-fr="Nouvel incident">Gorabehera berria</span></button>
+          <button type="button" id="studentRecordBtn" onclick="openIncidentForm(activeStudent)" class="btn-primary"><span class="ico" data-icon="plus"></span><span data-eu="Erregistro berria" data-fr="Nouvel incident">Erregistro berria</span></button>
         </div>
         <div class="sh-kpis">
-          <div class="sh-kpi"><div class="n" id="shKpiTotal">0</div><div class="l" data-eu="Gorabehera guztira" data-fr="Incidents au total">Gorabehera guztira</div></div>
+          <div class="sh-kpi"><div class="n" id="shKpiTotal">0</div><div class="l" data-eu="Erregistro guztira" data-fr="Incidents au total">Erregistro guztira</div></div>
           <div class="sh-kpi"><div class="n" id="shKpi30">0</div><div class="l" data-eu="Azken 30 egunetan" data-fr="Sur 30 jours">Azken 30 egunetan</div></div>
           <div class="sh-kpi"><div class="n t" id="shKpiEff">—</div><div class="l" data-eu="Esku-hartze eraginkorrak" data-fr="Interventions efficaces">Esku-hartze eraginkorrak</div></div>
           <div class="sh-kpi"><div class="n" id="shKpiDocs">0</div><div class="l" data-eu="Dokumentuak" data-fr="Documents">Dokumentuak</div></div>
@@ -901,11 +901,11 @@ details.filters > summary { color: var(--primary); }
         <div class="dash-grid">
           <section class="card dash-chart">
             <div class="dash-head">
-              <h3 class="card-title"><span class="ico" data-icon="chart"></span><span data-eu="Gorabeherak denboran zehar" data-fr="Évolution des incidents">Gorabeherak denboran zehar</span></h3>
+              <h3 class="card-title"><span class="ico" data-icon="chart"></span><span data-eu="Erregistroak denboran zehar" data-fr="Évolution des incidents">Erregistroak denboran zehar</span></h3>
               <span class="text-xs" style="color:var(--muted)" data-eu="Azken 10 asteak" data-fr="10 dernières semaines">Azken 10 asteak</span>
             </div>
             <div class="ov-legend">
-              <span><i style="background:#1d6fb8"></i><span data-eu="Gorabeherak" data-fr="Incidents">Gorabeherak</span></span>
+              <span><i style="background:#1d6fb8"></i><span data-eu="Erregistroak" data-fr="Incidents">Erregistroak</span></span>
               <span><i style="background:#0e9f8e"></i><span data-eu="Funtzionatu duten esku-hartzeak" data-fr="Interventions réussies">Funtzionatu duten esku-hartzeak</span></span>
             </div>
             <div id="ovChartWrap" class="ov-chart"><canvas id="ovChart"></canvas></div>
@@ -913,7 +913,7 @@ details.filters > summary { color: var(--primary); }
           </section>
           <section class="card dash-latest">
             <div class="dash-head">
-              <h3 class="card-title"><span class="ico" data-icon="note"></span><span data-eu="Azken gorabeherak" data-fr="Derniers incidents">Azken gorabeherak</span></h3>
+              <h3 class="card-title"><span class="ico" data-icon="note"></span><span data-eu="Azken erregistroak" data-fr="Derniers incidents">Azken erregistroak</span></h3>
               <button type="button" class="link-btn" onclick="switchSubtab('history')"><span data-eu="Guztiak" data-fr="Tout voir">Guztiak</span><span class="ico" data-icon="chev" style="width:16px;height:16px"></span></button>
             </div>
             <div id="ovLatest"></div>
@@ -974,7 +974,7 @@ details.filters > summary { color: var(--primary); }
         <div id="chartsEmptyState" class="bg-white rounded-lg shadow p-8 text-center hidden">
           <div class="text-5xl mb-3">📊</div>
           <p class="text-gray-600">
-            <span data-eu="Ikasle honek ez du gorabeherarik oraindik." data-fr="Cet élève n'a pas encore d'incidents.">Ikasle honek ez du gorabeherarik oraindik.</span>
+            <span data-eu="Ikasle honek ez du erregistrorik oraindik." data-fr="Cet élève n'a pas encore d'incidents.">Ikasle honek ez du erregistrorik oraindik.</span>
           </p>
         </div>
         <div id="chartsContent" class="hidden">
@@ -1003,11 +1003,11 @@ details.filters > summary { color: var(--primary); }
           <div class="bg-white rounded-lg shadow p-3 mb-3">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <h4 class="text-center font-semibold text-sm text-gray-700 mb-2" data-eu="Gorabeherak denboran zehar" data-fr="Incidents dans le temps">Gorabeherak denboran zehar</h4>
+                <h4 class="text-center font-semibold text-sm text-gray-700 mb-2" data-eu="Erregistroak denboran zehar" data-fr="Incidents dans le temps">Erregistroak denboran zehar</h4>
                 <div class="chart-box"><canvas id="evolutionChart"></canvas></div>
               </div>
               <div>
-                <h4 class="text-center font-semibold text-sm text-gray-700 mb-2" data-eu="Gorabeherak orduaren arabera" data-fr="Incidents par créneau">Gorabeherak orduaren arabera</h4>
+                <h4 class="text-center font-semibold text-sm text-gray-700 mb-2" data-eu="Erregistroak orduaren arabera" data-fr="Incidents par créneau">Erregistroak orduaren arabera</h4>
                 <div class="chart-box"><canvas id="slotChart"></canvas></div>
               </div>
               <div>
@@ -1016,7 +1016,7 @@ details.filters > summary { color: var(--primary); }
                 <ul id="blockLegend" class="mt-2 text-xs space-y-1"></ul>
               </div>
               <div>
-                <h4 class="text-center font-semibold text-sm text-gray-700 mb-2" data-eu="Gorabeherak ikasgaiaren arabera (Klasean)" data-fr="Incidents par matière (En classe)">Gorabeherak ikasgaiaren arabera (Klasean)</h4>
+                <h4 class="text-center font-semibold text-sm text-gray-700 mb-2" data-eu="Erregistroak ikasgaiaren arabera (Klasean)" data-fr="Incidents par matière (En classe)">Erregistroak ikasgaiaren arabera (Klasean)</h4>
                 <div class="chart-box"><canvas id="subjectChart"></canvas></div>
                 <ul id="subjectLegend" class="mt-2 text-xs space-y-1"></ul>
               </div>
@@ -1060,7 +1060,7 @@ details.filters > summary { color: var(--primary); }
     <section id="view-form" class="app-view hidden">
       <div class="bg-white rounded-lg shadow p-4">
         <div class="flex justify-between items-center mb-3">
-          <h2 class="text-lg font-bold" data-eu="Gorabehera berria" data-fr="Nouvel incident">Gorabehera berria</h2>
+          <h2 class="text-lg font-bold" data-eu="Erregistro berria" data-fr="Nouvel incident">Erregistro berria</h2>
         </div>
         
         <form id="incidentForm" class="space-y-4">
@@ -1152,7 +1152,7 @@ details.filters > summary { color: var(--primary); }
           
           <div class="save-bar flex gap-2 flex-wrap">
             <button type="submit" class="flex-1 md:flex-none px-6 py-3 bg-indigo-600 text-white font-bold rounded hover:bg-indigo-700 min-h-[44px]">
-              <span data-eu="✓ Gorde gorabehera" data-fr="✓ Enregistrer l'incident">✓ Gorde gorabehera</span>
+              <span data-eu="✓ Gorde erregistroa" data-fr="✓ Enregistrer l'incident">✓ Gorde erregistroa</span>
             </button>
             <button type="submit" id="quickSaveBtn" class="px-4 py-3 bg-amber-100 text-amber-800 border-2 border-amber-500 font-bold rounded min-h-[44px]" style="border-color:#f59e0b;background:#fef3c7;color:#92400e">
               <span data-eu="Geroago osatu" data-fr="Compléter plus tard">Geroago osatu</span>
@@ -1347,7 +1347,7 @@ details.filters > summary { color: var(--primary); }
   </div>
 </nav>
 
-<button type="button" id="fab" class="no-print" data-label-eu="Gorabehera berria" data-label-fr="Nouvel incident"><span class="ico" data-icon="plus"></span></button>
+<button type="button" id="fab" class="no-print" data-label-eu="Erregistro berria" data-label-fr="Nouvel incident"><span class="ico" data-icon="plus"></span></button>
 
 <div id="printView"></div>
 
@@ -1400,10 +1400,10 @@ function runMigrations(fromVersion, toVersion) {
    ================================================================= */
 const I18N = {
   eu: {
-    confirmDelete: "Ziur zaude gorabehera hau ezabatu nahi duzula?",
-    confirmDeleteStudent: "Ikasle hau ezabatu nahi duzu? (Bere gorabeherak mantenduko dira)",
+    confirmDelete: "Ziur zaude erregistro hau ezabatu nahi duzula?",
+    confirmDeleteStudent: "Ikasle hau ezabatu nahi duzu? (Bere erregistroak mantenduko dira)",
     confirmDeleteSubject: "Ikasgai hau ezabatu nahi duzu?",
-    noIncidents: "Ez dago gorabeherarik iragazki hauekin.",
+    noIncidents: "Ez dago erregistrorik iragazki hauekin.",
     noStudents: "Ez dago ikaslerik. Gehitu bat.",
     noSubjects: "Ez dago ikasgairik. Gehitu bat.",
     deleteBtn: "Ezabatu",
@@ -1413,11 +1413,11 @@ const I18N = {
     student: "Ikaslea",
     subject: "Ikasgaia",
     total: "Guztira",
-    report: "Gorabeheren txostena",
+    report: "Erregistroen txostena",
     generated: "Sortua",
     period: "Aldia",
     allPeriod: "Denbora guztia",
-    incident: "Gorabehera",
+    incident: "Erregistro",
     notes: "Oharrak",
     positiveEvolution: "Eboluzio positiboa",
     negativeEvolution: "Eboluzio negatiboa",
@@ -1459,8 +1459,8 @@ const I18N = {
     restoreError: "Errorea fitxategia irakurtzean.",
     invalidFile: "Fitxategiak ez du balio.",
     unsupportedFile: "Fitxategi mota ez da onartzen.",
-    incidentsSingular: "gorabehera",
-    incidentsPlural: "gorabehera",
+    incidentsSingular: "erregistro",
+    incidentsPlural: "erregistro",
     blockClass: "Klasea",
     blockBreak: "Atsedenaldia",
     blockPeri: "Periskolarra",
@@ -1477,8 +1477,8 @@ const I18N = {
     clearAllHint: "Ekintza hau EZIN DA DESEGIN. Idatzi EZABATU azpian baieztatzeko.",
     clearAllKeyword: "EZABATU",
     clearAllDone: "Datu-basea garbitu da.",
-    titleDefault: "NereApp - Eguneroko gorabeherak",
-    exampleConfirm: "Adibidea kargatu?\n\n• Ordutegia eta ikasgaiak beteko dira.\n• Ez da ikaslerik ezta gorabeherarik gehituko.\n• Uneko ordutegia eta ikasgaiak ordezkatuko dira.",
+    titleDefault: "NereApp - Eguneroko erregistroak",
+    exampleConfirm: "Adibidea kargatu?\n\n• Ordutegia eta ikasgaiak beteko dira.\n• Ez da ikaslerik ezta erregistrorik gehituko.\n• Uneko ordutegia eta ikasgaiak ordezkatuko dira.",
     resetScheduleConfirm: "Adibideko ordutegia ezarri? Uneko ordutegia ordezkatuko da. Ikasgaiak eta datu pertsonalak ez dira ukituko.",
     subjectsExampleBtn: "📋 Adibideko ikasgaiak kargatu",
     subjectsExampleConfirm: "Adibideko ikasgaiak kargatu? Uneko zerrenda ordezkatuko da.",
@@ -1512,7 +1512,7 @@ const I18N = {
     sizeLabel: "Tamaina",
     typeLabel: "Mota",
     dateLabel: "Data",
-    backupMerged: "Babeskopia bateratu egin da: {newInc} gorabehera berri, {newStu} ikasle berri, {newFiles} fitxategi berri.",
+    backupMerged: "Babeskopia bateratu egin da: {newInc} erregistro berri, {newStu} ikasle berri, {newFiles} fitxategi berri.",
     backupNoChanges: "Babeskopiak ez du datu berririk. Datuak berdin jarraitzen dute.",
     home: "Hasiera",
     config: "Konfigurazioa",
@@ -1520,8 +1520,8 @@ const I18N = {
     download: "⬇️ Deskargatu",
     openLink2: "🔗 Ireki esteka",
     delete: "✕ Ezabatu",
-    lastIncident: "Azken gorabehera",
-    noIncidentsYet: "Gorabeherarik gabe",
+    lastIncident: "Azken erregistroa",
+    noIncidentsYet: "Erregistrorik gabe",
     filesCount: "dokumentu",
     activeStudentSelected: "Ikasle aktiboa aukeratu da",
     selectStudentFirst: "Aukeratu ikasle bat lehenengo",
@@ -1538,7 +1538,7 @@ const I18N = {
     wizardFinish: "Amaitu",
     studentNamePlaceholder: "Ikaslearen izena",
     filterStudent: "Ikaslea",
-    backupUpdated: "Lehendik zeuden {n} gorabehera eguneratu dira (adib. esku-hartzeak funtzionatu duen ala ez).",
+    backupUpdated: "Lehendik zeuden {n} erregistro eguneratu dira (adib. esku-hartzeak funtzionatu duen ala ez).",
     workedYes: "Funtzionatu du",
     workedNo: "Ez du funtzionatu",
     classAll: "Guztiak",
@@ -1550,13 +1550,13 @@ const I18N = {
     noStudentsInClass: "Ez dago ikaslerik klase honetan.",
     courseEmpty: "Idatzi ikasturtearen izena.",
     courseSame: "Ikasturte hori aktibo dago jada. Idatzi beste izen bat (adib. {next}).",
-    courseConfirm: "Ikasturte berria: {course}\n\nKlase berriak ikasturte horri lotuko zaizkio. Aurreko ikasturteetako datuak (klaseak, gorabeherak, fitxategiak) ez dira galduko.\n\nJarraitu?",
+    courseConfirm: "Ikasturte berria: {course}\n\nKlase berriak ikasturte horri lotuko zaizkio. Aurreko ikasturteetako datuak (klaseak, erregistroak, fitxategiak) ez dira galduko.\n\nJarraitu?",
     manageCourses: "Ikasturteak kudeatu",
     courseModalTitle: "Ikasturteak",
     courseModalHelp: "Ikasturte baten izena alda dezakezu edo ezabatu (adibidez, akatsen bat badago).",
     courseTodayBadge: "oraingoa",
     courseStatClasses: "klase",
-    courseStatIncidents: "gorabehera",
+    courseStatIncidents: "erregistro",
     courseStatEss: "ESS fitxa",
     courseNoData: "daturik gabe",
     courseRenameTitle: "Izena aldatu",
@@ -1564,9 +1564,9 @@ const I18N = {
     courseRenamePrompt: "Ikasturtearen izen berria (adib. 2025-2026)",
     courseBadFormat: "Formatu baliogabea. Adibidea: 2025-2026",
     courseExists: "{course} ikasturtea badago jada eta daturik dauka. Aukeratu beste izen bat.",
-    courseRenameIncConfirm: "{from} ikasturteak {n} gorabehera ditu. {to} ikasturtera eramango dira, haien dataren urtea aldatuz.\n\nJarraitu?",
-    courseDeleteConfirm: "{course} ikasturtea ezabatu?\n\nEzabatuko dira:\n• {cls} klase-esleipen\n• {ess} ESS fitxa\n• {inc} gorabehera\n\nEkintza hau ezin da desegin.",
-    courseDeleteIncConfirm: "Azken baieztapena: {n} gorabehera behin betiko ezabatuko dira. Ziur zaude?",
+    courseRenameIncConfirm: "{from} ikasturteak {n} erregistro ditu. {to} ikasturtera eramango dira, haien dataren urtea aldatuz.\n\nJarraitu?",
+    courseDeleteConfirm: "{course} ikasturtea ezabatu?\n\nEzabatuko dira:\n• {cls} klase-esleipen\n• {ess} ESS fitxa\n• {inc} erregistro\n\nEkintza hau ezin da desegin.",
+    courseDeleteIncConfirm: "Azken baieztapena: {n} erregistro behin betiko ezabatuko dira. Ziur zaude?",
     courseTodayNote: "Gaurko ikasturtea da: zerrendan jarraituko du, baina daturik gabe.",
     prevPlaceholder: "Aurrekoa: {prev}",
     fileCorrupted: "Fitxategia hondatuta dago edo ezin da ireki.",
@@ -2154,7 +2154,7 @@ function applyLang() {
   });
     document.getElementById('newSubject').placeholder = lang === 'eu' ? 'Ikasgaia' : 'Matière';
   document.getElementById('linkNameInput').placeholder = lang === 'eu' ? 'Adib.: txosten psikopedagogikoa' : 'Ex. : bilan psychopédagogique';
-  document.title = lang === 'eu' ? 'NereApp - Gorabeherak' : 'NereApp - Incidents';
+  document.title = lang === 'eu' ? 'NereApp - Erregistroak' : 'NereApp - Incidents';
 
   buildCheckboxes();
   renderStudentsSelect();
@@ -3403,7 +3403,7 @@ function updateBreadcrumbs() {
     return;
   }
   if (currentView === 'form') {
-    el.innerHTML = `<button onclick="navigateTo('home')">${homeLbl}</button><span class="sep">›</span><span>${lang==='eu'?'Erregistratu gorabehera':'Enregistrer un incident'}</span>`;
+    el.innerHTML = `<button onclick="navigateTo('home')">${homeLbl}</button><span class="sep">›</span><span>${lang==='eu'?'Erregistro berria':'Enregistrer un incident'}</span>`;
     return;
   }
   el.innerHTML = '';
@@ -3613,7 +3613,7 @@ function resetForm() {
   const submitBtn = document.querySelector('#incidentForm button[type="submit"]');
   submitBtn.classList.remove('bg-green-600');
   submitBtn.classList.add('bg-indigo-600');
-  submitBtn.innerHTML = `<span data-eu="✓ Gorde gorabehera" data-fr="✓ Enregistrer l'incident">✓ Gorde gorabehera</span>`;
+  submitBtn.innerHTML = `<span data-eu="✓ Gorde erregistroa" data-fr="✓ Enregistrer l'incident">✓ Gorde erregistroa</span>`;
   applyLang();
 }
 
@@ -3683,7 +3683,7 @@ function editIncident(id) {
   const submitBtn = document.querySelector('#incidentForm button[type="submit"]');
   submitBtn.classList.remove('bg-indigo-600');
   submitBtn.classList.add('bg-green-600');
-  submitBtn.innerHTML = `<span data-eu="✓ Eguneratu gorabehera" data-fr="✓ Mettre à jour l'incident">✓ Eguneratu gorabehera</span>`;
+  submitBtn.innerHTML = `<span data-eu="✓ Eguneratu erregistroa" data-fr="✓ Mettre à jour l'incident">✓ Eguneratu erregistroa</span>`;
   applyLang();
   editingIncidentId = inc.id;
 }
@@ -3870,14 +3870,14 @@ function buildEfficacyHTML(list, opts) {
   const { items, months, unrated, rated } = computeEfficacy(list);
   if (!items.length) {
     return `<p class="text-sm text-gray-500">${LX(
-      'Oraindik ez da esku-hartzerik baloratu. Editatu gorabehera bat eta markatu ✅ Bai edo ❌ Ez.',
+      'Oraindik ez da esku-hartzerik baloratu. Editatu erregistro bat eta markatu ✅ Bai edo ❌ Ez.',
       'Aucune intervention évaluée pour le moment. Modifiez un incident et marquez ✅ Oui ou ❌ Non.')}</p>`;
   }
   const pct = r => Math.round(r * 100);
   const pool = items.filter(x => x.n >= 3).length ? items.filter(x => x.n >= 3) : items;
   const best = pool[0], worst = pool[pool.length - 1];
 
-  const progress = `<div style="font-size:12px;color:#4b5563;margin-bottom:8px;">📝 ${LX('Baloratutako gorabeherak','Incidents évalués')}: <b>${rated}/${rated + unrated}</b>${unrated ? ` — <span style="color:#b45309;">${LX(`${unrated} falta dira (editatu eta ✅/❌ markatu)`, `${unrated} restant(s) (modifiez et marquez ✅/❌)`)}</span>` : ''}</div>`;
+  const progress = `<div style="font-size:12px;color:#4b5563;margin-bottom:8px;">📝 ${LX('Baloratutako erregistroak','Incidents évalués')}: <b>${rated}/${rated + unrated}</b>${unrated ? ` — <span style="color:#b45309;">${LX(`${unrated} falta dira (editatu eta ✅/❌ markatu)`, `${unrated} restant(s) (modifiez et marquez ✅/❌)`)}</span>` : ''}</div>`;
   let html = progress + `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;font-size:12px;font-weight:600;">`;
   html += `<span style="background:#dcfce7;color:#166534;border-radius:999px;padding:4px 12px;">👍 ${escapeHtml(best.name)} · ${pct(best.rate)}%</span>`;
   if (worst !== best && worst.rate < 0.5) {
@@ -3926,7 +3926,7 @@ function buildEfficacyHTML(list, opts) {
     <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${EFF_RED};"></span> &lt; 40% ${LX('ez du funtzionatzen','ne fonctionne pas')}</span>
   </div>
   <p style="font-size:10px;color:#9ca3af;margin-top:6px;">${LX(
-    'Gorabehera batean esku-hartze bat baino gehiago badago, emaitza guztiei esleitzen zaie. Zenbakiak: funtzionatu duena / guztira.',
+    'Erregistro batean esku-hartze bat baino gehiago badago, emaitza guztiei esleitzen zaie. Zenbakiak: funtzionatu duena / guztira.',
     'Si un incident a plusieurs interventions, le résultat est attribué à chacune. Chiffres : réussites / total.')}</p>`;
   return html;
 }
@@ -4109,10 +4109,10 @@ function buildChartsHTML() {
       </div>
       <h2 class="text-lg font-bold border-b mb-2">${lang==='eu'?'Eboluzioa eta Analisia':'Évolution et Analyse'}</h2>
       <div class="chart-grid">
-        <div><div class="chart-title">${lang==='eu'?'Gorabeherak denboran zehar':'Incidents dans le temps'}</div><div class="chart-box"><canvas id="printChart1"></canvas></div></div>
-        <div><div class="chart-title">${lang==='eu'?'Gorabeherak orduaren arabera':'Incidents par créneau'}</div><div class="chart-box"><canvas id="printChart2"></canvas></div></div>
+        <div><div class="chart-title">${lang==='eu'?'Erregistroak denboran zehar':'Incidents dans le temps'}</div><div class="chart-box"><canvas id="printChart1"></canvas></div></div>
+        <div><div class="chart-title">${lang==='eu'?'Erregistroak orduaren arabera':'Incidents par créneau'}</div><div class="chart-box"><canvas id="printChart2"></canvas></div></div>
         <div><div class="chart-title">${lang==='eu'?'Blokeen araberako banaketa':'Répartition par blocs'}</div><div class="chart-box"><canvas id="printChart3"></canvas></div></div>
-        <div><div class="chart-title">${lang==='eu'?'Gorabeherak ikasgaiaren arabera (Klasean)':'Incidents par matière (En classe)'}</div><div class="chart-box"><canvas id="printChart4"></canvas></div></div>
+        <div><div class="chart-title">${lang==='eu'?'Erregistroak ikasgaiaren arabera (Klasean)':'Incidents par matière (En classe)'}</div><div class="chart-box"><canvas id="printChart4"></canvas></div></div>
       </div>
     </div>
   `;
@@ -4450,7 +4450,7 @@ async function generatePDF(mode) {
 
   const now = new Date();
   const meta = `<div class="text-center mb-6">
-    <h1 class="text-2xl font-bold">${lang==='eu'?'Gorabeheren txostena':'Rapport d\'incidents'}</h1>
+    <h1 class="text-2xl font-bold">${lang==='eu'?'Erregistroen txostena':'Rapport d\'incidents'}</h1>
     <p class="text-sm text-gray-600 mt-1"><b>${escapeHtml(docName(activeStudent))}</b></p>
     <p class="text-xs text-gray-500">${t('generated')}: ${now.toLocaleDateString()} ${now.toLocaleTimeString()}</p>
   </div>`;
@@ -5152,8 +5152,8 @@ const ESS_UI = {
   next: ['Suivant →', 'Hurrengoa →', 'Siguiente →'],
   toTable: ['Voir la fiche →', 'Fitxa ikusi →', 'Ver la ficha →'],
   known: ['📊 NereApp le sait déjà (registre)', '📊 NereAppek badaki (erregistroa)', '📊 NereApp ya lo sabe (registro)'],
-  noData: ['Aucun incident enregistré sur cette période : répondez avec vos observations.', 'Ez dago gorabeherarik aldi honetan: erantzun zure behaketekin.', 'No hay incidencias en este periodo: responde con tus observaciones.'],
-  incidents: ['incidents', 'gorabehera', 'incidencias'],
+  noData: ['Aucun incident enregistré sur cette période : répondez avec vos observations.', 'Ez dago erregistrorik aldi honetan: erantzun zure behaketekin.', 'No hay incidencias en este periodo: responde con tus observaciones.'],
+  incidents: ['incidents', 'erregistro', 'incidencias'],
   week: ['semaine', 'aste', 'semana'],
   critSlots: ['Créneaux critiques', 'Ordu kritikoak', 'Franjas críticas'],
   topBehav: ['Comportements', 'Jokabideak', 'Conductas'],
@@ -5918,12 +5918,12 @@ function wizardFinish() {
 const HELP = {
   eu: [
     ['Nola gehitu ikasle bat?', 'Hasieran, sakatu «+ Ikaslea». Gero, ikaslearen fitxan, ireki «🧩 Profila / Beharrak» eta markatu dagokiona.'],
-    ['Nola erregistratu gorabehera bat?', 'Sakatu «Egunerokoaren erregistroa» eta aukeratu ikaslea, edo ikaslearen fitxan «+ Erregistroa». Aukeratu ordutegia, eragilea, jokabidea eta esku-hartzea, eta sakatu «✓ Gorde gorabehera».'],
+    ['Nola sortu erregistro bat?', 'Sakatu «Egunerokoaren erregistroa» eta aukeratu ikaslea, edo ikaslearen fitxan «+ Erregistroa». Aukeratu ordutegia, eragilea, jokabidea eta esku-hartzea, eta sakatu «✓ Gorde erregistroa».'],
     ['Non daude beste aukerak?', 'Sakatu «Denak ikusi». «Bestelakoa» markatuta, nahi baduzu, zer den idatz dezakezu.'],
     ['Astirik ez dut orain', 'Aukeratu ordutegia eta sakatu «Geroago osatu». Gero, ikaslearen historian, sakatu «Osatu».'],
     ['Nola aldatu zerrenda edo jarri gogokoak?', 'Sakatu «✏️ Zerrenda aldatu»: ☆ gogoko egiteko, ✏️ aldatzeko, ✕ ezabatzeko. «+ Pertsonalizatu» botoiak aukera berri bat gehitzen du. Ikasle horri bakarrik eragiten dio.'],
     ['Txantiloia edo ikaslearen zerrenda?', 'Ikaslearen zerrendan egindako aldaketa harentzat bakarrik da. Txantiloia («Konfigurazioa → Adibideak») aldatzen baduzu, profil hori duten ikasleetara ere iristen da; ikasle batean zuk aldatutakoa errespetatzen da.'],
-    ['Nola egin PDF bat?', 'Ikaslearen fitxan, sakatu «💾 PDF». Aurretik, osatu zain dauden gorabeherak. Profila ez da agertzen, baina zure oharrak eta aukerak bai.'],
+    ['Nola egin PDF bat?', 'Ikaslearen fitxan, sakatu «💾 PDF». Aurretik, osatu zain dauden erregistroak. Profila ez da agertzen, baina zure oharrak eta aukerak bai.'],
     ['Nola gorde edo beste gailu batera eraman datuak?', '«Konfigurazioa → Babeskopia → Babeskopia osoa deskargatu». Beste gailuan, leku berean, sakatu «Babeskopia kargatu».'],
     ['Eta pribatutasuna?', 'Datuak gailu honetan gordetzen dira. Babeskopia osoak osasun-datuak ditu: ez partekatu edonola. Aplikazioa erakusteko, erabili kopia anonimoa («Konfigurazioa → Adibideak») eta berrikusi aurretik.']
   ],
@@ -6093,7 +6093,7 @@ function renderHomeStats() {
   const pend = real.filter(i => i.pending).length;
   const tile = (ic, n, label, cls) => `<div class="stat-tile"><div class="si ${cls}">${icon(ic)}</div><div><div class="n">${n}</div><div class="l">${label}</div></div></div>`;
   el.innerHTML = tile('users', students.length, tx('Ikasleak', 'Élèves'), '')
-    + tile('chart', week, tx('Aste honetako gorabeherak', 'Incidents cette semaine'), 't')
+    + tile('chart', week, tx('Aste honetako erregistroak', 'Incidents cette semaine'), 't')
     + tile('clock', pend, tx('Osatzeke daudenak', 'À compléter'), 'a');
 }
 
@@ -6151,13 +6151,13 @@ function renderOverview() {
   wrap.classList.toggle('hidden', !hasData);
   emptyEl.classList.toggle('hidden', hasData);
   emptyEl.textContent = list.length
-    ? tx('Azken 10 asteetan ez dago gorabeherarik.', "Aucun incident ces 10 dernières semaines.")
-    : tx('Oraindik ez dago gorabeherarik. Sortu lehena «Gorabehera berria» botoiarekin.', 'Aucun incident pour le moment. Créez le premier avec « Nouvel incident ».');
+    ? tx('Azken 10 asteetan ez dago erregistrorik.', "Aucun incident ces 10 dernières semaines.")
+    : tx('Oraindik ez dago erregistrorik. Sortu lehena «Erregistro berria» botoiarekin.', 'Aucun incident pour le moment. Créez le premier avec « Nouvel incident ».');
   if (hasData) {
     myOvChart = new Chart(document.getElementById('ovChart').getContext('2d'), {
       type: 'line',
       data: { labels, datasets: [
-        { label: tx('Gorabeherak', 'Incidents'), data: all, borderColor: '#1d6fb8', backgroundColor: 'rgba(29,111,184,.10)', fill: true, tension: .35, borderWidth: 2.5, pointRadius: 3, pointBackgroundColor: '#fff', pointBorderWidth: 2 },
+        { label: tx('Erregistroak', 'Incidents'), data: all, borderColor: '#1d6fb8', backgroundColor: 'rgba(29,111,184,.10)', fill: true, tension: .35, borderWidth: 2.5, pointRadius: 3, pointBackgroundColor: '#fff', pointBorderWidth: 2 },
         { label: tx('Funtzionatu duten esku-hartzeak', 'Interventions réussies'), data: good, borderColor: '#0e9f8e', backgroundColor: 'transparent', tension: .35, borderWidth: 2.5, pointRadius: 3, pointBackgroundColor: '#fff', pointBorderWidth: 2 }
       ] },
       options: {
@@ -6175,7 +6175,7 @@ function renderOverview() {
   // 2. últimos incidentes
   const latest = document.getElementById('ovLatest');
   if (!list.length) {
-    latest.innerHTML = `<p class="empty-note">${tx('Oraindik ez dago gorabeherarik.', 'Aucun incident pour le moment.')}</p>`;
+    latest.innerHTML = `<p class="empty-note">${tx('Oraindik ez dago erregistrorik.', 'Aucun incident pour le moment.')}</p>`;
   } else {
     latest.innerHTML = list.slice(0, 4).map(i => {
       const st = i.pending ? 'is-pending' : i.worked === true ? 'is-ok' : i.worked === false ? 'is-ko' : '';
@@ -6195,7 +6195,7 @@ function renderOverview() {
   const eff = document.getElementById('ovEff');
   const items = computeEfficacy(list).items.slice(0, 5);
   if (!items.length) {
-    eff.innerHTML = `<p class="empty-note">${tx('Oraindik ez da esku-hartzerik baloratu. Gorabehera bat gordetzean, markatu «Funtzionatu al du?» galderan Bai edo Ez.', "Aucune intervention évaluée. En enregistrant un incident, répondez à « Cela a-t-il fonctionné ? » par Oui ou Non.")}</p>`;
+    eff.innerHTML = `<p class="empty-note">${tx('Oraindik ez da esku-hartzerik baloratu. Erregistro bat gordetzean, markatu «Funtzionatu al du?» galderan Bai edo Ez.', "Aucune intervention évaluée. En enregistrant un incident, répondez à « Cela a-t-il fonctionné ? » par Oui ou Non.")}</p>`;
   } else {
     eff.innerHTML = items.map(e => `<div class="eff-row"><div class="h"><span>${escapeHtml(e.name)}</span><span style="font-weight:700;color:${effColor(e.rate)};white-space:nowrap">${Math.round(e.rate * 100)}% · ${e.yes}/${e.n}</span></div>
       <div class="bar"><div style="width:${e.yes / e.n * 100}%;background:#0e9f8e"></div><div style="width:${e.no / e.n * 100}%;background:#d64545"></div></div></div>`).join('');
@@ -6217,9 +6217,9 @@ function updatePageTitle() {
   const el = document.getElementById('pageTitle');
   if (!el) return;
   let long, short;
-  if (currentView === 'form') long = short = tx('Gorabehera berria', 'Nouvel incident');
+  if (currentView === 'form') long = short = tx('Erregistro berria', 'Nouvel incident');
   else if (currentView === 'config') long = short = t('config');
-  else { long = tx('Gorabeheren eta jokabidearen erregistroa', 'Registre des incidents et du comportement'); short = 'NereApp'; }
+  else { long = tx('Jokabidearen erregistroa', 'Registre des incidents et du comportement'); short = 'NereApp'; }
   el.innerHTML = `<span class="t-long">${escapeHtml(long)}</span><span class="t-short">${escapeHtml(short)}</span>`;
 }
 function afterNav() {

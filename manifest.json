@@ -1,7 +1,7 @@
 {
-  "name": "NereApp - Eguneroko gorabeherak",
+  "name": "NereApp - Eguneroko erregistroak",
   "short_name": "NereApp",
-  "description": "AESH aplikazioa: ikasleen eguneroko gorabeherak erregistratzeko.",
+  "description": "AESH aplikazioa: ikasleen eguneroko erregistroa egiteko.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
