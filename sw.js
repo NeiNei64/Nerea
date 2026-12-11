@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nereapp-cache-v5';
+const CACHE_NAME = 'nereapp-cache-v6';
 
 const ASSETS_TO_CACHE = [
   './',
