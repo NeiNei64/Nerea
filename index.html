@@ -6219,7 +6219,7 @@ function updatePageTitle() {
   let long, short;
   if (currentView === 'form') long = short = tx('Erregistro berria', 'Nouvel incident');
   else if (currentView === 'config') long = short = t('config');
-  else { long = tx('Jokabidearen erregistroa', 'Registre des incidents et du comportement'); short = 'NereApp'; }
+  else { long = short = ''; }   // inicio y ficha del alumno: sin título
   el.innerHTML = `<span class="t-long">${escapeHtml(long)}</span><span class="t-short">${escapeHtml(short)}</span>`;
 }
 function afterNav() {
