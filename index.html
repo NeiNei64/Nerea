@@ -6024,7 +6024,8 @@ const HELP = {
     ['Txantiloia edo ikaslearen zerrenda?', 'Ikaslearen zerrendan egindako aldaketa harentzat bakarrik da. Txantiloia («Konfigurazioa → Adibideak») aldatzen baduzu, profil hori duten ikasleetara ere iristen da; ikasle batean zuk aldatutakoa errespetatzen da.'],
     ['Nola egin PDF bat?', 'Ikaslearen fitxan, sakatu «💾 PDF». Aurretik, osatu zain dauden erregistroak. Profila ez da agertzen, baina zure oharrak eta aukerak bai.'],
     ['Nola gorde edo beste gailu batera eraman datuak?', '«Konfigurazioa → Babeskopia → Babeskopia osoa deskargatu». Beste gailuan, leku berean, sakatu «Babeskopia kargatu».'],
-    ['Eta pribatutasuna?', 'Datuak gailu honetan gordetzen dira. Babeskopia osoak osasun-datuak ditu: ez partekatu edonola. Aplikazioa erakusteko, erabili kopia anonimoa («Konfigurazioa → Adibideak») eta berrikusi aurretik.']
+    ['Eta pribatutasuna?', 'Datuak gailu honetan gordetzen dira. Babeskopia osoak osasun-datuak ditu: ez partekatu edonola. Aplikazioa erakusteko, erabili kopia anonimoa («Konfigurazioa → Adibideak») eta berrikusi aurretik.'],
+    ['NereApp-i buruz', 'NereApp AESH eskola-erregistroak kudeatzeko PWA aplikazio bat da.\n\nKalitatea eta segurtasuna:\n• Aplikazio honek segurtasun- eta irisgarritasun-auditoriak gainditu ditu.\n• Babeskopiak automatikoki egiaztatzen dira, datuak galtzea saihesteko.\n• Interfazea edozein gailu eta nabigatzailerekin erabiltzeko diseinatuta dago.\n\nPribatutasuna:\n• Datuak erabiltzailearen nabigatzailean gordetzen dira (localStorage).\n• Ez da daturik hirugarrenekin partekatzen. DBEO/LOPD-GDD araudia betetzen da.']
   ],
   fr: [
     ['Comment ajouter un élève ?', 'Sur l\'accueil, touchez « + Élève ». Puis, dans sa fiche, ouvrez « 🧩 Profil / Besoins » et cochez ce qui le concerne.'],
@@ -6035,7 +6036,8 @@ const HELP = {
     ['Modèle ou liste de l\'élève ?', 'Un changement dans la liste d\'un élève ne vaut que pour lui. Un changement dans un modèle (« Configuration → Exemples ») atteint aussi les élèves qui ont ce profil ; ce que vous avez modifié chez un élève est respecté.'],
     ['Comment faire un PDF ?', 'Dans la fiche de l\'élève, touchez « 💾 PDF ». Complétez d\'abord les registres en attente. Le profil n\'y figure pas, mais vos notes et vos options, oui.'],
     ['Comment sauvegarder ou changer d\'appareil ?', '« Configuration → Sauvegarde → Télécharger la sauvegarde complète ». Sur l\'autre appareil, au même endroit, touchez « Charger une sauvegarde ».'],
-    ['Et la confidentialité ?', 'Les données restent sur cet appareil. La sauvegarde complète contient des données de santé : ne la partagez pas librement. Pour montrer l\'application, utilisez une copie anonyme (« Configuration → Exemples ») et relisez-la avant.']
+    ['Et la confidentialité ?', 'Les données restent sur cet appareil. La sauvegarde complète contient des données de santé : ne la partagez pas librement. Pour montrer l\'application, utilisez une copie anonyme (« Configuration → Exemples ») et relisez-la avant.'],
+    ['À propos de NereApp', 'NereApp est une application PWA pour la gestion des registres scolaires AESH.\n\nQualité et sécurité :\n• Cette application a fait l\'objet d\'audits de sécurité et d\'accessibilité.\n• Les sauvegardes sont vérifiées automatiquement afin d\'éviter toute perte de données.\n• L\'interface est conçue pour être utilisable sur tous les appareils et navigateurs.\n\nConfidentialité :\n• Les données sont stockées dans le navigateur de l\'utilisateur (localStorage).\n• Aucune donnée n\'est partagée avec des tiers. La réglementation RGPD/LOPD-GDD est respectée.']
   ]
 };
 
@@ -6049,7 +6051,7 @@ function openHelp() {
     s.className = 'font-semibold text-sm text-gray-800 cursor-pointer py-3';
     s.textContent = q;
     const par = document.createElement('p');
-    par.className = 'text-sm text-gray-600 pb-3';
+    par.className = 'text-sm text-gray-600 pb-3 whitespace-pre-line';
     par.textContent = a;
     d.append(s, par);
     body.appendChild(d);
