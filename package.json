@@ -1,0 +1,11 @@
+{
+  "name": "nereapp-tests",
+  "description": "Pruebas automatizadas de NereApp: red-teaming, datos falsos (staging) y auditoría de secretos. Se ejecuta en cada actualización; si algo sale en rojo, no se publica.",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node tests/run-tests.mjs",
+    "secrets": "node tests/scan-secrets.mjs",
+    "mock": "node tests/generate-mock-db.mjs"
+  },
+  "license": "MIT"
+}
