@@ -1826,33 +1826,136 @@ let formOriginStudent = null;
    PERSISTENCIA SEGURA + CIFRADO
    ================================================================= */
 
-// Clave de cifrado derivada del dominio (única por dispositivo)
-const CRYPTO_KEY_STORAGE = 'aesh_crypto_key';
+// Clave de cifrado derivada de un PIN (NO se guarda en localStorage)
+// El PIN solo existe en memoria mientras la app está abierta
+const PIN_HASH_STORAGE = 'aesh_pin_hash';
+let _cryptoKey = null; // Clave en memoria (se pierde al cerrar la pestaña)
 
-async function getOrCreateCryptoKey() {
-  const existing = localStorage.getItem(CRYPTO_KEY_STORAGE);
-  if (existing) return existing;
-  // Generar clave aleatoria de 256 bits y guardarla
-  const keyBytes = crypto.getRandomValues(new Uint8Array(32));
-  const keyB64 = btoa(String.fromCharCode(...keyBytes));
-  localStorage.setItem(CRYPTO_KEY_STORAGE, keyB64);
-  return keyB64;
+async function deriveKeyFromPin(pin) {
+  // Derivar clave AES-256 desde el PIN usando PBKDF2
+  const salt = new TextEncoder().encode('nereapp_salt_' + window.location.origin);
+  const keyMaterial = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveKey']);
+  const derivedKey = await crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
+    keyMaterial,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt', 'decrypt']
+  );
+  _cryptoKey = derivedKey;
+  return derivedKey;
 }
 
-// Derivar clave AES-GCM desde la clave base
-async function deriveCryptoKey(keyB64) {
-  const keyBytes = Uint8Array.from(atob(keyB64), c => c.charCodeAt(0));
-  return crypto.subtle.importKey('raw', keyBytes, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+// Guardar hash del PIN (para verificar que es correcto)
+async function hashPin(pin) {
+  const data = new TextEncoder().encode(pin + window.location.origin);
+  const hash = await crypto.subtle.digest('SHA-256', data);
+  return btoa(String.fromCharCode(...new Uint8Array(hash)));
 }
 
-// Cifrar datos para localStorage
+async function savePinHash(pin) {
+  const h = await hashPin(pin);
+  localStorage.setItem(PIN_HASH_STORAGE, h);
+}
+
+async function verifyPin(pin) {
+  const stored = localStorage.getItem(PIN_HASH_STORAGE);
+  if (!stored) return true; // Primera vez: no hay PIN, aceptamos cualquiera
+  const h = await hashPin(pin);
+  return h === stored;
+}
+
+// PANTALLA DE PIN
+async function showPinScreen() {
+  const pinHash = localStorage.getItem(PIN_HASH_STORAGE);
+  const isFirstTime = !pinHash;
+  
+  // Crear overlay de PIN
+  const overlay = document.createElement('div');
+  overlay.id = 'pinOverlay';
+  overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#1d6fb8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:Inter,system-ui,sans-serif;';
+  overlay.innerHTML = `
+    <div style="background:#fff;border-radius:16px;padding:32px;width:90%;max-width:320px;text-align:center;">
+      <h2 style="font-size:1.3rem;color:#1d6fb8;margin:0 0 8px;">${isFirstTime ? 'Crea tu PIN' : 'Introduce tu PIN'}</h2>
+      <p id="pinMsg" style="font-size:.85rem;color:#6b7280;margin:0 0 16px;">${isFirstTime ? 'Elige un PIN de 4 dígitos para proteger tus datos' : 'Tu PIN protege tus datos'}</p>
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••"
+        style="width:100%;padding:12px;font-size:1.5rem;text-align:center;letter-spacing:8px;border:2px solid #d8e9f8;border-radius:8px;outline:none;" />
+      <div id="pinConfirm" style="margin-top:12px;display:${isFirstTime ? 'block' : 'none'}">
+        <input id="pinConfirmInput" type="password" inputmode="numeric" maxlength="4" placeholder="Confirma"
+          style="width:100%;padding:12px;font-size:1.5rem;text-align:center;letter-spacing:8px;border:2px solid #d8e9f8;border-radius:8px;outline:none;" />
+      </div>
+      <button id="pinBtn" style="margin-top:16px;width:100%;padding:12px;background:#1d6fb8;color:#fff;border:none;border-radius:8px;font-size:1rem;font-weight:600;cursor:pointer;min-height:44px;">
+        ${isFirstTime ? 'Crear PIN' : 'Desbloquear'}
+      </button>
+    </div>
+  `;
+  document.body.prepend(overlay);
+  
+  const pinInput = overlay.querySelector('#pinInput');
+  const pinConfirm = overlay.querySelector('#pinConfirmInput');
+  const btn = overlay.querySelector('#pinBtn');
+  const msg = overlay.querySelector('#pinMsg');
+  
+  pinInput.focus();
+  
+  // Auto-avanzar al siguiente campo
+  pinInput.addEventListener('input', () => {
+    if (pinInput.value.length === 4 && isFirstTime && pinConfirm) {
+      pinConfirm.focus();
+    }
+  });
+  
+  btn.onclick = async () => {
+    const pin = pinInput.value;
+    
+    if (pin.length < 4) {
+      msg.textContent = 'El PIN debe tener 4 dígitos';
+      msg.style.color = '#dc2626';
+      return;
+    }
+    
+    if (isFirstTime) {
+      const confirm = pinConfirm.value;
+      if (pin !== confirm) {
+        msg.textContent = 'Los PIN no coinciden. Inténtalo de nuevo.';
+        msg.style.color = '#dc2626';
+        pinInput.value = '';
+        pinConfirm.value = '';
+        pinInput.focus();
+        return;
+      }
+      // Guardar hash del PIN
+      await savePinHash(pin);
+    } else {
+      // Verificar PIN
+      if (!await verifyPin(pin)) {
+        msg.textContent = 'PIN incorrecto. Inténtalo de nuevo.';
+        msg.style.color = '#dc2626';
+        pinInput.value = '';
+        pinInput.focus();
+        return;
+      }
+    }
+    
+    // Derivar clave y continuar
+    await deriveKeyFromPin(pin);
+    overlay.remove();
+    // Continuar con la inicialización
+    initWithData();
+  };
+  
+  // Enter para confirmar
+  pinInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') btn.click(); });
+  if (pinConfirm) pinConfirm.addEventListener('keypress', (e) => { if (e.key === 'Enter') btn.click(); });
+}
+
+// Cifrar datos para localStorage (usa la clave derivada del PIN, solo en memoria)
 async function encryptForStorage(data) {
+  if (!_cryptoKey) throw new Error('No hay clave de cifrado. Introduce tu PIN.');
   const json = JSON.stringify(data);
-  const keyB64 = await getOrCreateCryptoKey();
-  const key = await deriveCryptoKey(keyB64);
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const encoded = new TextEncoder().encode(json);
-  const encrypted = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoded);
+  const encrypted = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, _cryptoKey, encoded);
   // Guardar como: base64(iv + ciphertext)
   const combined = new Uint8Array(iv.length + encrypted.byteLength);
   combined.set(iv, 0);
@@ -1860,19 +1963,26 @@ async function encryptForStorage(data) {
   return btoa(String.fromCharCode(...combined));
 }
 
-// Descifrar datos de localStorage
+// Descifrar datos de localStorage (usa la clave derivada del PIN)
 async function decryptFromStorage(encryptedB64) {
   if (!encryptedB64) return null;
-  const keyB64 = await getOrCreateCryptoKey();
-  const key = await deriveCryptoKey(keyB64);
+  if (!_cryptoKey) {
+    // Clave no disponible: los datos se cargan sin cifrar (compatible con versiones anteriores)
+    try {
+      return JSON.parse(encryptedB64);
+    } catch (e) {
+      console.warn('Descifrado fallido (datos no cifrados o corruptos):', e.message);
+      return null;
+    }
+  }
   const raw = Uint8Array.from(atob(encryptedB64), c => c.charCodeAt(0));
   const iv = raw.slice(0, 12);
   const ciphertext = raw.slice(12);
   try {
-    const decrypted = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ciphertext);
+    const decrypted = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, _cryptoKey, ciphertext);
     return JSON.parse(new TextDecoder().decode(decrypted));
   } catch (e) {
-    console.warn('Descifrado fallido (posible corrupción o clave distinta):', e.message);
+    console.warn('Descifrado fallido (PIN incorrecto o datos corruptos):', e.message);
     return null;
   }
 }
@@ -5064,7 +5174,9 @@ document.getElementById('exportBackupBtn').addEventListener('click', async () =>
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `nereapp_backup_${Date.now()}.json`;
+  const now = new Date();
+  const dateStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}_${String(now.getHours()).padStart(2,'0')}${String(now.getMinutes()).padStart(2,'0')}`;
+  a.download = `nereapp_${dateStr}.json`;
   a.click();
   localStorage.setItem(KEY_LAST_BACKUP, Date.now());
   renderBackupReminder();
@@ -6462,7 +6574,10 @@ function afterNav() {
 /* =================================================================
    INIT + SERVICE WORKER
    ================================================================= */
-(async function init() {
+// Punto de entrada: mostrar PIN primero
+window.addEventListener('DOMContentLoaded', showPinScreen);
+
+async function initWithData() {
   // Cargar datos cifrados de localStorage
   students = await safeLoad(KEY_STUDENTS, []);
   subjects = await safeLoad(KEY_SUBJECTS, []);
