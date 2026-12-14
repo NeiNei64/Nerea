@@ -29,8 +29,8 @@
     colors: { indigo: { 50:'#edf5fc',100:'#d8e9f8',200:'#b3d3f0',300:'#80b6e5',400:'#4a95d8',500:'#2a7fcb',600:'#1d6fb8',700:'#175a98',800:'#154a7c',900:'#143e66' } }
   } } };
 </script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <style>
@@ -1807,13 +1807,12 @@ function blockLabel(block) { return BLOCK_LABELS[lang][block] || block; }
 /* =================================================================
    ESTADO GLOBAL
    ================================================================= */
-// Carga inicial: usar safeLoad si está disponible (cifrado), fallback a localStorage
-let students = [];
-let subjects = [];
-let incidents = [];
-let customOptions = defaultOptions;
-let slots = null;
-let attachments = {};
+let students = JSON.parse(localStorage.getItem(KEY_STUDENTS) || '[]');
+let subjects = JSON.parse(localStorage.getItem(KEY_SUBJECTS) || '[]');
+let incidents = JSON.parse(localStorage.getItem(KEY_INCIDENTS) || '[]');
+let customOptions = JSON.parse(localStorage.getItem(KEY_OPTIONS) || JSON.stringify(defaultOptions));
+let slots = JSON.parse(localStorage.getItem(KEY_SLOTS) || 'null');
+let attachments = JSON.parse(localStorage.getItem(KEY_ATTACHMENTS) || '{}');
 
 let editingIncidentId = null;
 let currentModalType = null;
@@ -1823,245 +1822,32 @@ let activeStudent = localStorage.getItem(KEY_ACTIVE_STUDENT) || null;
 let formOriginStudent = null;
 
 /* =================================================================
-   PERSISTENCIA SEGURA + CIFRADO
+   PERSISTENCIA
    ================================================================= */
+function saveStudents() { localStorage.setItem(KEY_STUDENTS, JSON.stringify(students)); }
+function saveSubjects() { localStorage.setItem(KEY_SUBJECTS, JSON.stringify(subjects)); }
+function saveIncidents() { localStorage.setItem(KEY_INCIDENTS, JSON.stringify(incidents)); }
+function saveOptions() { localStorage.setItem(KEY_OPTIONS, JSON.stringify(customOptions)); }
 
-// Clave de cifrado derivada de un PIN (NO se guarda en localStorage)
-// El PIN solo existe en memoria mientras la app está abierta
-const PIN_HASH_STORAGE = 'aesh_pin_hash';
-let _cryptoKey = null; // Clave en memoria (se pierde al cerrar la pestaña)
-
-async function deriveKeyFromPin(pin) {
-  // Derivar clave AES-256 desde el PIN usando PBKDF2
-  const salt = new TextEncoder().encode('nereapp_salt_' + window.location.origin);
-  const keyMaterial = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveKey']);
-  const derivedKey = await crypto.subtle.deriveKey(
-    { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
-    keyMaterial,
-    { name: 'AES-GCM', length: 256 },
-    false,
-    ['encrypt', 'decrypt']
-  );
-  _cryptoKey = derivedKey;
-  return derivedKey;
-}
-
-// Guardar hash del PIN (para verificar que es correcto)
-async function hashPin(pin) {
-  const data = new TextEncoder().encode(pin + window.location.origin);
-  const hash = await crypto.subtle.digest('SHA-256', data);
-  return btoa(String.fromCharCode(...new Uint8Array(hash)));
-}
-
-async function savePinHash(pin) {
-  const h = await hashPin(pin);
-  localStorage.setItem(PIN_HASH_STORAGE, h);
-}
-
-async function verifyPin(pin) {
-  const stored = localStorage.getItem(PIN_HASH_STORAGE);
-  if (!stored) return true; // Primera vez: no hay PIN, aceptamos cualquiera
-  const h = await hashPin(pin);
-  return h === stored;
-}
-
-// PANTALLA DE PIN
-async function showPinScreen() {
-  const pinHash = localStorage.getItem(PIN_HASH_STORAGE);
-  const isFirstTime = !pinHash;
-  
-  // Crear overlay de PIN
-  const overlay = document.createElement('div');
-  overlay.id = 'pinOverlay';
-  overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#1d6fb8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:Inter,system-ui,sans-serif;';
-  overlay.innerHTML = `
-    <div style="background:#fff;border-radius:16px;padding:32px;width:90%;max-width:320px;text-align:center;">
-      <h2 style="font-size:1.3rem;color:#1d6fb8;margin:0 0 8px;">${isFirstTime ? 'Crea tu PIN' : 'Introduce tu PIN'}</h2>
-      <p id="pinMsg" style="font-size:.85rem;color:#6b7280;margin:0 0 16px;">${isFirstTime ? 'Elige un PIN de 4 dígitos para proteger tus datos' : 'Tu PIN protege tus datos'}</p>
-      <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••"
-        style="width:100%;padding:12px;font-size:1.5rem;text-align:center;letter-spacing:8px;border:2px solid #d8e9f8;border-radius:8px;outline:none;" />
-      <div id="pinConfirm" style="margin-top:12px;display:${isFirstTime ? 'block' : 'none'}">
-        <input id="pinConfirmInput" type="password" inputmode="numeric" maxlength="4" placeholder="Confirma"
-          style="width:100%;padding:12px;font-size:1.5rem;text-align:center;letter-spacing:8px;border:2px solid #d8e9f8;border-radius:8px;outline:none;" />
-      </div>
-      <button id="pinBtn" style="margin-top:16px;width:100%;padding:12px;background:#1d6fb8;color:#fff;border:none;border-radius:8px;font-size:1rem;font-weight:600;cursor:pointer;min-height:44px;">
-        ${isFirstTime ? 'Crear PIN' : 'Desbloquear'}
-      </button>
-    </div>
-  `;
-  document.body.prepend(overlay);
-  
-  const pinInput = overlay.querySelector('#pinInput');
-  const pinConfirm = overlay.querySelector('#pinConfirmInput');
-  const btn = overlay.querySelector('#pinBtn');
-  const msg = overlay.querySelector('#pinMsg');
-  
-  pinInput.focus();
-  
-  // Auto-avanzar al siguiente campo
-  pinInput.addEventListener('input', () => {
-    if (pinInput.value.length === 4 && isFirstTime && pinConfirm) {
-      pinConfirm.focus();
-    }
-  });
-  
-  btn.onclick = async () => {
-    const pin = pinInput.value;
-    
-    if (pin.length < 4) {
-      msg.textContent = 'El PIN debe tener 4 dígitos';
-      msg.style.color = '#dc2626';
-      return;
-    }
-    
-    if (isFirstTime) {
-      const confirm = pinConfirm.value;
-      if (pin !== confirm) {
-        msg.textContent = 'Los PIN no coinciden. Inténtalo de nuevo.';
-        msg.style.color = '#dc2626';
-        pinInput.value = '';
-        pinConfirm.value = '';
-        pinInput.focus();
-        return;
-      }
-      // Guardar hash del PIN
-      await savePinHash(pin);
-    } else {
-      // Verificar PIN
-      if (!await verifyPin(pin)) {
-        msg.textContent = 'PIN incorrecto. Inténtalo de nuevo.';
-        msg.style.color = '#dc2626';
-        pinInput.value = '';
-        pinInput.focus();
-        return;
-      }
-    }
-    
-    // Derivar clave y continuar
-    await deriveKeyFromPin(pin);
-    overlay.remove();
-    // Continuar con la inicialización
-    initWithData();
-  };
-  
-  // Enter para confirmar
-  pinInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') btn.click(); });
-  if (pinConfirm) pinConfirm.addEventListener('keypress', (e) => { if (e.key === 'Enter') btn.click(); });
-}
-
-// Cifrar datos para localStorage (usa la clave derivada del PIN, solo en memoria)
-async function encryptForStorage(data) {
-  if (!_cryptoKey) throw new Error('No hay clave de cifrado. Introduce tu PIN.');
-  const json = JSON.stringify(data);
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const encoded = new TextEncoder().encode(json);
-  const encrypted = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, _cryptoKey, encoded);
-  // Guardar como: base64(iv + ciphertext)
-  const combined = new Uint8Array(iv.length + encrypted.byteLength);
-  combined.set(iv, 0);
-  combined.set(new Uint8Array(encrypted), iv.length);
-  return btoa(String.fromCharCode(...combined));
-}
-
-// Descifrar datos de localStorage (usa la clave derivada del PIN)
-async function decryptFromStorage(encryptedB64) {
-  if (!encryptedB64) return null;
-  if (!_cryptoKey) {
-    // Clave no disponible: los datos se cargan sin cifrar (compatible con versiones anteriores)
-    try {
-      return JSON.parse(encryptedB64);
-    } catch (e) {
-      console.warn('Descifrado fallido (datos no cifrados o corruptos):', e.message);
-      return null;
-    }
-  }
-  const raw = Uint8Array.from(atob(encryptedB64), c => c.charCodeAt(0));
-  const iv = raw.slice(0, 12);
-  const ciphertext = raw.slice(12);
+function saveAttachments() {
   try {
-    const decrypted = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, _cryptoKey, ciphertext);
-    return JSON.parse(new TextDecoder().decode(decrypted));
-  } catch (e) {
-    console.warn('Descifrado fallido (PIN incorrecto o datos corruptos):', e.message);
-    return null;
-  }
-}
-
-// Función segura de guardado con cifrado
-async function safeSave(key, data) {
-  try {
-    // Validación básica antes de guardar
-    if (key === KEY_STUDENTS && !Array.isArray(data)) throw new Error("Datos de estudiantes inválidos");
-    if (key === KEY_INCIDENTS && Array.isArray(data)) {
-      for (const inc of data) {
-        if (!inc.date || !inc.student || !inc.subject) {
-          console.warn(`safeSave: incidente sin datos críticos`, inc);
-        }
-        if (inc.notes) inc.notes = sanitizeText(inc.notes);
-        if (inc.otherText) {
-          for (const k of Object.keys(inc.otherText)) {
-            inc.otherText[k] = sanitizeText(inc.otherText[k]);
-          }
-        }
-      }
-    }
-    // Cifrar antes de guardar
-    const encrypted = await encryptForStorage(data);
-    localStorage.setItem(key, encrypted);
+    localStorage.setItem(KEY_ATTACHMENTS, JSON.stringify(attachments));
     return true;
   } catch (e) {
-    console.error("Error al guardar de forma segura:", e);
     if (e.name === 'QuotaExceededError') {
-      alert(lang === 'eu' ? 'Biltegia beteta dago.' : 'Stockage plein.');
-    }
+      alert(lang === 'eu' ? 'Biltegia beteta dago. Fitxategi batzuk ezabatu edo esteka erabili.' : 'Stockage plein. Supprimez des fichiers ou utilisez un lien.');
+    } else { console.error(e); }
     return false;
   }
 }
 
-// Función segura de lectura con descifrado
-async function safeLoad(key, fallback = null) {
-  const raw = localStorage.getItem(key);
-  if (!raw) return fallback;
-  try {
-    const decrypted = await decryptFromStorage(raw);
-    return decrypted !== null ? decrypted : fallback;
-  } catch (e) {
-    console.warn('safeLoad: error descifrando', key, e.message);
-    return fallback;
-  }
-}
-
-// Sanitizar texto para prevenir inyección XSS
-function sanitizeText(txt) {
-  if (typeof txt !== 'string') return '';
-  return txt.replace(/<[^>]*>/g, '').trim();
-}
-
-// Wrapper "fire-and-forget" para llamadas que no pueden esperar
-// (no bloquean la UI, pero garantizan que el guardado se complete)
-function safeSaveNow(key, data) {
-  safeSave(key, data).then(ok => {
-    if (!ok) console.error('safeSaveNow: fallo en', key);
-  });
-}
-
-function saveStudents() { safeSave(KEY_STUDENTS, students).then(ok => { if (ok) autoBackup(); }); }
-function saveSubjects() { safeSave(KEY_SUBJECTS, subjects); }
-function saveIncidents() { safeSave(KEY_INCIDENTS, incidents).then(ok => { if (ok) autoBackup(); }); }
-function saveOptions() { safeSave(KEY_OPTIONS, customOptions); }
-
-function saveAttachments() {
-  return safeSave(KEY_ATTACHMENTS, attachments);
-}
-
 function saveSlots() {
-  safeSave(KEY_SLOTS, slots).then(() => {
-    renderSlotsSelect();
-    renderSlotList();
-    if (!document.getElementById('view-student').classList.contains('hidden')) {
-      renderHistory(); renderCharts();
-    }
-  });
+  localStorage.setItem(KEY_SLOTS, JSON.stringify(slots));
+  renderSlotsSelect();
+  renderSlotList();
+  if (!document.getElementById('view-student').classList.contains('hidden')) {
+    renderHistory(); renderCharts();
+  }
 }
 
 /* =================================================================
@@ -2073,12 +1859,12 @@ function saveSlots() {
 const KEY_STUDENT_INFO = 'aesh_student_info_v1';
 const KEY_STUDENT_OPTIONS = 'aesh_student_options_v1';
 const KEY_NAME_MODE = 'aesh_name_mode';
-let studentInfo = {};
-let studentOptions = {};
+let studentInfo = JSON.parse(localStorage.getItem(KEY_STUDENT_INFO) || '{}');
+let studentOptions = JSON.parse(localStorage.getItem(KEY_STUDENT_OPTIONS) || '{}');
 let nameMode = localStorage.getItem(KEY_NAME_MODE) === 'first' ? 'first' : 'full';
 
-function saveStudentInfo() { safeSave(KEY_STUDENT_INFO, studentInfo); }
-function saveStudentOptions() { safeSave(KEY_STUDENT_OPTIONS, studentOptions); }
+function saveStudentInfo() { localStorage.setItem(KEY_STUDENT_INFO, JSON.stringify(studentInfo)); }
+function saveStudentOptions() { localStorage.setItem(KEY_STUDENT_OPTIONS, JSON.stringify(studentOptions)); }
 const clone = o => JSON.parse(JSON.stringify(o));
 
 function nextStudentNum() { return Object.values(studentInfo).reduce((m, i) => Math.max(m, i.num || 0), 0) + 1; }
@@ -2409,7 +2195,7 @@ const PROFILE_NAMES = {"tsa": {"eu": "TSA / Autismoa", "fr": "TSA / Autisme"}, "
 const CATALOG_VERSION = 3;
 const OLD_CATALOG = {"tsa": {"triggers": [["Ustekabeko aldaketa", "Changement imprévu"], ["Agindu inplizitu edo anbiguoa", "Consigne implicite ou ambiguë"], ["Zentzumen-gainkarga (zarata, argia, ukitzea)", "Surcharge sensorielle (bruit, lumière, contact)"], ["Ustekabeko aldaketa edo jarduera-aldaketa", "Transition - Changement d'activité ou d'imprévu"], ["Zentzumen-gainkarga (zarata, argia, jendetza)", "Surcharge sensorielle (bruit, lumière, foule)"], ["Agindu inplizitu edo abstraktua", "Consigne implicite ou abstraite"], ["Behartutako harreman soziala", "Interaction sociale imposée"], ["Itxaronaldi luzea euskarririk gabe", "Attente prolongée sans support"]], "behaviors": [["Mugimendu errepikakorrak", "Gestes répétitifs"], ["Belarriak estaltzea / ihes egitea", "Se boucher les oreilles / fuir"], ["Krisia (gainezka egitea)", "Crise (débordement)"], ["Kulunkatu, eskuak astindu edo biraka ibili", "Se balance, agite les mains ou tourne sur soi"], ["Belarriak edo begiak estaltzen ditu", "Se bouche les oreilles ou les yeux"], ["Hitzak edo esaldiak errepikatzen ditu", "Répète des mots ou des phrases"], ["Errutina berari eusten dio", "Insiste pour garder la même routine"], ["Oihu egin, negar egin edo lurrera bota", "Crie, pleure ou se jette au sol"]], "interventions": [["Aldaketa aldez aurretik iragartzea", "Anticiper le changement"], ["Ikus-agenda / piktogramak", "Emploi du temps visuel / pictogrammes"], ["Gune lasaira erretiratzea", "Retrait dans un espace calme"], ["Gune lasai batera erretiratzea", "Retrait vers un espace apaisant / calme"], ["Ikus-euskarria / tenporizadorea erabiltzea", "Utilisation d'un support visuel / Timer"], ["Labur eta argi birformulatzea", "Reformulation courte et explicite"], ["Zarataren aurkako kaskoa / zentzumen-objektua", "Utilisation d'un casque antibruit / objet sensoriel"], ["Hurrengo urratsa aurreratzea", "Anticipation de l'étape suivante"]]}, "tdah": {"triggers": [["Ataza luze edo errepikakorra", "Tâche longue ou répétitive"], ["Itxaronaldia / txanda itxaron beharra", "Attente / tour de parole"], ["Distraktore asko", "Nombreuses distractions"], ["Inguruko distrakzioak", "Distraction environnementale"], ["Txanda itxarotea / jarduerarik eza", "Attente de tour / Inactivité"], ["Akatsaren aurreko frustrazioa", "Frustration face à l'erreur"], ["Urratsetan banatu gabeko agindu anitza", "Consigne multiple non séquencée"]], "behaviors": [["Eserita egon ezina", "Agitation motrice"], ["Hitza moztea / inpultsibitatea", "Coupe la parole / impulsivité"], ["Ataza amaitu gabe uztea", "Abandon de la tâche"], ["Altxatu edo bere lekutik joaten da", "Se lève ou quitte sa place"], ["Aulkian mugitu, objektuekin jolastu", "Remue sur sa chaise, manipule des objets"], ["Hitza mozten du, amaitu aurretik erantzuten du", "Coupe la parole, répond avant la fin"], ["Jarduera batetik bestera, amaitu gabe", "Passe d'une activité à l'autre sans finir"], ["Bere txanda itxaron gabe jarduten du", "Agit sans attendre son tour"]], "interventions": [["Ataza urrats txikitan banatzea", "Découper la tâche en petites étapes"], ["Mugimendu-etenaldia", "Pause motrice"], ["Berehalako indartze positiboa", "Renforcement positif immédiat"], ["Ataza urrats laburretan zatitzea", "Fractionnement de la tâche en étapes courtes"], ["Etenaldi aktiboa baimentzea (enkargua, mugimendua)", "Pause active autorisée (mission, mouvement)"], ["Lasai birzentratzea eta begi-kontaktua", "Recentration calme et contact visuel"], ["Irakaslearen ondoan / distrakzioetatik urrun jartzea", "Installation près de l'enseignant / loin des distractions"]]}, "comp": {"triggers": [["Ezetza edo muga bat", "Refus ou limite posée"], ["Helduaren agindu zuzena", "Demande directe de l'adulte"], ["Jende aurreko zuzenketa", "Remarque devant le groupe"], ["Bidegabekeria edo zigor sentipena", "Sentiment d'injustice ou de sanction"], ["Kideekiko gatazka", "Conflit avec les pairs"], ["Muga edo arau bati ezetza", "Refus d'une limite ou d'une règle"], ["Porrota edo ohartarazpena taldearen aurrean", "Échec ou remarque devant le groupe"], ["Pilatutako nekea edo tentsioa", "Fatigue ou tension accumulée"]], "behaviors": [["Oposizioa", "Opposition"], ["Oldarkortasun fisikoa", "Agressivité physique"], ["Objektuak botatzea", "Jette des objets"], ["«Ez» dio eta agindua eztabaidatzen du", "Dit « non » et conteste la consigne"], ["Iraindu edo mehatxatu egiten du", "Insulte ou menace"], ["Materiala bota edo hausten du", "Jette ou casse du matériel"], ["Jo, bultzatu edo hozka egiten du", "Frappe, pousse ou mord"], ["Baimenik gabe gelatik ateratzen da", "Sort de la classe sans autorisation"]], "interventions": [["Bi aukera eskaintzea", "Proposer deux choix"], ["Arau argiak eta aurreikusgarriak gogoraraztea", "Rappeler des règles claires et prévisibles"], ["Banakako elkarrizketa lasaia", "Échange calme à part"], ["Ahozko lasaitzea (tonu neutroa)", "Désescalade verbale (ton neutre, calme)"], ["Aukera mugatua eskaintzea (2 aukera)", "Proposition d'un choix limité (2 options)"], ["Aldi baterako erretiratzea / lasaitzeko tartea", "Mise en retrait temporaire / Temps calme"], ["Lasaitu ondoren bitartekaritza", "Médiation après retour au calme"], ["Laguntza eskatzea (eskola-bizitza / zuzendaritza)", "Appel au relais (vie scolaire / direction)"]]}, "dys": {"triggers": [["Ozen irakurtzea", "Lecture à voix haute"], ["Idatzi edo kopiatu beharra", "Écriture ou copie"], ["Kalkulua edo problema", "Calcul ou problème"], ["Irakurketa edo idazketa luzea", "Tâche de lecture ou d'écriture longue"], ["Arbeletik kopiatzea denbora mugatuan", "Copie au tableau sous contrainte de temps"], ["Ataza bikoitza (entzun + idatzi)", "Double tâche (écouter + écrire)"], ["Gainkarga kognitiboa / ikusmen-nekea", "Surcharge cognitive / Fatigue visuelle"], ["Egokitu gabeko euskarria (letra, diseinua)", "Support non adapté (police, mise en page)"]], "behaviors": [["Atazari ihes egitea", "Évitement de la tâche"], ["Neke azkarra", "Fatigue rapide"], ["Autoestimu baxuko hitzak", "Propos de dévalorisation"], ["Irakurtzean hitzak alderantzikatu, saltatu edo asmatu", "Inverse, saute ou devine des mots en lisant"], ["Oso poliki edo irakurtezin idazten du", "Écrit très lentement ou de façon illisible"], ["Ezabatu, zirriborratu edo orria urratzen du", "Efface, rature ou déchire sa feuille"], ["Lerroa galtzen du irakurtzean edo kopiatzean", "Perd sa ligne en lisant ou en copiant"], ["«Ez dut balio» esaten du", "Dit « je suis nul »"]], "interventions": [["Material egokitua (letra, tartea)", "Support adapté (police, interligne)"], ["Ahozko erantzuna onartzea", "Accepter la réponse orale"], ["Tresna konpentsatzaileak (ordenagailua, kalkulagailua)", "Outils de compensation (ordinateur, calculatrice)"], ["Idatzi beharrekoa arintzea (fotokopia, hutsuneak)", "Allègement de la quantité d'écrit (photocopie, texte à trous)"], ["Ahoz egitea / helduari diktatzea", "Passage par l'oral / Dictée à l'adulte"], ["Denbora gehigarria ematea", "Temps supplémentaire accordé"], ["Tresna digitala / ordenagailua", "Utilisation de l'outil numérique / ordinateur"], ["Ikus-gida (irakurtzeko erregela, estalkia, koloreak)", "Guidage visuel (règle de lecture, cache, couleurs)"]]}, "lang": {"triggers": [["Ahozko azalpen luzea", "Longue explication orale"], ["Taldearen aurrean hitz egin beharra", "Prise de parole devant le groupe"], ["Ulertua ez izatea", "Ne pas être compris"], ["Ahozko agindu luze edo azkarra", "Consigne orale longue ou rapide"], ["Taldearen aurrean ahoz adierazi beharra", "Situation d'expression orale devant le groupe"], ["Helduarekin edo kideekin elkar ez ulertzea", "Incompréhension mutuelle avec l'adulte ou les pairs"], ["Irudirik gabeko hitz abstraktuak", "Vocabulaire abstrait non illustré"]], "behaviors": [["Isiltzea / blokeatzea", "Mutisme / blocage"], ["Keinuz adieraztea edo haserretzea", "S'exprime par gestes ou s'énerve"], ["Ulertu gabe erantzutea", "Répond sans avoir compris"], ["Hitzak bilatzen ibiltzen da", "Cherche ses mots"], ["Hitz egin ordez seinalatu edo keinuak egiten ditu", "Montre ou fait des gestes au lieu de parler"], ["Galderatik kanpo erantzuten du", "Répond à côté de la question"], ["Besteak imitatzen ditu zer egin jakiteko", "Imite les autres pour savoir quoi faire"], ["Galdetzen diotenean isilik geratzen da", "Se tait quand on l'interroge"]], "interventions": [["Esaldi laburrak eta birformulatzea", "Phrases courtes et reformulation"], ["Irudi eta keinuen laguntza", "Appui par images et gestes"], ["Erantzuteko denbora gehiago ematea", "Laisser plus de temps pour répondre"], ["Hitz errazekin eta esaldi laburrekin birformulatzea", "Reformulation avec mots simples et phrases courtes"], ["Keinu, piktograma edo eskemen laguntza", "Appui par gestes, pictogrammes ou schémas"], ["Hasi aurretik ulertu duela egiaztatzea", "Vérification de la compréhension avant démarrage"], ["Erantzuteko denbora uztea", "Laisser un temps de latence pour répondre"]]}, "intel": {"triggers": [["Ataza abstraktu edo zailegia", "Tâche abstraite ou trop difficile"], ["Agindu bat baino gehiago batera", "Plusieurs consignes à la fois"], ["Egoera berria", "Situation nouvelle"], ["Agindu konplexu edo abstraktuegia", "Consigne trop complexe ou abstraite"], ["Gelako erritmo azkarregia", "Rythme de classe trop rapide"], ["Banakako laguntza falta", "Manque d'étayage individuel"], ["Euskarri-aldaketa erakutsi gabe", "Changement de support sans démonstration"]], "behaviors": [["Zain geratzea / ez hastea", "Reste en attente / ne démarre pas"], ["Helduaren etengabeko bilaketa", "Sollicite sans cesse l'adulte"], ["Etsitzea", "Découragement"], ["Ez da hasten helduarik gabe", "Ne démarre pas sans l'adulte"], ["Galdera bera errepikatzen du", "Repose la même question"], ["Agindua ahazten du ataza erdian", "Oublie la consigne en cours de tâche"], ["Ondokoari kopiatzen dio", "Copie sur son voisin"], ["Eredua egokitu gabe errepikatzen du", "Reproduit l'exemple sans l'adapter"]], "interventions": [["Agindu bakarra aldiko", "Une seule consigne à la fois"], ["Eredua erakustea", "Montrer un exemple"], ["Material manipulagarria", "Matériel à manipuler"], ["Eredua erakutsi / adibide bat elkarrekin egin", "Modélisation / Faire un exemple ensemble"], ["Urratsez urrats antolatzea", "Séquençage étape par étape"], ["Material manipulagarri zehatza", "Utilisation de matériel de manipulation concret"], ["Ariketaren zailtasuna egokitzea", "Adaptation du niveau de difficulté de l'exercice"]]}, "visu": {"triggers": [["Ikusi ezin den materiala", "Support illisible pour l'élève"], ["Argi desegokia edo islak", "Éclairage inadapté ou reflets"], ["Gunearen antolaketa aldatzea", "Réorganisation de l'espace"], ["Testu txikia edo kontraste gutxikoa", "Texte trop petit ou peu contrasté"], ["Arbeletik kopiatu edo urrutira irakurri beharra", "Copie du tableau ou lecture de loin"], ["Distira, islak edo kontrargia", "Éblouissement, reflets ou contre-jour"], ["Argi gutxi edo argiaren bat-bateko aldaketa", "Manque de lumière ou changement brusque de luminosité"], ["Ikusmen-lan luzea (pilatutako nekea)", "Tâche visuelle prolongée (fatigue accumulée)"], ["Ikusmenez soilik emandako informazioa (bideoa, eskema, keinua, kolorea)", "Information uniquement visuelle (vidéo, schéma, geste, couleur)"], ["Orri kargatua (irudiak, zutabeak, taulak)", "Document chargé (images, colonnes, tableaux)"], ["Leku berria, oztopoak edo altzariak lekuz aldatuta", "Lieu nouveau, encombré ou meubles déplacés"], ["Gainerakoen denbora bera izatea", "Même temps imparti que les autres"], ["Jolastokia edo kirola (baloiak, korrikak, zarata)", "Récréation ou sport (ballons, courses, bruit)"], ["Material egokitua falta edo prestatu gabe", "Matériel adapté absent ou non préparé"]], "behaviors": [["Gehiegi hurbiltzea / begiak nekatzea", "Se rapproche beaucoup / fatigue visuelle"], ["Mugitzeko zalantza", "Hésitation à se déplacer"], ["Jarduera uztea", "Se retire de l'activité"], ["Orrira edo pantailara asko hurbiltzen da", "Approche les yeux très près de la feuille ou de l'écran"], ["Begiak kizkurtu edo igurzten ditu, malkoak", "Plisse ou frotte les yeux, larmoie"], ["Buruko mina edo begietako mina adierazten du", "Se plaint de maux de tête ou aux yeux"], ["Burua okertzen du edo zeharka begiratzen du", "Penche la tête ou regarde de côté"], ["Lerroa galtzen du, hitzak saltatzen ditu", "Perd la ligne, saute des mots"], ["Poliki kopiatzen du, akatsekin edo lerrotik kanpo", "Copie lentement, avec erreurs ou hors des lignes"], ["Ondokoaren koadernora begiratzen du", "Regarde le cahier du voisin"], ["Talka egin, zalantzaz ibili edo hormari jarraitu", "Se cogne, hésite ou longe les murs"], ["Deskonektatu, urduritu edo hizketan hasten da", "Décroche, s'agite ou bavarde"], ["Ez du bere laguntza-tresna erabili nahi besteen aurrean", "Refuse d'utiliser son aide (loupe, tablette) devant les autres"], ["Jolastokian aparte geratzen da", "Reste à l'écart en récréation"]], "interventions": [["Handitzea eta kontraste handia", "Agrandissement et contraste élevé"], ["Ozen deskribatzea", "Décrire à voix haute"], ["Lekua egokitzea", "Adapter la place en classe"], ["Arbelekoaren kopia bat eskura ematea", "Donner sur la table une copie de ce qui est au tableau"], ["Letraren tamaina ikaslearekin probatu eta egokitzea", "Tester avec l'élève la bonne taille de caractères"], ["Kontrastea indartzea (arkatz beltz lodia, lerro markatuak)", "Renforcer le contraste (feutre noir, lignes épaisses)"], ["Argia egokitzea: lanpara, pertsianak, leihoari bizkarra", "Régler la lumière : lampe, stores, dos à la fenêtre"], ["Idazten edo erakusten dena ozen esatea", "Dire à voix haute ce qui est écrit ou montré"], ["Pertsonak izendatzea eta lekua zehatz adieraztea (ez «hor»)", "Nommer les personnes et situer précisément (pas « là-bas »)"], ["Orria sinplifikatzea: ariketa bat aldiko, irakurtzeko estalkia", "Épurer la page : un exercice à la fois, cache de lecture"], ["Atril edo mahai inklinatua", "Pupitre ou plan incliné"], ["Begientzako atsedenaldi laburrak, nekatu aurretik", "Courtes pauses visuelles avant la fatigue"], ["Denbora gehiago eman edo kantitatea murriztea", "Accorder plus de temps ou réduire la quantité"], ["Ahoz edo audioz lan egitea", "Passer par l'oral ou l'audio"], ["Lupa, zooma edo tabletaren kamera arbelerako", "Loupe, zoom ou caméra de tablette pour le tableau"], ["Pasabideak libre utzi eta aldaketak aldez aurretik esan", "Dégager les passages et prévenir des changements"], ["Ukondoa eskaintzea gidatzeko, aurretik galdetuta", "Proposer son coude pour guider, après avoir demandé"], ["Zer laguntzen dion ikasleari diskretuki galdetzea", "Demander discrètement à l'élève ce qui l'aide"], ["Irakaslearekin eta zerbitzu espezializatuarekin koordinatzea (SAAAS)", "Faire le point avec l'enseignant et le service spécialisé (SAAAS)"]]}, "audi": {"triggers": [["Inguruko zarata", "Bruit ambiant"], ["Bizkarra emanda hitz egitea", "Consigne donnée de dos"], ["Taldeko elkarrizketa", "Discussion à plusieurs"], ["Gelako hondoko zarata handia", "Bruit de fond élevé dans la classe"], ["Irakaslea bizkarra emanda edo ibiltzen ari dela hizketan", "Enseignant parlant de dos ou en marchant"], ["Aparatuaren / HF sistemaren matxura", "Dysfonctionnement de l'appareil / système HF"], ["Ikus-euskarririk gabeko agindua", "Consigne donnée sans support visuel"]], "behaviors": [["Ez erantzutea", "Ne répond pas"], ["Behin eta berriz errepikatzeko eskatzea", "Fait répéter souvent"], ["Isolatzea", "S'isole"], ["Ez du erantzuten bere izena entzutean", "Ne réagit pas à son prénom"], ["Ezpainei begiratu edo belarria hurbiltzen du", "Fixe les lèvres ou tourne l'oreille"], ["Errepikatzeko eskatzen du", "Fait répéter"], ["Besteei begiratzen die jardun aurretik", "Regarde les autres avant d'agir"], ["Aparatua kendu edo ukitzen du", "Retire ou manipule son appareil"]], "interventions": [["Aurrez aurre hitz egitea", "Parler face à l'élève"], ["Ikus-euskarria / idatzia", "Support visuel / écrit"], ["Ulertu duela egiaztatzea", "Vérifier la compréhension"], ["Irakaslearen aurrez aurre jartzea (ezpain-irakurketa)", "Placement face à l'enseignant (lecture labiale)"], ["HF mikrofonoa / audifonoa egiaztatzea", "Vérification du micro HF / appareil auditif"], ["Gako-hitzak eta aginduak arbelean idaztea", "Écriture des mots-clés et consignes au tableau"], ["Aginduak ematean zarata murriztea", "Réduction du bruit ambiant lors des consignes"]]}, "motor": {"triggers": [["Ataza motor fina", "Tâche de motricité fine"], ["Lekuz aldatzea", "Déplacement"], ["Denbora mugatua", "Temps limité"], ["Neke fisikoa / jarrerak eragindako mina", "Fatigue physique / Douleur posturale"], ["Manipulazio fin konplexua (moztu, marraztu)", "Manipulation fine complexe (découpage, tracé)"], ["Irisgarritasun-oztopoa / lekualdatzea", "Obstacle d'accessibilité / Déplacement"], ["Egokitu gabeko jarduera fisikoa", "Activité physique non adaptée"]], "behaviors": [["Nekea edo mina", "Fatigue ou douleur"], ["Frustrazioa keinuagatik", "Frustration face au geste"], ["Parte hartzeari uko egitea", "Refus de participer"], ["Objektuak askatu edo erortzen zaizkio", "Lâche ou fait tomber les objets"], ["Eskua uzkurtzen du, gehiegi edo gutxiegi estutzen du", "Crispe la main, appuie trop ou pas assez"], ["Erori egiten da aulkian edo jarrera aldatzen du maiz", "S'affale ou change souvent de posture"], ["Estropezu egin edo oreka galtzen du", "Trébuche ou perd l'équilibre"], ["Keinu zehatzak saihesten ditu (moztu, botoiak lotu)", "Évite les gestes précis (découper, boutonner)"]], "interventions": [["Material egokitua (guraizeak, heldulekua)", "Matériel adapté (ciseaux, guide-doigts)"], ["Denbora gehigarria", "Temps supplémentaire"], ["Keinuan laguntzea eta atsedena", "Aide au geste et temps de repos"], ["Jarrera ergonomikoa / berriro kokatzea", "Installation ergonomique / Repositionnement"], ["Manipulatzeko edo idazteko laguntza", "Aide humaine à la manipulation / secrétariat"], ["Jarduera motorra egokitzea", "Adaptation de l'activité motrice"], ["Atsedenaldi fisikoa", "Pause de récupération physique"]]}};
 const BASE_CATALOG = {"tsa": {"triggers": [["Ustekabeko aldaketa edo trantsizioa", "Changement imprévu ou transition"], ["Zarata, argia edo jendetza", "Bruit, lumière ou foule"], ["Ulertzen ez duen agindua", "Consigne non comprise ou implicite"], ["Denbora librea edo itxaronaldia", "Temps libre ou attente"]], "behaviors": [["Belarriak estali edo ihes egiten du", "Se bouche les oreilles ou s'enfuit"], ["Kulunkatu edo eskuak astintzen ditu", "Se balance ou agite les mains"], ["Oihu, negar edo lurrera botatzea", "Crie, pleure ou se jette au sol"], ["Bere burua edo besteak jotzen ditu", "Se tape ou tape les autres"]], "interventions": [["Aldaketa ikus-agendarekin iragartzea", "Annoncer le changement avec un visuel"], ["Gune lasaia edo zarataren aurkako kaskoa", "Coin calme ou casque antibruit"], ["Agindu labur bat, irudiarekin", "Une consigne courte avec image"], ["Laguntza eskatzeko modua eskaintzea (txartela)", "Proposer un moyen de demander (carte)"]]}, "tdah": {"triggers": [["Lan luze edo errepikakorra", "Tâche longue ou répétitive"], ["Inguruko distrakzioak", "Distractions autour de l'élève"], ["Itxarotea edo txanda", "Attente ou tour de parole"], ["Antolatu gabeko tartea", "Moment peu structuré"]], "behaviors": [["Altxatu edo etengabe mugitzen da", "Se lève ou bouge sans arrêt"], ["Hitza mozten du", "Coupe la parole"], ["Lana amaitu gabe uzten du", "Laisse la tâche inachevée"], ["Materiala galdu edo ahazten du", "Perd ou oublie son matériel"]], "interventions": [["Lana zatitu eta urratsak markatzea", "Découper la tâche et cocher les étapes"], ["Mugimendu-etenaldia edo enkargu bat", "Pause mouvement ou petite mission"], ["Keinu diskretu adostua arreta berreskuratzeko", "Signal discret convenu pour recentrer"], ["Berehala goraipatzea", "Féliciter tout de suite"]]}, "comp": {"triggers": [["Ezetza edo muga bat", "Refus ou limite posée"], ["Bidegabekeria sentipena", "Sentiment d'injustice"], ["Ohartarazpena besteen aurrean", "Remarque devant les autres"], ["Jolas-ordua edo kideekiko gatazka", "Récréation ou conflit avec un pair"]], "behaviors": [["Urduritasuna handitzen zaio", "Agitation qui monte"], ["Aurka egin edo desafiatzen du", "S'oppose ou provoque"], ["Iraindu edo mehatxatu egiten du", "Insulte ou menace"], ["Jo, bota edo hausten du", "Frappe, jette ou casse"]], "interventions": [["Lasai eta ozen hitz egin gabe, distantzia utziz", "Parler calmement, garder ses distances"], ["Bi aukera eskaintzea", "Proposer deux choix"], ["Gune lasai bat edo etenaldia eskaintzea", "Offrir une pause ou un lieu calme"], ["Geroago, bakarka, berriz hitz egitea", "En reparler après, à part"]]}, "dys": {"triggers": [["Ozen irakurtzea", "Lecture à voix haute"], ["Kopiatu edo asko idatzi beharra", "Copie ou beaucoup d'écrit"], ["Orri kargatua", "Page trop chargée"], ["Denbora mugatua", "Temps limité"]], "behaviors": [["Poliki edo trakets irakurri eta idazten du", "Lit ou écrit lentement, avec peine"], ["Lanari ihes egiten dio", "Évite la tâche"], ["Azkar nekatzen da", "Se fatigue vite"], ["«Ez dut balio» esaten du", "Dit « je suis nul »"]], "interventions": [["Idatzia murriztea (hutsuneak bete, fotokopia)", "Réduire l'écrit (texte à trous, photocopie)"], ["Orri argia eta irakurtzeko erregela", "Page aérée et règle de lecture"], ["Ahoz erantzutea edo ordenagailua", "Réponse orale ou ordinateur"], ["Denbora gehiago edo ariketa gutxiago", "Plus de temps ou moins d'exercices"]]}, "lang": {"triggers": [["Ahozko agindu luze edo azkarra", "Consigne orale longue ou rapide"], ["Taldearen aurrean hitz egin beharra", "Parler devant le groupe"], ["Ulertua ez izatea", "Ne pas être compris"], ["Aldi berean entzun eta egin beharra", "Écouter et faire en même temps"]], "behaviors": [["Hitzak bilatzen ibiltzen da", "Cherche ses mots"], ["Isiltzen da", "Se tait"], ["Galderatik kanpo erantzuten du", "Répond à côté"], ["Haserretu egiten da", "S'énerve"]], "interventions": [["Esaldi laburrak, agindu bat aldiko", "Phrases courtes, une consigne à la fois"], ["Keinu eta irudien laguntza", "Appui par gestes et images"], ["Ulertu duena azaltzeko eskatzea", "Faire redire ce qu'il a compris"], ["Denbora uztea eta birformulatzea, errepikarazi gabe", "Laisser du temps, reformuler sans faire répéter"]]}, "intel": {"triggers": [["Zailegia edo abstraktua den lana", "Tâche trop difficile ou abstraite"], ["Agindu bat baino gehiago batera", "Plusieurs consignes à la fois"], ["Egoera edo material berria", "Situation ou matériel nouveau"], ["Erritmo azkarregia", "Rythme trop rapide"]], "behaviors": [["Ez da hasten helduarik gabe", "Ne démarre pas sans l'adulte"], ["Agindua ahazten du", "Oublie la consigne"], ["Besteei kopiatzen die", "Copie sur les autres"], ["Etsi eta uzten du", "Se décourage et abandonne"]], "interventions": [["Adibide bat elkarrekin egitea", "Faire un exemple ensemble"], ["Urrats bat aldiko, irudiekin", "Une étape à la fois, avec images"], ["Material manipulagarria", "Matériel à manipuler"], ["Lana murriztea eta etenaldia iragartzea", "Réduire le travail et annoncer une pause"]]}, "visu": {"triggers": [["Testu txikia edo kontraste gutxikoa", "Texte trop petit ou peu contrasté"], ["Arbeletik kopiatu edo urrutira irakurri beharra", "Copie du tableau ou lecture de loin"], ["Distira, islak edo kontrargia", "Éblouissement, reflets ou contre-jour"], ["Argi gutxi edo argiaren bat-bateko aldaketa", "Manque de lumière ou changement brusque de luminosité"], ["Ikusmen-lan luzea (pilatutako nekea)", "Tâche visuelle prolongée (fatigue accumulée)"], ["Ikusmenez soilik emandako informazioa (bideoa, eskema, keinua, kolorea)", "Information uniquement visuelle (vidéo, schéma, geste, couleur)"], ["Orri kargatua (irudiak, zutabeak, taulak)", "Document chargé (images, colonnes, tableaux)"], ["Leku berria, oztopoak edo altzariak lekuz aldatuta", "Lieu nouveau, encombré ou meubles déplacés"], ["Gainerakoen denbora bera izatea", "Même temps imparti que les autres"], ["Jolastokia edo kirola (baloiak, korrikak, zarata)", "Récréation ou sport (ballons, courses, bruit)"], ["Material egokitua falta edo prestatu gabe", "Matériel adapté absent ou non préparé"]], "behaviors": [["Orrira edo pantailara asko hurbiltzen da", "Approche les yeux très près de la feuille ou de l'écran"], ["Begiak kizkurtu edo igurzten ditu, malkoak", "Plisse ou frotte les yeux, larmoie"], ["Buruko mina edo begietako mina adierazten du", "Se plaint de maux de tête ou aux yeux"], ["Burua okertzen du edo zeharka begiratzen du", "Penche la tête ou regarde de côté"], ["Lerroa galtzen du, hitzak saltatzen ditu", "Perd la ligne, saute des mots"], ["Poliki kopiatzen du, akatsekin edo lerrotik kanpo", "Copie lentement, avec erreurs ou hors des lignes"], ["Ondokoaren koadernora begiratzen du", "Regarde le cahier du voisin"], ["Talka egin, zalantzaz ibili edo hormari jarraitu", "Se cogne, hésite ou longe les murs"], ["Deskonektatu, urduritu edo hizketan hasten da", "Décroche, s'agite ou bavarde"], ["Ez du bere laguntza-tresna erabili nahi besteen aurrean", "Refuse d'utiliser son aide (loupe, tablette) devant les autres"], ["Jolastokian aparte geratzen da", "Reste à l'écart en récréation"]], "interventions": [["Arbelekoaren kopia bat eskura ematea", "Donner sur la table une copie de ce qui est au tableau"], ["Letraren tamaina ikaslearekin probatu eta egokitzea", "Tester avec l'élève la bonne taille de caractères"], ["Kontrastea indartzea (arkatz beltz lodia, lerro markatuak)", "Renforcer le contraste (feutre noir, lignes épaisses)"], ["Argiztapena egokitzea: argia, erridauak, leihoari bizkarra", "Régler la lumière : lampe, stores, dos à la fenêtre"], ["Idazten edo erakusten dena ozen esatea", "Dire à voix haute ce qui est écrit ou montré"], ["Pertsonak izendatzea eta lekua zehatz adieraztea (ez «hor»)", "Nommer les personnes et situer précisément (pas « là-bas »)"], ["Orria sinplifikatzea: ariketa bat aldiko, irakurtzeko estalkia", "Épurer la page : un exercice à la fois, cache de lecture"], ["Atril edo mahai inklinatua", "Pupitre ou plan incliné"], ["Begientzako atsedenaldi laburrak, nekatu aurretik", "Courtes pauses visuelles avant la fatigue"], ["Denbora gehiago eman edo kantitatea murriztea", "Accorder plus de temps ou réduire la quantité"], ["Ahoz edo audioz lan egitea", "Passer par l'oral ou l'audio"], ["Lupa, zooma edo tabletaren kamera arbelerako", "Loupe, zoom ou caméra de tablette pour le tableau"], ["Pasabideak libre utzi eta aldaketak aldez aurretik esan", "Dégager les passages et prévenir des changements"], ["Ukondoa eskaintzea gidatzeko, aurretik galdetuta", "Proposer son coude pour guider, après avoir demandé"], ["Zer laguntzen dion ikasleari diskretuki galdetzea", "Demander discrètement à l'élève ce qui l'aide"], ["Irakaslearekin eta zerbitzu espezializatuarekin koordinatzea (SAAAS)", "Faire le point avec l'enseignant et le service spécialisé (SAAAS)"]]}, "audi": {"triggers": [["Inguruko zarata", "Bruit ambiant"], ["Bizkarra emanda edo urrutitik hitz egitea", "Parole de dos ou de loin"], ["Taldeko elkarrizketa", "Discussion à plusieurs"], ["Aparatuaren edo mikrofonoaren matxura", "Panne de l'appareil ou du micro"]], "behaviors": [["Errepikatzeko eskatu edo ez du erantzuten", "Fait répéter ou ne répond pas"], ["Ulertu duela dio, baina ez", "Dit avoir compris alors que non"], ["Besteei begiratu eta imitatzen ditu", "Regarde et imite les autres"], ["Nekatu, deskonektatu edo isolatzen da", "Fatigue, décroche ou s'isole"]], "interventions": [["Arreta lortu eta aurrez aurre hitz egitea", "Capter son regard, parler de face"], ["Idatzia edo irudia erakustea", "Montrer par écrit ou en image"], ["Berarekin errepikatzeko edo adibidea emateko eskatzea", "Faire reformuler plutôt que « tu as compris ? »"], ["Zarata murriztu eta entzumen-etenaldiak", "Réduire le bruit, pauses d'écoute"]]}, "motor": {"triggers": [["Lan fina (idatzi, moztu, marraztu)", "Geste fin (écrire, découper, tracer)"], ["Lekualdatzea edo oztopoak", "Déplacement ou obstacles"], ["Denbora mugatua", "Temps limité"], ["Kirola edo jarduera fisikoa", "Sport ou activité physique"]], "behaviors": [["Poliki egiten du edo uzkurtzen da", "Lenteur ou crispation"], ["Objektuak erortzen zaizkio", "Fait tomber les objets"], ["Nekea edo mina adierazten du", "Montre fatigue ou douleur"], ["Haserretu edo parte hartu nahi ez", "S'énerve ou refuse de participer"]], "interventions": [["Tresna egokituak (mahai inklinatua, heldulekua)", "Outils adaptés (plan incliné, guide-doigts)"], ["Idatzia murriztu edo ordenagailua", "Moins d'écrit ou ordinateur"], ["Denbora gehiago eta atsedena", "Plus de temps et de repos"], ["Behar den laguntza soilik, aurretik galdetuta", "Aider seulement au besoin, après avoir demandé"]]}};
-let catalog = { items: JSON.parse(JSON.stringify(BASE_CATALOG)), updatedAt: 0 };
+let catalog = JSON.parse(localStorage.getItem(KEY_CATALOG) || 'null') || { items: JSON.parse(JSON.stringify(BASE_CATALOG)), updatedAt: 0 };
 // Catálogo antiguo: se actualiza conservando lo que se hubiera añadido o modificado a mano
 function upgradeCatalog() {
   if (catalog.v === CATALOG_VERSION) return;
@@ -2419,7 +2205,7 @@ function upgradeCatalog() {
       const base = JSON.parse(JSON.stringify(BASE_CATALOG[id][k]));
       catalog.items[id][k] = [...base, ...own.filter(p => !base.some(b => b[0] === p[0] || b[1] === p[1]))];
     }));
-    safeSave(KEY_CATALOG, { ...catalog, v: CATALOG_VERSION });
+    localStorage.setItem(KEY_CATALOG, JSON.stringify({ ...catalog, v: CATALOG_VERSION }));
   } else {
     catalog.items = JSON.parse(JSON.stringify(BASE_CATALOG));
   }
@@ -2442,7 +2228,7 @@ function upgradeProfiles() {
     saveStudentInfo(); saveStudentOptions();
   });
 }
-function saveCatalog() { catalog.updatedAt = Date.now(); safeSave(KEY_CATALOG, catalog); }
+function saveCatalog() { catalog.updatedAt = Date.now(); localStorage.setItem(KEY_CATALOG, JSON.stringify(catalog)); }
 const phaseLabel = k => ({ triggers: ['Eragilea','Déclencheur'], behaviors: ['Ikusitako jokabidea','Comportement observé'], interventions: ['Ezarritako esku-hartzea','Intervention appliquée'] })[k][lang === 'eu' ? 0 : 1];
 
 // "Bestelakoa / Autre" siempre al final de cada bloque
@@ -3157,7 +2943,7 @@ document.getElementById('newSubject').addEventListener('keypress', e => {
    ================================================================= */
 const KEY_STUDENT_CLASSES = 'aesh_student_classes_v1';
 const KEY_CURRENT_COURSE = 'aesh_current_course_v1';
-let studentClasses = {};
+let studentClasses = JSON.parse(localStorage.getItem(KEY_STUDENT_CLASSES) || '{}');
 
 function courseOfDate(dateStr) {
   const y = parseInt(dateStr.slice(0,4), 10), m = parseInt(dateStr.slice(5,7), 10);
@@ -3188,7 +2974,7 @@ function askNewCourse(msg, bad) {
 let homeCourse = currentCourse;
 let homeClassFilter = '__all__';
 
-function saveStudentClasses() { safeSave(KEY_STUDENT_CLASSES, studentClasses); }
+function saveStudentClasses() { localStorage.setItem(KEY_STUDENT_CLASSES, JSON.stringify(studentClasses)); }
 
 /* ---------- gestión de cursos: modificar / eliminar ---------- */
 function parseCourse(v) {
@@ -3442,11 +3228,6 @@ function renderBackupReminder() {
 }
 document.getElementById('backupNowBtn').onclick = () => document.getElementById('exportBackupBtn').click();
 document.getElementById('backupLaterBtn').onclick = () => { localStorage.setItem(KEY_BACKUP_SNOOZE, Date.now() + 2 * DAY); renderBackupReminder(); };
-
-// Botón para restaurar copia de seguridad automática (opcional, puede añadirse al UI)
-if (typeof restoreAutoBackup === 'function') {
-  console.log('Función restoreAutoBackup() disponible para uso futuro.');
-}
 
 function renderHomeStudents() {
   const list = document.getElementById('homeStudentList');
@@ -5070,82 +4851,6 @@ function closeFileViewer() {
 /* =================================================================
    BACKUP / RESTORE
    ================================================================= */
-// Copia de seguridad automática: guarda un snapshot de los datos críticos
-const KEY_AUTO_BACKUP = 'aesh_auto_backup';
-
-function autoBackup() {
-  try {
-    const snapshot = {
-      exportedAt: new Date().toISOString(),
-      students, incidents, customOptions,
-      studentInfo, studentOptions,
-      studentClasses, currentCourse
-    };
-    safeSave(KEY_AUTO_BACKUP, snapshot).then(ok => {
-      if (ok) console.log('Copia de seguridad automática guardada:', snapshot.exportedAt);
-    });
-  } catch (e) {
-    console.warn('No se pudo guardar la copia de seguridad automática:', e);
-  }
-}
-
-// Función de restauración de la copia de seguridad automática
-function restoreAutoBackup() {
-  safeLoad(KEY_AUTO_BACKUP, null).then(snapshot => {
-    if (!snapshot) {
-      alert(lang === 'eu' ? 'No hay copia de seguridad automática disponible.' : 'Aucune sauvegarde automatique disponible.');
-      return;
-    }
-    try {
-      // Validar integridad antes de restaurar
-      if (!Array.isArray(snapshot.students) || !Array.isArray(snapshot.incidents)) {
-        throw new Error('Snapshot corrupto');
-      }
-      if (!confirm(lang === 'eu' ? '¿Restaurar los últimos datos guardados?' : 'Restaurer les dernières données enregistrées ?')) {
-        return;
-      }
-      students = snapshot.students;
-      incidents = snapshot.incidents;
-      customOptions = snapshot.customOptions || customOptions;
-      studentInfo = snapshot.studentInfo || studentInfo;
-      studentOptions = snapshot.studentOptions || studentOptions;
-      studentClasses = snapshot.studentClasses || studentClasses;
-      currentCourse = snapshot.currentCourse || currentCourse;
-      saveStudents(); saveIncidents(); saveOptions();
-      saveStudentInfo(); saveStudentOptions(); saveStudentClasses();
-      alert(lang === 'eu' ? 'Restauración completada.' : 'Restauration terminée.');
-      location.reload();
-    } catch (e) {
-      alert(lang === 'eu' ? 'Error al restaurar: ' + e.message : 'Erreur lors de la restauration : ' + e.message);
-    }
-  });
-}
-
-// Validar integridad de la copia de seguridad (prueba de restauración)
-function testAutoBackup() {
-  safeLoad(KEY_AUTO_BACKUP, null).then(snapshot => {
-    if (!snapshot) {
-      console.warn('No hay copia de seguridad automática para validar');
-      return;
-    }
-    try {
-      const errors = [];
-      if (!Array.isArray(snapshot.students)) errors.push('students no es un array');
-      if (!Array.isArray(snapshot.incidents)) errors.push('incidents no es un array');
-      for (const inc of snapshot.incidents) {
-        if (!inc.date || !inc.student) errors.push(`Incidente inválido: ${JSON.stringify(inc)}`);
-      }
-      if (errors.length > 0) {
-        console.error('Validación de copia de seguridad fallida:', errors);
-        return;
-      }
-      console.log('Copia de seguridad válida. Guardada en:', snapshot.exportedAt);
-    } catch (e) {
-      console.error('Error validando copia de seguridad:', e);
-    }
-  });
-}
-
 document.getElementById('exportBackupBtn').addEventListener('click', async () => {
   const attsCopy = {};
   for (const student of Object.keys(attachments)) {
@@ -5174,9 +4879,7 @@ document.getElementById('exportBackupBtn').addEventListener('click', async () =>
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  const now = new Date();
-  const dateStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}_${String(now.getHours()).padStart(2,'0')}${String(now.getMinutes()).padStart(2,'0')}`;
-  a.download = `nereapp_${dateStr}.json`;
+  a.download = `nereapp_backup_${Date.now()}.json`;
   a.click();
   localStorage.setItem(KEY_LAST_BACKUP, Date.now());
   renderBackupReminder();
@@ -5238,7 +4941,7 @@ async function mergeBackup(data) {
   if (inCat && inCat.items && (inCat.updatedAt || 0) > catalog.updatedAt
       && Object.keys(PROFILE_NAMES).every(id => inCat.items[id] && PHASES.every(k => Array.isArray(inCat.items[id][k])))) {
     catalog = clone(inCat);
-    safeSave(KEY_CATALOG, catalog);
+    localStorage.setItem(KEY_CATALOG, JSON.stringify(catalog));
     upgradeCatalog();
   }
   mergeByDate(studentInfo, data.studentInfo);
@@ -5429,7 +5132,7 @@ function essNormalize(o) {   // formato antiguo (plano) -> por curso escolar
   Object.keys(o || {}).forEach(s => { const d = o[s]; if (d && !d.courses) o[s] = { courses: { [todayCourse()]: d } }; });
   return o;
 }
-let essData = {};
+let essData = essNormalize(JSON.parse(localStorage.getItem(KEY_ESS) || '{}'));
 let essCourse = null, essAnchor = null;
 const essC = () => essCourse || currentCourse;
 let essLang = localStorage.getItem(KEY_ESS_LANG) || 'eu';
@@ -5654,7 +5357,8 @@ const ESS_FIELDS = [
 
 /* ---------- datos por alumno ---------- */
 function saveEss() {
-  safeSave(KEY_ESS, essData);
+  try { localStorage.setItem(KEY_ESS, JSON.stringify(essData)); }
+  catch (e) { alert(lang === 'eu' ? 'Biltegia beteta dago.' : 'Stockage plein.'); }
 }
 function localISO(d) {
   const x = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
@@ -6289,7 +5993,7 @@ function renameEuWords() {
   };
   const run = (data, save) => { changed = false; walk(data); if (changed) save(); };
   run(studentOptions, saveStudentOptions);
-  run(catalog.items, () => safeSave(KEY_CATALOG, catalog));
+  run(catalog.items, () => localStorage.setItem(KEY_CATALOG, JSON.stringify(catalog)));
   incidents.forEach(i => { changed = false; walk([i.triggers, i.behaviors, i.interventions]); if (changed) saveIncidents(); });
 }
 
@@ -6574,23 +6278,7 @@ function afterNav() {
 /* =================================================================
    INIT + SERVICE WORKER
    ================================================================= */
-// Punto de entrada: mostrar PIN primero
-window.addEventListener('DOMContentLoaded', showPinScreen);
-
-async function initWithData() {
-  // Cargar datos cifrados de localStorage
-  students = await safeLoad(KEY_STUDENTS, []);
-  subjects = await safeLoad(KEY_SUBJECTS, []);
-  incidents = await safeLoad(KEY_INCIDENTS, []);
-  customOptions = await safeLoad(KEY_OPTIONS, JSON.parse(JSON.stringify(defaultOptions)));
-  slots = await safeLoad(KEY_SLOTS, null);
-  attachments = await safeLoad(KEY_ATTACHMENTS, {});
-  studentInfo = await safeLoad(KEY_STUDENT_INFO, {});
-  studentOptions = await safeLoad(KEY_STUDENT_OPTIONS, {});
-  catalog = await safeLoad(KEY_CATALOG, { items: JSON.parse(JSON.stringify(BASE_CATALOG)), updatedAt: 0 });
-  studentClasses = await safeLoad(KEY_STUDENT_CLASSES, {});
-  essData = essNormalize(await safeLoad(KEY_ESS, {}));
-  
+(function init() {
   runMigrations(savedVersion, APP_VERSION);
   ensureStudentData();   // cada alumno existente recibe su propia copia de las opciones
   upgradeProfiles();
@@ -6603,7 +6291,7 @@ async function initWithData() {
   const savedTitle = localStorage.getItem(KEY_TITLE);
   if (savedTitle) document.getElementById('mainTitle').value = savedTitle;
   document.getElementById('mainTitle').addEventListener('input', (e) => {
-    localStorage.setItem(KEY_TITLE, sanitizeText(e.target.value));
+    localStorage.setItem(KEY_TITLE, e.target.value);
   });
 
   document.querySelectorAll('[data-setlang]').forEach(b => {
