@@ -1,8 +1,13 @@
-const CACHE_NAME = 'nereapp-cache-v11';
+const CACHE_NAME = 'nereapp-cache-v10';
 
 const ASSETS_TO_CACHE = [
   './',
   './manifest.json',
+  './vendor/tailwind.css',
+  './vendor/chart.umd.js',
+  './vendor/chartjs-plugin-datalabels.min.js',
+  './vendor/html2pdf.bundle.min.js',
+  './vendor/pdf-lib.min.js',
   './icons/favicon-32x32.png',
   './icons/favicon-16x16.png',
   './icons/apple-touch-icon.png',
