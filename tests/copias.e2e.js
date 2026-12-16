@@ -37,7 +37,7 @@ const { chromium } = require('playwright'); const fs=require('fs');
   await fc2.setFiles(path);
   await pg.waitForSelector('form[role=dialog] input'); await pg.fill('form[role=dialog] input','clavesegura1'); await pg.click('form[role=dialog] button[type=submit]');
   await pg.waitForSelector('#nereGate',{timeout:30000});
-  await pg.fill('#gPin','258036'); await pg.waitForSelector('#nereGate',{state:'detached',timeout:20000});
+  await pg.fill('#gPin','258036'); await pg.click('#gGo'); await pg.waitForSelector('#nereGate',{state:'detached',timeout:20000});
   await pg.waitForTimeout(1500);
   console.log('after replace:', await pg.evaluate(()=>JSON.stringify({s:students,i:incidents.length,pend:appStore.getItem('__pending_restore')})));
   console.log(msgs.join('\n')); console.log('errors:', errs);
