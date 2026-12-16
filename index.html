@@ -22,23 +22,22 @@
 <link rel="apple-touch-icon" sizes="114x114" href="icons/icon-96x96.png">
 <link rel="apple-touch-icon" sizes="72x72" href="icons/icon-72x72.png">
 
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-  tailwind.config = { theme: { extend: {
-    fontFamily: { sans: ['Inter','Segoe UI Variable','Segoe UI','system-ui','-apple-system','Roboto','Helvetica Neue','Arial','sans-serif'] },
-    colors: { indigo: { 50:'#edf5fc',100:'#d8e9f8',200:'#b3d3f0',300:'#80b6e5',400:'#4a95d8',500:'#2a7fcb',600:'#1d6fb8',700:'#175a98',800:'#154a7c',900:'#143e66' } }
-  } } };
-</script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; frame-src blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="vendor/tailwind.css">
+<script src="vendor/chart.umd.js"></script>
+<script src="vendor/chartjs-plugin-datalabels.min.js"></script>
+<script src="vendor/html2pdf.bundle.min.js"></script>
+<script src="vendor/pdf-lib.min.js"></script>
 <style>
   html, body { -webkit-tap-highlight-color: transparent; }
   body { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
 
   .editable-item { display: flex; align-items: center; justify-content: space-between; padding: 4px; border-radius: 4px; }
   .editable-item:hover { background-color: #f3f4f6; }
+  .list-edit-btn, .phase-tools button, .link-btn { min-height: 44px; min-width: 44px; }
+  .skip-link { position:absolute; left:-9999px; top:0; z-index:2147483600; background:#111827; color:#fff; padding:12px 16px; font-weight:700; }
+  .skip-link:focus { left:8px; top:8px; }
   .delete-icon { cursor: pointer; color: #ef4444; font-weight: bold; padding: 0 6px; font-size: 1.1em; }
   .delete-icon:hover { color: #b91c1c; }
   .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -69,7 +68,7 @@
   .file-drop-zone.error { border-color:#ef4444; background:#fee2e2; }
 
   .size-warning { color: #dc2626; font-weight: bold; }
-  .size-ok { color: #059669; font-weight: bold; }
+  .size-ok { color: #047857; font-weight: bold; }
 
   .file-item {
     display: flex; align-items: center; gap: 8px;
@@ -159,7 +158,7 @@
 
   .breadcrumbs { font-size: .8rem; color: #6b7280; }
   .breadcrumbs a, .breadcrumbs button { color: #1d6fb8; font-weight: 600; }
-  .breadcrumbs .sep { margin: 0 4px; color: #9ca3af; }
+  .breadcrumbs .sep { margin: 0 4px; color: #6b7280; }
 
   .subtab-btn {
     min-height: 44px;
@@ -296,7 +295,7 @@
   --primary-100: #d8e9f8;
   --teal: #0e9f8e;
   --teal-50: #e4f6f3;
-  --amber: #c27803;
+  --amber: #a16207;
   --amber-50: #fff6e0;
   --red: #d64545;
   --red-50: #fdecec;
@@ -340,7 +339,7 @@ html body :focus-visible { outline: 2px solid var(--primary); outline-offset: 2p
 .btn-icon .ico { width: 20px; height: 20px; }
 
 .lang-seg { display: inline-flex; padding: 3px; background: #e3e9f1; border-radius: 11px; }
-.lang-seg button { min-width: 44px; min-height: 36px; padding: 0 12px; border-radius: 8px; font-size: .8rem; font-weight: 700; letter-spacing: .02em; color: var(--muted); transition: background .15s, color .15s; }
+.lang-seg button { min-width: 44px; min-height: 36px; padding: 0 12px; border-radius: 8px; font-size: .8rem; font-weight: 700; letter-spacing: .02em; color: #334155; transition: background .15s, color .15s; }
 .lang-seg button.active { background: var(--surface); color: var(--primary); box-shadow: 0 1px 3px rgba(21,35,59,.14); }
 
 .btn-primary, .btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: var(--radius-sm); font-weight: 650; font-size: .92rem; white-space: nowrap; transition: background .15s, box-shadow .15s, transform .1s; }
@@ -577,6 +576,7 @@ details.filters > summary { color: var(--primary); }
 </style>
 </head>
 <body class="bg-gray-100 min-h-screen text-gray-800">
+<a href="#appMain" class="skip-link">Saltar al contenido · Eduki nagusira · Aller au contenu</a>
 
 <!-- BANNER INSTALACIÓN -->
 <div id="installBanner" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 w-11/12 max-w-md bg-white border border-indigo-200 shadow-2xl rounded-xl p-4 z-50 no-print flex flex-col gap-3">
@@ -595,7 +595,7 @@ details.filters > summary { color: var(--primary); }
 </div>
 
 <!-- MODALES -->
-<div id="customOptionModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4 no-print">
+<div id="customOptionModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4 no-print" role="dialog" aria-labelledby="modalTitle" aria-modal="true">
   <div class="bg-white rounded-lg p-6 w-full max-w-sm shadow-xl">
     <h3 class="font-bold text-lg mb-3" id="modalTitle">Aukera berria</h3>
     <input type="text" id="modalInput" class="w-full border rounded px-3 py-2 mb-3 focus:outline-none focus:border-indigo-500">
@@ -608,7 +608,7 @@ details.filters > summary { color: var(--primary); }
   </div>
 </div>
 
-<div id="pdfModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4 no-print">
+<div id="pdfModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4 no-print" role="dialog" aria-modal="true">
   <div class="bg-white rounded-lg p-6 w-full max-w-md shadow-xl">
     <h3 class="font-bold text-lg mb-3" data-eu="PDF aukerak" data-fr="Options PDF">PDF aukerak</h3>
     <div class="mb-4 p-3 bg-gray-50 rounded border">
@@ -640,7 +640,7 @@ details.filters > summary { color: var(--primary); }
 
 <datalist id="classSuggestions"></datalist>
 
-<div id="studentModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4 no-print">
+<div id="studentModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4 no-print" role="dialog" aria-labelledby="studentModalTitle" aria-modal="true">
   <div class="bg-white rounded-lg p-6 w-full max-w-sm shadow-xl">
     <h3 id="studentModalTitle" class="font-bold text-lg mb-3"></h3>
     <label for="studentNameInput" class="block text-xs font-semibold mb-1" data-eu="Izena" data-fr="Prénom">Izena</label>
@@ -654,7 +654,7 @@ details.filters > summary { color: var(--primary); }
   </div>
 </div>
 
-<div id="classModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4 no-print">
+<div id="classModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4 no-print" role="dialog" aria-labelledby="classModalTitle" aria-modal="true">
   <div class="bg-white rounded-lg p-6 w-full max-w-md shadow-xl">
     <h3 id="classModalTitle" class="font-bold text-lg mb-1"></h3>
     <p id="classModalCourse" class="text-xs text-gray-500 mb-3"></p>
@@ -671,7 +671,7 @@ details.filters > summary { color: var(--primary); }
   </div>
 </div>
 
-<div id="courseModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4 no-print">
+<div id="courseModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4 no-print" role="dialog" aria-labelledby="courseModalTitle" aria-modal="true">
   <div class="bg-white rounded-lg p-5 w-full max-w-md shadow-xl flex flex-col" style="max-height:85vh">
     <h3 id="courseModalTitle" class="font-bold text-lg mb-1"></h3>
     <p id="courseModalHelp" class="text-xs text-gray-500 mb-3"></p>
@@ -682,7 +682,7 @@ details.filters > summary { color: var(--primary); }
   </div>
 </div>
 
-<div id="pdfReadyModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4 no-print">
+<div id="pdfReadyModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4 no-print" role="dialog" aria-modal="true">
   <div class="bg-white rounded-lg p-6 w-full max-w-md shadow-xl">
     <h3 class="font-bold text-lg mb-1">✅ <span data-eu="PDFa prest dago" data-fr="PDF prêt">PDFa prest dago</span></h3>
     <p id="pdfReadyName" class="text-xs text-gray-500 mb-4 break-all"></p>
@@ -697,7 +697,7 @@ details.filters > summary { color: var(--primary); }
   </div>
 </div>
 
-<div id="clearAllModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4 no-print">
+<div id="clearAllModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4 no-print" role="dialog" aria-modal="true">
   <div class="bg-white rounded-lg p-6 w-full max-w-md shadow-xl">
     <h3 class="font-bold text-lg mb-2 text-red-700">
       <span data-eu="⚠️ Datu-base osoa garbitu" data-fr="⚠️ Vider toute la base">⚠️ Datu-base osoa garbitu</span>
@@ -706,7 +706,7 @@ details.filters > summary { color: var(--primary); }
       <span data-eu="Ekintza hau EZIN DA DESEGIN. Idatzi EZABATU azpian baieztatzeko."
             data-fr="Cette action est IRRÉVERSIBLE. Tapez EFFACER ci-dessous pour confirmer."></span>
     </p>
-    <input type="text" id="clearAllConfirmInput" class="w-full border rounded px-3 py-2 mb-4" placeholder="">
+    <input type="text" id="clearAllConfirmInput" aria-labelledby="clearAllHint" class="w-full border rounded px-3 py-2 mb-4" placeholder="">
     <div class="flex justify-end gap-2">
       <button onclick="closeClearAllModal()" class="px-4 py-2 bg-gray-300 rounded text-gray-700 font-semibold">
         <span data-eu="Utzi" data-fr="Annuler">Utzi</span>
@@ -718,7 +718,7 @@ details.filters > summary { color: var(--primary); }
   </div>
 </div>
 
-<div id="largeFileModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4 no-print">
+<div id="largeFileModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4 no-print" role="dialog" aria-modal="true">
   <div class="bg-white rounded-lg p-6 w-full max-w-md shadow-xl">
     <h3 class="font-bold text-lg mb-2 text-orange-700" data-eu="⚠️ Fitxategi handiegia" data-fr="⚠️ Fichier trop volumineux">⚠️ Fitxategi handiegia</h3>
     <p class="text-sm text-gray-700 mb-3" id="largeFileModalText"></p>
@@ -738,7 +738,7 @@ details.filters > summary { color: var(--primary); }
   </div>
 </div>
 
-<div id="linkModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4 no-print">
+<div id="linkModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4 no-print" role="dialog" aria-modal="true">
   <div class="bg-white rounded-lg p-6 w-full max-w-md shadow-xl">
     <h3 class="font-bold text-lg mb-2">🔗 <span data-eu="Esteka gehitu" data-fr="Ajouter un lien">Esteka gehitu</span></h3>
     <p class="text-xs text-gray-600 mb-3" data-eu="Igo fitxategia zure Google Drive / Dropbox-era eta itsatsi partekatzeko esteka hemen." data-fr="Téléchargez sur Google Drive / Dropbox et collez le lien de partage ici.">Igo fitxategia zure Google Drive / Dropbox-era eta itsatsi partekatzeko esteka hemen.</p>
@@ -754,11 +754,11 @@ details.filters > summary { color: var(--primary); }
 </div>
 
 <!-- ✅ FIX 4: File viewer modal a pantalla completa -->
-<div id="fileViewerModal" class="fixed inset-0 bg-black bg-opacity-90 hidden items-center justify-center z-50 no-print">
+<div id="fileViewerModal" class="fixed inset-0 bg-black bg-opacity-90 hidden items-center justify-center z-50 no-print" role="dialog" aria-labelledby="fileViewerTitle" aria-modal="true">
   <div id="fileViewerPanel">
     <div class="flex items-center justify-between p-3 border-b bg-gray-50 shrink-0">
       <h3 id="fileViewerTitle" class="font-semibold text-sm truncate flex-1 mr-2"></h3>
-      <button onclick="closeFileViewer()" class="icon-btn text-gray-600 hover:text-gray-900 text-2xl leading-none" title="Cerrar">✕</button>
+      <button onclick="closeFileViewer()" class="icon-btn text-gray-600 hover:text-gray-900 text-2xl leading-none" data-close data-eu-label="Itxi" aria-label="Itxi / Fermer" title="Itxi / Fermer">✕</button>
     </div>
     <div id="fileViewerBody"></div>
   </div>
@@ -808,7 +808,7 @@ details.filters > summary { color: var(--primary); }
       </div>
     </header>
 
-    <main id="appMain">
+    <main id="appMain" tabindex="-1">
     <!-- HOME VIEW -->
     <section id="view-home" class="app-view">
       <div id="homeStats" class="stat-row"></div>
@@ -1067,7 +1067,7 @@ details.filters > summary { color: var(--primary); }
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label class="block text-sm font-semibold mb-1" data-eu="Data eta ordua" data-fr="Date et heure">Data eta ordua</label>
-              <input type="datetime-local" id="incidentDate" required class="w-full border rounded px-3 py-2 min-h-[44px]">
+              <input type="datetime-local" id="incidentDate" required min="2000-01-01T00:00" max="2100-12-31T23:59" class="w-full border rounded px-3 py-2 min-h-[44px]">
             </div>
             <div id="incidentStudentContainer">
               <label class="block text-sm font-semibold mb-1" data-eu="Ikaslea" data-fr="Élève">Ikaslea</label>
@@ -1280,9 +1280,31 @@ details.filters > summary { color: var(--primary); }
             </label>
             <input type="file" id="importBackupInput" accept=".json" class="hidden">
           </div>
-          <p class="text-xs text-gray-500 mt-3" data-eu="⚙️ Berreskuratzean, datuak ez dira gainidazten." data-fr="⚙️ Lors de la restauration, les données ne sont pas écrasées.">
+          <p class="text-xs text-gray-500 mt-3" data-eu="⚙️ Berreskuratzean, lehendik daudenekin bateratu edo guztia ordezkatu dezakezu." data-fr="⚙️ À la restauration, vous pouvez fusionner avec l’existant ou tout remplacer.">
             ⚙️ Berreskuratzean, datuak ez dira gainidazten.
           </p>
+          <div class="mt-4 border-t pt-4" id="backupExtras">
+            <h4 class="font-bold mb-2" data-eu="📁 NereappBakup karpeta (kopia automatikoa)" data-fr="📁 Dossier NereappBakup (copie automatique)">📁 NereappBakup</h4>
+            <p id="folderStatus" class="text-sm text-gray-700 mb-2" role="status"></p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="folderChooseBtn" class="px-4 py-2 bg-emerald-800 text-white rounded text-sm font-semibold min-h-[44px]" data-eu="Karpeta aukeratu" data-fr="Choisir le dossier">Karpeta aukeratu</button>
+              <button type="button" id="folderCodeBtn" class="px-4 py-2 bg-white border-2 border-gray-700 text-gray-900 rounded text-sm font-semibold min-h-[44px]" data-eu="🔑 Kopia-kodea ikusi" data-fr="🔑 Voir le code de sauvegarde">🔑 Kopia-kodea ikusi</button>
+              <button type="button" id="folderNowBtn" class="px-4 py-2 bg-blue-800 text-white rounded text-sm font-semibold min-h-[44px]" data-eu="Kopia orain egin" data-fr="Copier maintenant">Kopia orain egin</button>
+            </div>
+            <h4 class="font-bold mt-4 mb-2" data-eu="🧪 Berreskuratze proba" data-fr="🧪 Test de restauration">🧪 Berreskuratze proba</h4>
+            <p id="restoreTestStatus" class="text-sm mb-2" role="status"></p>
+            <button type="button" id="restoreTestBtn" class="px-4 py-2 bg-purple-800 text-white rounded text-sm font-semibold min-h-[44px]" data-eu="Kopia bat egiaztatu (ez da ezer aldatzen)" data-fr="Vérifier une sauvegarde (rien n’est modifié)">Kopia bat egiaztatu</button>
+          </div>
+          <div class="mt-4 border-t pt-4" id="securityBlock">
+            <h4 class="font-bold mb-2" data-eu="🔐 Segurtasuna" data-fr="🔐 Sécurité">🔐 Segurtasuna</h4>
+            <p id="securityUser" class="text-sm text-gray-700 mb-2"></p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="lockNowBtn" class="px-4 py-2 bg-gray-800 text-white rounded text-sm font-semibold min-h-[44px]" data-eu="🔒 Blokeatu orain" data-fr="🔒 Verrouiller maintenant">🔒 Blokeatu orain</button>
+              <button type="button" id="changePinBtn" class="px-4 py-2 bg-white border-2 border-gray-700 text-gray-900 rounded text-sm font-semibold min-h-[44px]" data-eu="PIN-a aldatu" data-fr="Changer le PIN">PIN-a aldatu</button>
+              <button type="button" id="changeRecBtn" class="px-4 py-2 bg-white border-2 border-gray-700 text-gray-900 rounded text-sm font-semibold min-h-[44px]" data-eu="Berreskuratze galdera aldatu" data-fr="Changer la question de récupération">Berreskuratze galdera aldatu</button>
+              <button type="button" id="deleteUserBtn" class="px-4 py-2 bg-red-700 text-white rounded text-sm font-semibold min-h-[44px]" data-eu="Erabiltzailea eta datuak ezabatu" data-fr="Supprimer l’utilisateur et ses données">Erabiltzailea eta datuak ezabatu</button>
+            </div>
+          </div>
         </div>
 
         <div id="configtab-danger" class="configtab-content p-4 hidden">
@@ -1311,7 +1333,7 @@ details.filters > summary { color: var(--primary); }
 </div>
 
 <!-- WIZARD PRIMER USO -->
-<div id="wizardModal" class="fixed inset-0 bg-black bg-opacity-60 hidden items-center justify-center z-50 p-4 no-print">
+<div id="wizardModal" class="fixed inset-0 bg-black bg-opacity-60 hidden items-center justify-center z-50 p-4 no-print" role="dialog" aria-modal="true">
   <div class="bg-white rounded-lg w-full max-w-md shadow-xl overflow-hidden">
     <div class="p-4 border-b bg-indigo-50">
       <h3 class="font-bold text-lg text-indigo-800" data-eu="Ongi etorri NereApp-era" data-fr="Bienvenue sur NereApp">Ongi etorri NereApp-era</h3>
@@ -1353,11 +1375,421 @@ details.filters > summary { color: var(--primary); }
 
 <script>
 /* =================================================================
+   NEREAPP · ACCESO, CIFRADO Y MULTIUSUARIO
+   - PIN de 6 cifras + pregunta de recuperación (una sola, idioma del navegador)
+   - AES-GCM 256 con clave aleatoria (DEK) protegida dos veces (PIN y respuesta)
+   - PBKDF2-SHA256 600.000 iteraciones. El PIN NO se guarda: se comprueba descifrando.
+   - La clave solo vive en memoria. Bloquear = recargar la página.
+   ================================================================= */
+(function () {
+  'use strict';
+  const PIN_LEN = 6, ITER = 600000, AUTO_LOCK_MS = 5 * 60 * 1000, HIDDEN_LOCK_MS = 2 * 60 * 1000;
+  const USERS_KEY = 'nereapp:users';
+  const PLAIN_KEYS = new Set(['aesh_lang', 'aesh_install_banner_shown']);
+  const LS = window.localStorage;
+  const te = new TextEncoder(), td = new TextDecoder();
+
+  /* ---------- idioma ---------- */
+  const NAVLANG = (() => { const l = (navigator.language || 'en').slice(0, 2).toLowerCase(); return ['es', 'en', 'eu', 'fr'].includes(l) ? l : 'en'; })();
+  const T = {
+    es: { title: 'NereApp', who: '¿Quién eres?', newUser: '＋ Nuevo usuario', pin: 'PIN de 6 cifras', unlock: 'Entrar', back: '← Volver', forgot: '¿Olvidaste el PIN?',
+      wrong: 'PIN incorrecto.', wait: 'Demasiados intentos. Espera {s} s.', name: 'Nombre del usuario (por ejemplo, tus iniciales)', pin2: 'Repite el PIN', create: 'Crear usuario',
+      pinBad: 'El PIN debe tener exactamente 6 cifras.', pinDiff: 'Los PIN no coinciden.', nameBad: 'Escribe un nombre.', qLabel: 'Pregunta de recuperación', aLabel: 'Respuesta (será tu clave de recuperación)', a2: 'Repite la respuesta',
+      aBad: 'La respuesta debe tener al menos 3 letras o cifras.', aDiff: 'Las respuestas no coinciden.', warn: 'Si olvidas el PIN y la respuesta, los datos no se pueden recuperar. Elige una respuesta que otros no puedan adivinar.',
+      migrate: 'Se han encontrado datos anteriores en este dispositivo. Se cifrarán dentro de este usuario.', recTitle: 'Recuperar acceso', newPin: 'Nuevo PIN de 6 cifras', recWrong: 'Respuesta incorrecta.', save: 'Guardar y entrar',
+      busy: 'Procesando…', tab: 'NereApp ya está abierta en otra pestaña. Ciérrala y recarga esta.', nocrypto: 'Este navegador no permite el cifrado necesario (requiere HTTPS).', locked: 'Sesión bloqueada por inactividad.', quota: 'No hay espacio suficiente: los últimos cambios NO se han guardado. Descarga una copia de seguridad y libera espacio.', migFail: 'No se pudo cifrar todo; los datos restantes siguen en el dispositivo.' },
+    en: { title: 'NereApp', who: 'Who are you?', newUser: '＋ New user', pin: '6-digit PIN', unlock: 'Enter', back: '← Back', forgot: 'Forgot your PIN?',
+      wrong: 'Wrong PIN.', wait: 'Too many attempts. Wait {s} s.', name: 'User name (for example, your initials)', pin2: 'Repeat the PIN', create: 'Create user',
+      pinBad: 'The PIN must be exactly 6 digits.', pinDiff: 'The PINs do not match.', nameBad: 'Enter a name.', qLabel: 'Recovery question', aLabel: 'Answer (this is your recovery key)', a2: 'Repeat the answer',
+      aBad: 'The answer needs at least 3 letters or digits.', aDiff: 'The answers do not match.', warn: 'If you forget both the PIN and the answer, the data cannot be recovered. Pick an answer others cannot guess.',
+      migrate: 'Existing data was found on this device. It will be encrypted inside this user.', recTitle: 'Recover access', newPin: 'New 6-digit PIN', recWrong: 'Wrong answer.', save: 'Save and enter',
+      busy: 'Working…', tab: 'NereApp is already open in another tab. Close it and reload this one.', nocrypto: 'This browser cannot do the required encryption (needs HTTPS).', locked: 'Session locked due to inactivity.', quota: 'Not enough storage: the latest changes were NOT saved. Download a backup and free up space.', migFail: 'Not everything could be encrypted; the remaining data is still on the device.' },
+    eu: { title: 'NereApp', who: 'Nor zara?', newUser: '＋ Erabiltzaile berria', pin: '6 zifrako PIN-a', unlock: 'Sartu', back: '← Atzera', forgot: 'PIN-a ahaztu duzu?',
+      wrong: 'PIN okerra.', wait: 'Saiakera gehiegi. Itxaron {s} s.', name: 'Erabiltzailearen izena (adib. zure inizialak)', pin2: 'Errepikatu PIN-a', create: 'Erabiltzailea sortu',
+      pinBad: 'PIN-ak 6 zifra izan behar ditu zehazki.', pinDiff: 'PIN-ak ez datoz bat.', nameBad: 'Idatzi izen bat.', qLabel: 'Berreskuratzeko galdera', aLabel: 'Erantzuna (zure berreskuratze-gakoa izango da)', a2: 'Errepikatu erantzuna',
+      aBad: 'Erantzunak gutxienez 3 letra edo zifra izan behar ditu.', aDiff: 'Erantzunak ez datoz bat.', warn: 'PIN-a eta erantzuna ahazten badituzu, datuak ezin dira berreskuratu. Aukeratu beste inork asma ezin dezakeen erantzun bat.',
+      migrate: 'Gailu honetan aurreko datuak aurkitu dira. Erabiltzaile honen barruan zifratuko dira.', recTitle: 'Sarbidea berreskuratu', newPin: '6 zifrako PIN berria', recWrong: 'Erantzun okerra.', save: 'Gorde eta sartu',
+      busy: 'Lanean…', tab: 'NereApp beste fitxa batean irekita dago. Itxi eta berrikarga hau.', nocrypto: 'Nabigatzaile honek ezin du beharrezko zifratzea egin (HTTPS behar du).', locked: 'Saioa blokeatu da jarduerarik ezagatik.', quota: 'Ez dago toki nahikorik: azken aldaketak EZ dira gorde. Deskargatu babeskopia bat eta egin tokia.', migFail: 'Ezin izan da dena zifratu; gainerako datuak gailuan daude oraindik.' },
+    fr: { title: 'NereApp', who: 'Qui êtes-vous ?', newUser: '＋ Nouvel utilisateur', pin: 'PIN à 6 chiffres', unlock: 'Entrer', back: '← Retour', forgot: 'PIN oublié ?',
+      wrong: 'PIN incorrect.', wait: 'Trop d’essais. Attendez {s} s.', name: 'Nom de l’utilisateur (par ex. vos initiales)', pin2: 'Répétez le PIN', create: 'Créer l’utilisateur',
+      pinBad: 'Le PIN doit comporter exactement 6 chiffres.', pinDiff: 'Les PIN ne correspondent pas.', nameBad: 'Saisissez un nom.', qLabel: 'Question de récupération', aLabel: 'Réponse (ce sera votre clé de récupération)', a2: 'Répétez la réponse',
+      aBad: 'La réponse doit contenir au moins 3 lettres ou chiffres.', aDiff: 'Les réponses ne correspondent pas.', warn: 'Si vous oubliez le PIN et la réponse, les données sont irrécupérables. Choisissez une réponse que personne ne peut deviner.',
+      migrate: 'Des données existantes ont été trouvées sur cet appareil. Elles seront chiffrées dans cet utilisateur.', recTitle: 'Récupérer l’accès', newPin: 'Nouveau PIN à 6 chiffres', recWrong: 'Réponse incorrecte.', save: 'Enregistrer et entrer',
+      busy: 'Traitement…', tab: 'NereApp est déjà ouverte dans un autre onglet. Fermez-la et rechargez celle-ci.', nocrypto: 'Ce navigateur ne permet pas le chiffrement requis (HTTPS nécessaire).', locked: 'Session verrouillée pour inactivité.', quota: 'Espace insuffisant : les dernières modifications n’ont PAS été enregistrées. Téléchargez une sauvegarde et libérez de l’espace.', migFail: 'Tout n’a pas pu être chiffré ; le reste des données est toujours sur l’appareil.' }
+  };
+  const Q = {
+    school: { es: '¿Cómo se llamaba tu primera escuela?', en: 'What was the name of your first school?', eu: 'Zein zen zure lehen eskolaren izena?', fr: 'Quel était le nom de votre première école ?' },
+    birth: { es: '¿Dónde naciste?', en: 'Where were you born?', eu: 'Non jaio zinen?', fr: 'Où êtes-vous né(e) ?' },
+    father: { es: '¿Cómo se llama tu padre?', en: 'What is your father’s name?', eu: 'Nola da zure aitaren izena?', fr: 'Comment s’appelle votre père ?' },
+    mother: { es: '¿Cómo se llama tu madre?', en: 'What is your mother’s name?', eu: 'Nola da zure amaren izena?', fr: 'Comment s’appelle votre mère ?' },
+    vehicle: { es: '¿Cuál fue la marca de tu primer coche o moto?', en: 'What was the brand of your first car or motorbike?', eu: 'Zein zen zure lehen autoaren edo motoaren marka?', fr: 'Quelle était la marque de votre première voiture ou moto ?' }
+  };
+  const T2 = {
+    es: { restoreBtn: 'Ya tengo una copia de seguridad', rTitle: 'Recuperar desde una copia', rSub: 'Elige el archivo de la carpeta NereappBakup (nereapp_ultima…) y escribe tu código de copia.', rFile: 'Archivo de copia', rCode: 'Código de copia (XXXX-XXXX-…)', rBad: 'No se pudo abrir: código incorrecto o archivo dañado.', rNoFile: 'Elige un archivo.', rGo: 'Abrir copia', s4restore: 'Se restaurarán los datos de tu copia', whoSub: 'Elige tu perfil para entrar.', hello: 'Hola,', enterPin: 'Escribe tu PIN de 6 cifras.', showPin: 'Mostrar u ocultar el PIN', start: 'Empezar', next: 'Continuar',
+      wTitle: 'Te damos la bienvenida a NereApp', wSub: 'Vamos a crear tu espacio privado en 4 pasos sencillos.',
+      wT1a: 'Solo en este dispositivo.', wT1b: 'Tus datos no se envían a ningún servidor.', wT2a: 'Todo cifrado.', wT2b: 'Se protege con tu PIN, también si alguien copia el dispositivo.', wT3a: 'Sin cuentas ni nube.', wT3b: 'Nadie más puede verlos, ni nosotros.',
+      s1t: '¿Cómo te llamas?', s1s: 'Es solo para reconocer tu perfil en este dispositivo.', s2t: 'Crea tu PIN', s2s: 'Elige 6 cifras que recuerdes pero que otros no adivinen. Evita 123456 o 000000.', pinWeak: 'Ese PIN es demasiado fácil de adivinar. Elige otro.',
+      s3t: 'Tu clave de recuperación', s3s: 'Si olvidas el PIN, esta respuesta te permitirá recuperar el acceso. Elige una pregunta y responde algo que solo tú sepas.',
+      s4t: '¡Todo listo!', s4s: 'Revisa tus datos y crea tu espacio privado.', s4pin: 'PIN de 6 cifras (no se guarda en ningún sitio)', recSub: 'Responde a tu pregunta y elige un PIN nuevo.' },
+    en: { restoreBtn: 'I already have a backup', rTitle: 'Recover from a backup', rSub: 'Pick the file from the NereappBakup folder (nereapp_ultima…) and enter your backup code.', rFile: 'Backup file', rCode: 'Backup code (XXXX-XXXX-…)', rBad: 'Could not open it: wrong code or damaged file.', rNoFile: 'Pick a file.', rGo: 'Open backup', s4restore: 'Your backup data will be restored', whoSub: 'Pick your profile to continue.', hello: 'Hello,', enterPin: 'Enter your 6-digit PIN.', showPin: 'Show or hide the PIN', start: 'Get started', next: 'Continue',
+      wTitle: 'Welcome to NereApp', wSub: 'Let’s set up your private space in 4 easy steps.',
+      wT1a: 'Only on this device.', wT1b: 'Your data is never sent to any server.', wT2a: 'Fully encrypted.', wT2b: 'Protected by your PIN, even if someone copies the device.', wT3a: 'No accounts, no cloud.', wT3b: 'Nobody else can see it, not even us.',
+      s1t: 'What is your name?', s1s: 'Just to recognise your profile on this device.', s2t: 'Create your PIN', s2s: 'Pick 6 digits you can remember but others cannot guess. Avoid 123456 or 000000.', pinWeak: 'That PIN is too easy to guess. Choose another.',
+      s3t: 'Your recovery key', s3s: 'If you forget your PIN, this answer lets you regain access. Pick a question and answer something only you know.',
+      s4t: 'All set!', s4s: 'Check your details and create your private space.', s4pin: '6-digit PIN (it is stored nowhere)', recSub: 'Answer your question and choose a new PIN.' },
+    eu: { restoreBtn: 'Babeskopia bat daukat', rTitle: 'Babeskopia batetik berreskuratu', rSub: 'Aukeratu NereappBakup karpetako fitxategia (nereapp_ultima…) eta idatzi zure kopia-kodea.', rFile: 'Babeskopia-fitxategia', rCode: 'Kopia-kodea (XXXX-XXXX-…)', rBad: 'Ezin izan da ireki: kode okerra edo fitxategi hondatua.', rNoFile: 'Aukeratu fitxategi bat.', rGo: 'Kopia ireki', s4restore: 'Zure kopiako datuak berrezarriko dira', whoSub: 'Aukeratu zure profila sartzeko.', hello: 'Kaixo,', enterPin: 'Idatzi zure 6 zifrako PIN-a.', showPin: 'PIN-a erakutsi edo ezkutatu', start: 'Hasi', next: 'Jarraitu',
+      wTitle: 'Ongi etorri NereApp-era', wSub: 'Zure espazio pribatua sortuko dugu 4 urrats errazetan.',
+      wT1a: 'Gailu honetan bakarrik.', wT1b: 'Zure datuak ez dira inolako zerbitzaritara bidaltzen.', wT2a: 'Dena zifratuta.', wT2b: 'Zure PIN-ak babesten du, norbaitek gailua kopiatzen badu ere.', wT3a: 'Konturik eta hodeirik gabe.', wT3b: 'Beste inork ezin ditu ikusi, guk ere ez.',
+      s1t: 'Nola duzu izena?', s1s: 'Gailu honetan zure profila ezagutzeko bakarrik.', s2t: 'Sortu zure PIN-a', s2s: 'Aukeratu gogoratuko dituzun baina besteek asmatuko ez dituzten 6 zifra. Saihestu 123456 edo 000000.', pinWeak: 'PIN hori errazegia da asmatzeko. Aukeratu beste bat.',
+      s3t: 'Zure berreskuratze-gakoa', s3s: 'PIN-a ahazten baduzu, erantzun honek sarbidea berreskuratzen utziko dizu. Aukeratu galdera bat eta erantzun zuk bakarrik dakizun zerbait.',
+      s4t: 'Dena prest!', s4s: 'Egiaztatu zure datuak eta sortu zure espazio pribatua.', s4pin: '6 zifrako PIN-a (ez da inon gordetzen)', recSub: 'Erantzun zure galderari eta aukeratu PIN berri bat.' },
+    fr: { restoreBtn: 'J’ai déjà une sauvegarde', rTitle: 'Récupérer depuis une sauvegarde', rSub: 'Choisissez le fichier du dossier NereappBakup (nereapp_ultima…) et saisissez votre code de sauvegarde.', rFile: 'Fichier de sauvegarde', rCode: 'Code de sauvegarde (XXXX-XXXX-…)', rBad: 'Impossible de l’ouvrir : code incorrect ou fichier endommagé.', rNoFile: 'Choisissez un fichier.', rGo: 'Ouvrir la sauvegarde', s4restore: 'Les données de votre sauvegarde seront restaurées', whoSub: 'Choisissez votre profil pour continuer.', hello: 'Bonjour,', enterPin: 'Saisissez votre PIN à 6 chiffres.', showPin: 'Afficher ou masquer le PIN', start: 'Commencer', next: 'Continuer',
+      wTitle: 'Bienvenue dans NereApp', wSub: 'Créons votre espace privé en 4 étapes simples.',
+      wT1a: 'Uniquement sur cet appareil.', wT1b: 'Vos données ne sont envoyées à aucun serveur.', wT2a: 'Tout est chiffré.', wT2b: 'Protégé par votre PIN, même si quelqu’un copie l’appareil.', wT3a: 'Pas de compte, pas de cloud.', wT3b: 'Personne d’autre ne peut les voir, nous non plus.',
+      s1t: 'Comment vous appelez-vous ?', s1s: 'Simplement pour reconnaître votre profil sur cet appareil.', s2t: 'Créez votre PIN', s2s: 'Choisissez 6 chiffres faciles à retenir mais difficiles à deviner. Évitez 123456 ou 000000.', pinWeak: 'Ce PIN est trop facile à deviner. Choisissez-en un autre.',
+      s3t: 'Votre clé de récupération', s3s: 'Si vous oubliez le PIN, cette réponse vous permettra de retrouver l’accès. Choisissez une question et répondez quelque chose que vous seul connaissez.',
+      s4t: 'Tout est prêt !', s4s: 'Vérifiez vos informations et créez votre espace privé.', s4pin: 'PIN à 6 chiffres (il n’est enregistré nulle part)', recSub: 'Répondez à votre question et choisissez un nouveau PIN.' }
+  };
+  const tx = k => (T[NAVLANG][k] != null ? T[NAVLANG][k] : T2[NAVLANG][k]);
+  const qtxt = id => (Q[id] || Q.school)[NAVLANG];
+
+  /* ---------- utilidades cripto ---------- */
+  const b64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+  const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const rnd = n => crypto.getRandomValues(new Uint8Array(n));
+  const normAnswer = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  async function kdf(secret, salt, iter) {
+    const base = await crypto.subtle.importKey('raw', te.encode(secret), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+  async function seal(key, bytes) { const iv = rnd(12); const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, bytes); const o = new Uint8Array(12 + ct.byteLength); o.set(iv); o.set(new Uint8Array(ct), 12); return b64(o); }
+  async function open(key, s) { const u = unb64(s); return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.subarray(0, 12) }, key, u.subarray(12))); }
+  const importDek = raw => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+
+  /* ---------- almacenamiento real (con try/catch) ---------- */
+  const lsGet = k => { try { return LS.getItem(k); } catch (e) { return null; } };
+  const lsSet = (k, v) => LS.setItem(k, v);
+  const lsDel = k => { try { LS.removeItem(k); } catch (e) {} };
+  const users = () => { try { const u = JSON.parse(lsGet(USERS_KEY) || '[]'); return Array.isArray(u) ? u : []; } catch (e) { return []; } };
+  const metaKey = id => 'nereapp:u:' + id + ':meta';
+  const dataPrefix = id => 'nereapp:u:' + id + ':d:';
+  const metaOf = id => { try { return JSON.parse(lsGet(metaKey(id))); } catch (e) { return null; } };
+  const legacyKeys = () => { const r = []; try { for (let i = 0; i < LS.length; i++) { const k = LS.key(i); if (k && k.startsWith('aesh_') && !PLAIN_KEYS.has(k)) r.push(k); } } catch (e) {} return r; };
+
+  /* ---------- appStore: sustituye a localStorage dentro de la app ---------- */
+  let DEK = null, UID = null, UNAME = '';
+  const mem = new Map(), dirty = new Set();
+  let timer = null, quotaWarned = false;
+  const store = {
+    getItem(k) { if (PLAIN_KEYS.has(k)) return lsGet(k); return mem.has(k) ? mem.get(k) : null; },
+    setItem(k, v) { if (PLAIN_KEYS.has(k)) { lsSet(k, String(v)); return; } if (!DEK) return; mem.set(k, String(v)); dirty.add(k); schedule(); if (store.onChange) { try { store.onChange(k); } catch (e) {} } },
+    removeItem(k) { if (PLAIN_KEYS.has(k)) { lsDel(k); return; } if (!DEK) return; mem.delete(k); dirty.add(k); schedule(); if (store.onChange) { try { store.onChange(k); } catch (e) {} } },
+    keys() { return Array.from(mem.keys()); },
+    flush,
+    get unlocked() { return !!DEK; }
+  };
+  function schedule() { clearTimeout(timer); timer = setTimeout(flush, 150); }
+  let flushing = Promise.resolve();
+  function flush() {
+    flushing = flushing.then(async () => {
+      clearTimeout(timer);
+      if (!DEK) return;
+      const keys = Array.from(dirty); dirty.clear();
+      for (const k of keys) {
+        try {
+          if (mem.has(k)) lsSet(dataPrefix(UID) + k, await seal(DEK, te.encode(mem.get(k))));
+          else lsDel(dataPrefix(UID) + k);
+        } catch (e) {
+          dirty.add(k);
+          if (!quotaWarned) { quotaWarned = true; alert(tx('quota')); setTimeout(() => { quotaWarned = false; }, 60000); }
+          console.error('persist', k, e);
+        }
+      }
+    });
+    return flushing;
+  }
+  window.appStore = store;
+
+  /* ---------- alta, acceso, recuperación ---------- */
+  async function createUser(name, pin, qid, answer) {
+    const id = Date.now().toString(36) + Array.from(rnd(3)).map(b => b.toString(16).padStart(2, '0')).join('');
+    const raw = rnd(32), salt = rnd(16), rsalt = rnd(16);
+    const kPin = await kdf(pin, salt, ITER), kRec = await kdf(qid + ':' + normAnswer(answer), rsalt, ITER);
+    const meta = { v: 1, iter: ITER, salt: b64(salt), pin: await seal(kPin, raw), rsalt: b64(rsalt), q: qid, rec: await seal(kRec, raw), legacy: users().length === 0 && legacyKeys().length > 0 };
+    lsSet(metaKey(id), JSON.stringify(meta));
+    const list = users(); list.push({ id, name: String(name).slice(0, 40), created: Date.now() }); lsSet(USERS_KEY, JSON.stringify(list));
+    return id;
+  }
+  const failKey = id => 'nereapp:u:' + id + ':fails';
+  function waitLeft(id) { try { const f = JSON.parse(lsGet(failKey(id)) || '{}'); return Math.max(0, Math.ceil(((f.until || 0) - Date.now()) / 1000)); } catch (e) { return 0; } }
+  function noteFail(id) { let f = {}; try { f = JSON.parse(lsGet(failKey(id)) || '{}'); } catch (e) {} f.n = (f.n || 0) + 1; if (f.n >= 3) f.until = Date.now() + Math.min(3600, 15 * Math.pow(2, f.n - 3)) * 1000; try { lsSet(failKey(id), JSON.stringify(f)); } catch (e) {} }
+  async function tryPin(id, pin) {
+    const m = metaOf(id); if (!m) return null;
+    try { return await open(await kdf(pin, unb64(m.salt), m.iter), m.pin); } catch (e) { return null; }
+  }
+  async function tryAnswer(id, answer) {
+    const m = metaOf(id); if (!m) return null;
+    try { return await open(await kdf(m.q + ':' + normAnswer(answer), unb64(m.rsalt), m.iter), m.rec); } catch (e) { return null; }
+  }
+  async function loadData(id, raw) {
+    DEK = await importDek(raw); UID = id; mem.clear(); dirty.clear();
+    const pre = dataPrefix(id);
+    const names = []; for (let i = 0; i < LS.length; i++) { const k = LS.key(i); if (k && k.startsWith(pre)) names.push(k); }
+    for (const full of names) { try { mem.set(full.slice(pre.length), td.decode(await open(DEK, lsGet(full)))); } catch (e) { console.error('No se pudo descifrar', full); } }
+    const m = metaOf(id);
+    if (m && m.legacy) await migrateLegacy(m);
+  }
+  async function migrateLegacy() {
+    const left = legacyKeys(); let failed = false;
+    for (const k of left) {
+      try {
+        const v = lsGet(k); if (v == null) continue;
+        const sealed = await seal(DEK, te.encode(v));
+        const back = td.decode(await open(DEK, sealed));
+        if (back !== v) throw new Error('verify');
+        lsSet(dataPrefix(UID) + k, sealed);        // 1) cifrado escrito
+        mem.set(k, v);                              // 2) en memoria
+        lsDel(k);                                   // 3) solo ahora se borra el original en claro
+      } catch (e) { failed = true; console.error('migración', k, e); }
+    }
+    if (failed) alert(tx('migFail'));
+  }
+
+  /* ---------- una sola pestaña activa ---------- */
+  function takeTabLock() {
+    if (!navigator.locks) return Promise.resolve(true);
+    return new Promise(res => { navigator.locks.request('nereapp-active-tab', { ifAvailable: true }, lock => { if (!lock) { res(false); return; } res(true); return new Promise(() => {}); }); });
+  }
+
+  /* ---------- bloqueo automático ---------- */
+  let idleT = null, hidT = null;
+  async function lockNow() { try { await flush(); } catch (e) {} location.reload(); }
+  function armAutoLock() {
+    const reset = () => { clearTimeout(idleT); idleT = setTimeout(lockNow, AUTO_LOCK_MS); };
+    ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(ev => window.addEventListener(ev, reset, { passive: true, capture: true }));
+    reset();
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { flush(); hidT = setTimeout(lockNow, HIDDEN_LOCK_MS); } else clearTimeout(hidT);
+    });
+    window.addEventListener('pagehide', () => { flush(); });
+  }
+
+  /* ---------- interfaz (asistente moderno) ---------- */
+  const CSS = `#nereGate{--p:#4f46e5;--p2:#7c3aed;position:fixed;inset:0;z-index:2147483000;background:linear-gradient(160deg,#eef2ff 0%,#e0e7ff 45%,#ede9fe 100%);display:flex;align-items:center;justify-content:center;padding:16px;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;overflow:auto}
+#nereGate *{box-sizing:border-box}
+#nereGate .box{background:#fff;border-radius:24px;box-shadow:0 20px 50px rgba(49,46,129,.18);max-width:440px;width:100%;padding:28px 24px 24px;animation:ngIn .35s ease both}
+@keyframes ngIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes ngShake{0%,100%{transform:none}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#nereGate .shake{animation:ngShake .35s}
+@media (prefers-reduced-motion:reduce){#nereGate .box,#nereGate .shake{animation:none}}
+#nereGate .ico{width:64px;height:64px;border-radius:20px;background:linear-gradient(135deg,var(--p),var(--p2));display:flex;align-items:center;justify-content:center;margin:0 auto 16px;box-shadow:0 8px 20px rgba(79,70,229,.35)}
+#nereGate .ico svg{width:32px;height:32px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#nereGate .avatar{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;font-size:1.6rem;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+#nereGate h1{font-size:1.45rem;line-height:1.25;margin:0 0 8px;font-weight:800;text-align:center;color:#1e1b4b}
+#nereGate .sub{margin:0 0 18px;text-align:center;color:#475569;font-size:.98rem;line-height:1.5}
+#nereGate .steps{display:flex;gap:6px;justify-content:center;margin-bottom:18px}
+#nereGate .steps i{height:6px;width:28px;border-radius:99px;background:#c7d2fe}
+#nereGate .steps i.on{background:var(--p)}
+#nereGate label{display:block;font-weight:700;font-size:.9rem;margin:14px 0 6px;color:#1e293b}
+#nereGate input,#nereGate select{width:100%;padding:14px 16px;border:2px solid #94a3b8;border-radius:14px;font-size:1.05rem;background:#fff;color:#0f172a;font-family:inherit}
+#nereGate input:focus,#nereGate select:focus{outline:3px solid #a5b4fc;border-color:var(--p)}
+#nereGate .pinwrap{position:relative}
+#nereGate input.pin{letter-spacing:.55em;text-align:center;font-size:1.7rem;padding:14px 52px 14px 16px;font-weight:700}
+#nereGate .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;margin:0;padding:0;background:none;color:#475569;border-radius:12px;font-size:1.2rem;min-height:44px}
+#nereGate button{width:100%;min-height:54px;margin-top:14px;border-radius:14px;border:0;font-size:1.05rem;font-weight:700;cursor:pointer;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;font-family:inherit;box-shadow:0 6px 16px rgba(79,70,229,.3)}
+#nereGate button:hover{filter:brightness(1.06)}
+#nereGate button:disabled{opacity:.6;cursor:wait}
+#nereGate button:focus-visible{outline:3px solid #1e1b4b;outline-offset:2px}
+#nereGate button.sec{background:#fff;color:#3730a3;border:2px solid #c7d2fe;box-shadow:none}
+#nereGate button.lnk{background:none;color:#3730a3;text-decoration:underline;box-shadow:none;min-height:44px;font-weight:600;margin-top:6px}
+#nereGate .err{color:#b91c1c;font-weight:600;margin-top:10px;min-height:1.3em;text-align:center}
+#nereGate .note{font-size:.86rem;color:#334155;margin-top:12px;line-height:1.45;background:#f1f5f9;border-radius:12px;padding:10px 12px}
+#nereGate .tip{display:flex;gap:10px;align-items:flex-start;font-size:.93rem;color:#334155;margin:8px 0}
+#nereGate .tip b{color:#1e1b4b}
+#nereGate .ok{background:#ecfdf5;color:#065f46;border-radius:12px;padding:10px 12px;font-weight:600;margin-top:10px}
+#nereGate .meter{height:6px;border-radius:99px;background:#e2e8f0;margin-top:8px;overflow:hidden}
+#nereGate .meter i{display:block;height:100%;width:0;background:#ef4444;transition:width .2s,background .2s}`;
+  let root;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const SHIELD = '<div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></div>';
+  const LOCK = '<div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></div>';
+  function show(html) { root.innerHTML = '<div class="box" role="dialog" aria-modal="true" aria-labelledby="gt">' + html + '</div>'; const f = root.querySelector('input,select') || root.querySelector('button'); if (f) setTimeout(() => f.focus(), 40); }
+  const $ = s => root.querySelector(s);
+  const setErr = m => { const e = $('.err'); if (e) e.textContent = m || ''; };
+  const pinOk = p => new RegExp('^\\d{' + PIN_LEN + '}$').test(p);
+  const steps = (n, total) => '<div class="steps" role="img" aria-label="' + n + ' / ' + total + '">' + Array.from({ length: total }, (_, i) => '<i class="' + (i < n ? 'on' : '') + '"></i>').join('') + '</div>';
+  const pinInput = (id, label) => `<label for="${id}">${label}</label><div class="pinwrap"><input id="${id}" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="${PIN_LEN}" autocomplete="off" aria-describedby="gHint"><button type="button" class="eye" data-eye="${id}" aria-label="${tx('showPin')}" aria-pressed="false">👁</button></div>`;
+  function wireEyes() { root.querySelectorAll('[data-eye]').forEach(b => b.onclick = () => { const i = $('#' + b.dataset.eye), v = i.type === 'password'; i.type = v ? 'text' : 'password'; b.setAttribute('aria-pressed', String(v)); }); root.querySelectorAll('input.pin').forEach(i => i.addEventListener('input', () => { i.value = i.value.replace(/\D/g, '').slice(0, PIN_LEN); })); }
+  const strength = p => { if (!pinOk(p)) return 0; if (/^(\d)\1+$/.test(p) || '0123456789012345'.includes(p) || '9876543210987654'.includes(p)) return 1; return new Set(p).size >= 4 ? 3 : 2; };
+
+  function screenUsers() {
+    const list = users();
+    if (!list.length) return screenWelcome();
+    if (list.length === 1) return screenPin(list[0].id);
+    show(LOCK + `<h1 id="gt">${tx('who')}</h1><p class="sub">${tx('whoSub')}</p>` + list.map(u => `<button type="button" class="sec" data-u="${esc(u.id)}" style="display:flex;align-items:center;gap:12px;text-align:left"><span class="avatar" style="width:40px;height:40px;font-size:1rem;margin:0" aria-hidden="true">${esc((u.name || '?').trim().charAt(0).toUpperCase())}</span>${esc(u.name)}</button>`).join('') + `<button type="button" class="lnk" id="gNew">${tx('newUser')}</button>`);
+    root.querySelectorAll('[data-u]').forEach(b => b.onclick = () => screenPin(b.dataset.u));
+    $('#gNew').onclick = () => screenWelcome();
+  }
+  function screenPin(id, msg) {
+    const u = users().find(x => x.id === id); if (!u) return screenUsers();
+    show(`<div class="avatar" aria-hidden="true">${esc((u.name || '?').trim().charAt(0).toUpperCase())}</div><h1 id="gt">${tx('hello')} ${esc(u.name)}</h1><p class="sub" id="gHint">${tx('enterPin')}</p>` + pinInput('gPin', tx('pin')) + `<div class="err" role="alert" aria-live="assertive">${msg || ''}</div><button type="button" id="gGo">${tx('unlock')}</button><button type="button" class="lnk" id="gForgot">${tx('forgot')}</button>` + (users().length > 1 ? `<button type="button" class="lnk" id="gBack">${tx('back')}</button>` : `<button type="button" class="lnk" id="gNew">${tx('newUser')}</button>`));
+    wireEyes();
+    let busy = false;
+    const go = async () => {
+      if (busy) return; const w = waitLeft(id); if (w) return setErr(tx('wait').replace('{s}', w));
+      const pin = $('#gPin').value; if (!pinOk(pin)) return setErr(tx('pinBad'));
+      busy = true; setErr(tx('busy')); $('#gGo').disabled = true;
+      const raw = await tryPin(id, pin);
+      if (!raw) { noteFail(id); busy = false; $('#gGo').disabled = false; const i = $('#gPin'); i.value = ''; i.classList.remove('shake'); void i.offsetWidth; i.classList.add('shake'); i.focus(); const w2 = waitLeft(id); return setErr(w2 ? tx('wait').replace('{s}', w2) : tx('wrong')); }
+      lsDel(failKey(id)); finish(id, u.name, raw);
+    };
+    $('#gGo').onclick = go; $('#gPin').oninput = (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, PIN_LEN); if (e.target.value.length === PIN_LEN) go(); };
+    $('#gPin').onkeydown = e => { if (e.key === 'Enter') go(); };
+    $('#gForgot').onclick = () => screenRecover(id);
+    const b = $('#gBack'); if (b) b.onclick = screenUsers;
+    const n = $('#gNew'); if (n) n.onclick = () => screenWelcome();
+  }
+  const qOptions = () => Object.keys(Q).map(k => `<option value="${k}">${esc(Q[k][NAVLANG])}</option>`).join('');
+
+  /* --- alta de usuario: asistente en pasos --- */
+
+  const normCode = c => String(c).toUpperCase().replace(/[\s-]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
+  async function decryptEnvelope(env, pw) {
+    const k = await kdf(pw, unb64(env.salt), env.iter);
+    return JSON.parse(td.decode(new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(env.iv) }, k, unb64(env.data)))));
+  }
+  function screenRestore() {
+    show(LOCK + `<h1 id="gt">${tx('rTitle')}</h1><p class="sub" id="gHint">${tx('rSub')}</p><label for="gFile">${tx('rFile')}</label><input id="gFile" type="file" accept=".json,application/json" aria-describedby="gHint"><label for="gCode">${tx('rCode')}</label><input id="gCode" autocomplete="off" spellcheck="false" style="font-family:ui-monospace,Menlo,Consolas,monospace"><div class="err" role="alert" aria-live="assertive"></div><button type="button" id="gGo">${tx('rGo')}</button><button type="button" class="lnk" id="gBack">${tx('back')}</button>`);
+    $('#gBack').onclick = screenWelcome;
+    $('#gGo').onclick = async () => {
+      const f = $('#gFile').files[0]; if (!f) return setErr(tx('rNoFile'));
+      setErr(tx('busy')); $('#gGo').disabled = true;
+      try {
+        const j = JSON.parse(await f.text()); let data = null;
+        if (j && j.format === 'nereapp-enc-v1') {
+          const typed = $('#gCode').value;
+          try { data = await decryptEnvelope(j, normCode(typed)); } catch (e) { data = await decryptEnvelope(j, typed); }
+        } else if (j && typeof j === 'object' && Array.isArray(j.incidents)) data = j;
+        if (!data) throw new Error('bad');
+        wizard(1, { restore: data, code: $('#gCode').value.trim() });
+      } catch (e) { $('#gGo').disabled = false; setErr(tx('rBad')); }
+    };
+  }
+  function screenWelcome() {
+    const mig = users().length === 0 && legacyKeys().length > 0;
+    show(SHIELD + `<h1 id="gt">${tx('wTitle')}</h1><p class="sub">${tx('wSub')}</p>` +
+      `<div class="tip"><span aria-hidden="true">📱</span><span><b>${tx('wT1a')}</b> ${tx('wT1b')}</span></div><div class="tip"><span aria-hidden="true">🔐</span><span><b>${tx('wT2a')}</b> ${tx('wT2b')}</span></div><div class="tip"><span aria-hidden="true">☁️</span><span><b>${tx('wT3a')}</b> ${tx('wT3b')}</span></div>` +
+      (mig ? `<p class="note">${tx('migrate')}</p>` : '') + `<button type="button" id="gStart">${tx('start')}</button><button type="button" class="sec" id="gRestore">${tx('restoreBtn')}</button>` + (users().length ? `<button type="button" class="lnk" id="gBack">${tx('back')}</button>` : ''));
+    $('#gStart').onclick = () => wizard(1, {});
+    $('#gRestore').onclick = screenRestore;
+    const b = $('#gBack'); if (b) b.onclick = screenUsers;
+  }
+  function wizard(step, d) {
+    const TOTAL = 4, back = step > 1 ? `<button type="button" class="lnk" id="gPrev">${tx('back')}</button>` : `<button type="button" class="lnk" id="gPrev">${tx('back')}</button>`;
+    const prev = () => (step === 1 ? screenWelcome() : wizard(step - 1, d));
+    if (step === 1) {
+      show(steps(1, TOTAL) + `<h1 id="gt">${tx('s1t')}</h1><p class="sub" id="gHint">${tx('s1s')}</p><label for="gName">${tx('name')}</label><input id="gName" autocomplete="off" maxlength="40" value="${esc(d.name || '')}" aria-describedby="gHint"><div class="err" role="alert" aria-live="assertive"></div><button type="button" id="gNext">${tx('next')}</button>${back}`);
+      const nx = () => { const v = $('#gName').value.trim(); if (!v) return setErr(tx('nameBad')); d.name = v; wizard(2, d); };
+      $('#gNext').onclick = nx; $('#gName').onkeydown = e => { if (e.key === 'Enter') nx(); };
+    } else if (step === 2) {
+      show(steps(2, TOTAL) + `<h1 id="gt">${tx('s2t')}</h1><p class="sub" id="gHint">${tx('s2s')}</p>` + pinInput('gPin', tx('pin')) + `<div class="meter" aria-hidden="true"><i id="gMeter"></i></div>` + pinInput('gPin2', tx('pin2')) + `<div class="err" role="alert" aria-live="assertive"></div><button type="button" id="gNext">${tx('next')}</button>${back}`);
+      wireEyes();
+      const meter = () => { const s = strength($('#gPin').value), m = $('#gMeter'); m.style.width = ['0', '33%', '66%', '100%'][s]; m.style.background = ['#ef4444', '#ef4444', '#f59e0b', '#10b981'][s]; };
+      $('#gPin').addEventListener('input', meter);
+      $('#gNext').onclick = () => {
+        const p = $('#gPin').value, p2 = $('#gPin2').value;
+        if (!pinOk(p)) return setErr(tx('pinBad'));
+        if (strength(p) < 2) return setErr(tx('pinWeak'));
+        if (p !== p2) return setErr(tx('pinDiff'));
+        d.pin = p; wizard(3, d);
+      };
+    } else if (step === 3) {
+      show(steps(3, TOTAL) + `<h1 id="gt">${tx('s3t')}</h1><p class="sub" id="gHint">${tx('s3s')}</p><label for="gQ">${tx('qLabel')}</label><select id="gQ">${qOptions()}</select><label for="gA">${tx('aLabel')}</label><input id="gA" autocomplete="off" aria-describedby="gHint"><label for="gA2">${tx('a2')}</label><input id="gA2" autocomplete="off"><p class="note">${tx('warn')}</p><div class="err" role="alert" aria-live="assertive"></div><button type="button" id="gNext">${tx('next')}</button>${back}`);
+      if (d.q) $('#gQ').value = d.q;
+      $('#gNext').onclick = () => {
+        const a = $('#gA').value, a2 = $('#gA2').value;
+        if (normAnswer(a).length < 3) return setErr(tx('aBad'));
+        if (normAnswer(a) !== normAnswer(a2)) return setErr(tx('aDiff'));
+        d.q = $('#gQ').value; d.a = a; wizard(4, d);
+      };
+    } else {
+      show(steps(4, TOTAL) + SHIELD + `<h1 id="gt">${tx('s4t')}</h1><p class="sub">${tx('s4s')}</p><div class="tip"><span aria-hidden="true">👤</span><span><b>${esc(d.name)}</b></span></div><div class="tip"><span aria-hidden="true">🔢</span><span>${tx('s4pin')}</span></div><div class="tip"><span aria-hidden="true">❓</span><span>${esc(qtxt(d.q))}</span></div>${d.restore ? `<div class="ok">${tx('s4restore')}</div>` : ''}<div class="err" role="alert" aria-live="assertive"></div><button type="button" id="gGo">${tx('create')}</button>${back}`);
+      $('#gGo').onclick = async () => {
+        setErr(tx('busy')); $('#gGo').disabled = true;
+        const id = await createUser(d.name, d.pin, d.q, d.a);
+        const raw = await tryPin(id, d.pin);
+        finish(id, d.name, raw, d.restore ? { data: d.restore, code: d.code } : null);
+      };
+    }
+    $('#gPrev').onclick = prev;
+  }
+  function screenRecover(id) {
+    const m = metaOf(id); if (!m) return screenUsers();
+    show(LOCK + `<h1 id="gt">${tx('recTitle')}</h1><p class="sub" id="gHint">${tx('recSub')}</p><p style="font-weight:700;text-align:center;margin:0 0 4px">${esc(qtxt(m.q))}</p><label for="gA">${tx('aLabel')}</label><input id="gA" autocomplete="off" aria-describedby="gHint">` + pinInput('gPin', tx('newPin')) + pinInput('gPin2', tx('pin2')) +
+      `<div class="err" role="alert" aria-live="assertive"></div><button type="button" id="gGo">${tx('save')}</button><button type="button" class="lnk" id="gBack">${tx('back')}</button>`);
+    wireEyes();
+    $('#gBack').onclick = () => screenPin(id);
+    $('#gGo').onclick = async () => {
+      const w = waitLeft(id); if (w) return setErr(tx('wait').replace('{s}', w));
+      const a = $('#gA').value, pin = $('#gPin').value, pin2 = $('#gPin2').value;
+      if (!pinOk(pin)) return setErr(tx('pinBad'));
+      if (pin !== pin2) return setErr(tx('pinDiff'));
+      setErr(tx('busy')); $('#gGo').disabled = true;
+      const raw = await tryAnswer(id, a);
+      if (!raw) { noteFail(id); $('#gGo').disabled = false; const w2 = waitLeft(id); return setErr(w2 ? tx('wait').replace('{s}', w2) : tx('recWrong')); }
+      await rewrapPin(id, raw, pin); lsDel(failKey(id));
+      finish(id, (users().find(x => x.id === id) || {}).name || '', raw);
+    };
+  }
+  async function rewrapPin(id, raw, pin) { const m = metaOf(id), salt = rnd(16); m.salt = b64(salt); m.pin = await seal(await kdf(pin, salt, m.iter), raw); lsSet(metaKey(id), JSON.stringify(m)); }
+
+  async function finish(id, name, raw, extra) {
+    if (!(await takeTabLock())) return show(`<h1 id="gt">NereApp</h1><p class="err">${tx('tab')}</p>`);
+    UNAME = name;
+    await loadData(id, raw);
+    if (extra) { mem.set('__pending_restore', JSON.stringify(extra.data)); dirty.add('__pending_restore'); if (extra.code) { mem.set('nereapp_bk_pw', extra.code); dirty.add('nereapp_bk_pw'); } await flush(); }
+    root.remove(); document.getElementById('nereGateCss') && document.getElementById('nereGateCss').remove();
+    armAutoLock();
+    const s = document.createElement('script'); s.textContent = document.getElementById('nereMainCode').textContent; document.body.appendChild(s);
+  }
+
+  /* ---------- API para la app (ajustes de seguridad) ---------- */
+  window.NereGate = {
+    get userName() { return UNAME; },
+    lock: lockNow,
+    async changePin(oldPin, newPin) { if (!pinOk(newPin)) throw new Error('pin'); const raw = await tryPin(UID, oldPin); if (!raw) throw new Error('wrong'); await rewrapPin(UID, raw, newPin); },
+    async changeRecovery(pin, qid, answer) {
+      if (!Q[qid] || normAnswer(answer).length < 3) throw new Error('answer');
+      const raw = await tryPin(UID, pin); if (!raw) throw new Error('wrong');
+      const m = metaOf(UID), rsalt = rnd(16); m.q = qid; m.rsalt = b64(rsalt); m.rec = await seal(await kdf(qid + ':' + normAnswer(answer), rsalt, m.iter), raw); lsSet(metaKey(UID), JSON.stringify(m));
+    },
+    async deleteUser(pin) {
+      const raw = await tryPin(UID, pin); if (!raw) throw new Error('wrong');
+      const pre = dataPrefix(UID), del = []; for (let i = 0; i < LS.length; i++) { const k = LS.key(i); if (k && (k.startsWith(pre) || k === metaKey(UID) || k === failKey(UID))) del.push(k); }
+      del.forEach(lsDel); lsSet(USERS_KEY, JSON.stringify(users().filter(u => u.id !== UID))); DEK = null; location.reload();
+    },
+    questions: () => Object.keys(Q).map(k => ({ id: k, text: Q[k][NAVLANG] })),
+    PIN_LEN
+  };
+
+  function start() {
+    if (!window.crypto || !crypto.subtle) { document.body.insertAdjacentHTML('beforeend', '<p style="padding:24px;font:16px system-ui;color:#b91c1c">' + tx('nocrypto') + '</p>'); return; }
+    document.documentElement.lang = NAVLANG;
+    const st = document.createElement('style'); st.id = 'nereGateCss'; st.textContent = CSS; document.head.appendChild(st);
+    root = document.createElement('div'); root.id = 'nereGate'; document.body.appendChild(root);
+    screenUsers();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+
+</script>
+<script type="text/plain" id="nereMainCode">
+/* =================================================================
    VERSIONADO Y MIGRACIÓN
    ================================================================= */
 const APP_VERSION = '6.16.0';
 const STORAGE_VERSION_KEY = 'aesh_app_version';
-const savedVersion = localStorage.getItem(STORAGE_VERSION_KEY);
+const savedVersion = appStore.getItem(STORAGE_VERSION_KEY);
 
 function migrateIncidentsToBlock() {
   let changed = false;
@@ -1392,7 +1824,7 @@ function runMigrations(fromVersion, toVersion) {
     migrateIncidentsToBlock();
   }
   migrateSubjectFromLegacy();
-  localStorage.setItem(STORAGE_VERSION_KEY, toVersion);
+  appStore.setItem(STORAGE_VERSION_KEY, toVersion);
 }
 
 /* =================================================================
@@ -1749,7 +2181,7 @@ const I18N = {
   }
 };
 
-let lang = localStorage.getItem('aesh_lang') || 'eu';
+let lang = appStore.getItem('aesh_lang') || 'eu';
 
 const KEY_STUDENTS = 'aesh_students_v1';
 const KEY_SUBJECTS = 'aesh_subjects_v1';
@@ -1776,7 +2208,7 @@ const defaultOptions = {
 };
 
 const SUBJECT_COLORS = [
-  '#1d6fb8', '#0891b2', '#059669', '#ca8a04', '#ea580c',
+  '#1d6fb8', '#0891b2', '#047857', '#a16207', '#c2410c',
   '#dc2626', '#9333ea', '#db2777', '#0d9488', '#64748b'
 ];
 
@@ -1807,31 +2239,31 @@ function blockLabel(block) { return BLOCK_LABELS[lang][block] || block; }
 /* =================================================================
    ESTADO GLOBAL
    ================================================================= */
-let students = JSON.parse(localStorage.getItem(KEY_STUDENTS) || '[]');
-let subjects = JSON.parse(localStorage.getItem(KEY_SUBJECTS) || '[]');
-let incidents = JSON.parse(localStorage.getItem(KEY_INCIDENTS) || '[]');
-let customOptions = JSON.parse(localStorage.getItem(KEY_OPTIONS) || JSON.stringify(defaultOptions));
-let slots = JSON.parse(localStorage.getItem(KEY_SLOTS) || 'null');
-let attachments = JSON.parse(localStorage.getItem(KEY_ATTACHMENTS) || '{}');
+let students = JSON.parse(appStore.getItem(KEY_STUDENTS) || '[]');
+let subjects = JSON.parse(appStore.getItem(KEY_SUBJECTS) || '[]');
+let incidents = JSON.parse(appStore.getItem(KEY_INCIDENTS) || '[]');
+let customOptions = JSON.parse(appStore.getItem(KEY_OPTIONS) || JSON.stringify(defaultOptions));
+let slots = JSON.parse(appStore.getItem(KEY_SLOTS) || 'null');
+let attachments = JSON.parse(appStore.getItem(KEY_ATTACHMENTS) || '{}');
 
 let editingIncidentId = null;
 let currentModalType = null;
 let editingSlotIndex = null;
 let pendingAttachmentFile = null;
-let activeStudent = localStorage.getItem(KEY_ACTIVE_STUDENT) || null;
+let activeStudent = appStore.getItem(KEY_ACTIVE_STUDENT) || null;
 let formOriginStudent = null;
 
 /* =================================================================
    PERSISTENCIA
    ================================================================= */
-function saveStudents() { localStorage.setItem(KEY_STUDENTS, JSON.stringify(students)); }
-function saveSubjects() { localStorage.setItem(KEY_SUBJECTS, JSON.stringify(subjects)); }
-function saveIncidents() { localStorage.setItem(KEY_INCIDENTS, JSON.stringify(incidents)); }
-function saveOptions() { localStorage.setItem(KEY_OPTIONS, JSON.stringify(customOptions)); }
+function saveStudents() { appStore.setItem(KEY_STUDENTS, JSON.stringify(students)); }
+function saveSubjects() { appStore.setItem(KEY_SUBJECTS, JSON.stringify(subjects)); }
+function saveIncidents() { appStore.setItem(KEY_INCIDENTS, JSON.stringify(incidents)); }
+function saveOptions() { appStore.setItem(KEY_OPTIONS, JSON.stringify(customOptions)); }
 
 function saveAttachments() {
   try {
-    localStorage.setItem(KEY_ATTACHMENTS, JSON.stringify(attachments));
+    appStore.setItem(KEY_ATTACHMENTS, JSON.stringify(attachments));
     return true;
   } catch (e) {
     if (e.name === 'QuotaExceededError') {
@@ -1842,7 +2274,7 @@ function saveAttachments() {
 }
 
 function saveSlots() {
-  localStorage.setItem(KEY_SLOTS, JSON.stringify(slots));
+  appStore.setItem(KEY_SLOTS, JSON.stringify(slots));
   renderSlotsSelect();
   renderSlotList();
   if (!document.getElementById('view-student').classList.contains('hidden')) {
@@ -1859,12 +2291,12 @@ function saveSlots() {
 const KEY_STUDENT_INFO = 'aesh_student_info_v1';
 const KEY_STUDENT_OPTIONS = 'aesh_student_options_v1';
 const KEY_NAME_MODE = 'aesh_name_mode';
-let studentInfo = JSON.parse(localStorage.getItem(KEY_STUDENT_INFO) || '{}');
-let studentOptions = JSON.parse(localStorage.getItem(KEY_STUDENT_OPTIONS) || '{}');
-let nameMode = localStorage.getItem(KEY_NAME_MODE) === 'first' ? 'first' : 'full';
+let studentInfo = JSON.parse(appStore.getItem(KEY_STUDENT_INFO) || '{}');
+let studentOptions = JSON.parse(appStore.getItem(KEY_STUDENT_OPTIONS) || '{}');
+let nameMode = appStore.getItem(KEY_NAME_MODE) === 'first' ? 'first' : 'full';
 
-function saveStudentInfo() { localStorage.setItem(KEY_STUDENT_INFO, JSON.stringify(studentInfo)); }
-function saveStudentOptions() { localStorage.setItem(KEY_STUDENT_OPTIONS, JSON.stringify(studentOptions)); }
+function saveStudentInfo() { appStore.setItem(KEY_STUDENT_INFO, JSON.stringify(studentInfo)); }
+function saveStudentOptions() { appStore.setItem(KEY_STUDENT_OPTIONS, JSON.stringify(studentOptions)); }
 const clone = o => JSON.parse(JSON.stringify(o));
 
 function nextStudentNum() { return Object.values(studentInfo).reduce((m, i) => Math.max(m, i.num || 0), 0) + 1; }
@@ -2001,7 +2433,7 @@ function refreshNames() {
 document.getElementById('hideSurname').checked = nameMode === 'first';
 document.getElementById('hideSurname').addEventListener('change', e => {
   nameMode = e.target.checked ? 'first' : 'full';
-  localStorage.setItem(KEY_NAME_MODE, nameMode);
+  appStore.setItem(KEY_NAME_MODE, nameMode);
   refreshNames();
 });
 
@@ -2064,8 +2496,8 @@ document.getElementById('createExampleBtn').onclick = () => {
 
 function setActiveStudent(name) {
   activeStudent = name || null;
-  if (activeStudent) localStorage.setItem(KEY_ACTIVE_STUDENT, activeStudent);
-  else localStorage.removeItem(KEY_ACTIVE_STUDENT);
+  if (activeStudent) appStore.setItem(KEY_ACTIVE_STUDENT, activeStudent);
+  else appStore.removeItem(KEY_ACTIVE_STUDENT);
 }
 
 function getSubjectColor(subject) {
@@ -2090,6 +2522,67 @@ function valueToSlot(value) {
 }
 function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ===== Seguridad: validación de datos importados ===== */
+const SAFE_ATT_MIMES = ['application/pdf','image/png','image/jpeg','image/gif','image/webp'];
+function isSafeUrl(u) {
+  try { const x = new URL(String(u)); return x.protocol === 'https:' || x.protocol === 'http:'; } catch (e) { return false; }
+}
+function dataUrlMime(d) {
+  const m = /^data:([a-z0-9.+\-\/]+)?(;[^,]*)?,/i.exec(String(d || ''));
+  return m ? (m[1] || '').toLowerCase() : null;
+}
+function sanitizeAttachment(att) {
+  if (!att || typeof att !== 'object') return null;
+  const a = { id: String(att.id == null ? '' : att.id).slice(0, 80), name: String(att.name || 'file').slice(0, 200) };
+  if (att.addedAt != null) a.addedAt = att.addedAt;
+  if (att.url) {
+    if (!isSafeUrl(att.url)) return null;
+    a.url = String(att.url).slice(0, 2000);
+  } else if (att.dataUrl || att.blob) {
+    if (att.dataUrl) {
+      const m = dataUrlMime(att.dataUrl);
+      if (!m || !SAFE_ATT_MIMES.includes(m)) return null;
+      if (att.mime && String(att.mime).toLowerCase() !== m) return null;
+      a.dataUrl = String(att.dataUrl);
+      a.mime = m;
+    } else { a.blob = att.blob; if (att.mime && SAFE_ATT_MIMES.includes(String(att.mime).toLowerCase())) a.mime = String(att.mime).toLowerCase(); }
+    if (att.size != null) a.size = Number(att.size) || 0;
+  } else { a.orphan = true; }
+  return a;
+}
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?)?$/;
+function sanitizeIncident(inc) {
+  if (!inc || typeof inc !== 'object') return null;
+  if (typeof inc.student !== 'string' || !inc.student) return null;
+  if (typeof inc.date !== 'string' || !ISO_DATE_RE.test(inc.date)) return null;
+  const y = parseInt(inc.date.slice(0, 4), 10);
+  if (y < 2000 || y > 2100) return null;
+  const out = { ...inc };
+  out.id = String(inc.id == null || inc.id === '' ? Date.now() + Math.random().toString(36).slice(2, 7) : inc.id).slice(0, 80);
+  ['slotRange', 'block', 'subject', 'notes'].forEach(k => { if (out[k] != null && typeof out[k] !== 'string') out[k] = String(out[k]); });
+  if (out.slotRange != null && !/^[0-9:\-–h .]{0,24}$/.test(out.slotRange)) out.slotRange = '';
+  return out;
+}
+function sanitizeBackup(data) {
+  const d = { ...data };
+  if (d.attachments && typeof d.attachments === 'object') {
+    const clean = {};
+    Object.keys(d.attachments).forEach(k => {
+      if (!Array.isArray(d.attachments[k])) return;
+      clean[k] = d.attachments[k].map(sanitizeAttachment).filter(Boolean);
+    });
+    d.attachments = clean;
+  } else d.attachments = {};
+  d.incidents = Array.isArray(d.incidents) ? d.incidents.map(sanitizeIncident).filter(Boolean) : [];
+  d.students = Array.isArray(d.students) ? d.students.filter(x => typeof x === 'string' && x && x.length < 200) : [];
+  d.subjects = Array.isArray(d.subjects) ? d.subjects.filter(x => typeof x === 'string' && x.length < 200) : [];
+  return d;
+}
+function csvSafe(v) {
+  const x = String(v == null ? '' : v);
+  return /^[=+\-@\t\r]/.test(x) ? "'" + x : x;
 }
 function formatBytes(bytes) {
   if (!bytes) return '0 B';
@@ -2195,7 +2688,7 @@ const PROFILE_NAMES = {"tsa": {"eu": "TSA / Autismoa", "fr": "TSA / Autisme"}, "
 const CATALOG_VERSION = 3;
 const OLD_CATALOG = {"tsa": {"triggers": [["Ustekabeko aldaketa", "Changement imprévu"], ["Agindu inplizitu edo anbiguoa", "Consigne implicite ou ambiguë"], ["Zentzumen-gainkarga (zarata, argia, ukitzea)", "Surcharge sensorielle (bruit, lumière, contact)"], ["Ustekabeko aldaketa edo jarduera-aldaketa", "Transition - Changement d'activité ou d'imprévu"], ["Zentzumen-gainkarga (zarata, argia, jendetza)", "Surcharge sensorielle (bruit, lumière, foule)"], ["Agindu inplizitu edo abstraktua", "Consigne implicite ou abstraite"], ["Behartutako harreman soziala", "Interaction sociale imposée"], ["Itxaronaldi luzea euskarririk gabe", "Attente prolongée sans support"]], "behaviors": [["Mugimendu errepikakorrak", "Gestes répétitifs"], ["Belarriak estaltzea / ihes egitea", "Se boucher les oreilles / fuir"], ["Krisia (gainezka egitea)", "Crise (débordement)"], ["Kulunkatu, eskuak astindu edo biraka ibili", "Se balance, agite les mains ou tourne sur soi"], ["Belarriak edo begiak estaltzen ditu", "Se bouche les oreilles ou les yeux"], ["Hitzak edo esaldiak errepikatzen ditu", "Répète des mots ou des phrases"], ["Errutina berari eusten dio", "Insiste pour garder la même routine"], ["Oihu egin, negar egin edo lurrera bota", "Crie, pleure ou se jette au sol"]], "interventions": [["Aldaketa aldez aurretik iragartzea", "Anticiper le changement"], ["Ikus-agenda / piktogramak", "Emploi du temps visuel / pictogrammes"], ["Gune lasaira erretiratzea", "Retrait dans un espace calme"], ["Gune lasai batera erretiratzea", "Retrait vers un espace apaisant / calme"], ["Ikus-euskarria / tenporizadorea erabiltzea", "Utilisation d'un support visuel / Timer"], ["Labur eta argi birformulatzea", "Reformulation courte et explicite"], ["Zarataren aurkako kaskoa / zentzumen-objektua", "Utilisation d'un casque antibruit / objet sensoriel"], ["Hurrengo urratsa aurreratzea", "Anticipation de l'étape suivante"]]}, "tdah": {"triggers": [["Ataza luze edo errepikakorra", "Tâche longue ou répétitive"], ["Itxaronaldia / txanda itxaron beharra", "Attente / tour de parole"], ["Distraktore asko", "Nombreuses distractions"], ["Inguruko distrakzioak", "Distraction environnementale"], ["Txanda itxarotea / jarduerarik eza", "Attente de tour / Inactivité"], ["Akatsaren aurreko frustrazioa", "Frustration face à l'erreur"], ["Urratsetan banatu gabeko agindu anitza", "Consigne multiple non séquencée"]], "behaviors": [["Eserita egon ezina", "Agitation motrice"], ["Hitza moztea / inpultsibitatea", "Coupe la parole / impulsivité"], ["Ataza amaitu gabe uztea", "Abandon de la tâche"], ["Altxatu edo bere lekutik joaten da", "Se lève ou quitte sa place"], ["Aulkian mugitu, objektuekin jolastu", "Remue sur sa chaise, manipule des objets"], ["Hitza mozten du, amaitu aurretik erantzuten du", "Coupe la parole, répond avant la fin"], ["Jarduera batetik bestera, amaitu gabe", "Passe d'une activité à l'autre sans finir"], ["Bere txanda itxaron gabe jarduten du", "Agit sans attendre son tour"]], "interventions": [["Ataza urrats txikitan banatzea", "Découper la tâche en petites étapes"], ["Mugimendu-etenaldia", "Pause motrice"], ["Berehalako indartze positiboa", "Renforcement positif immédiat"], ["Ataza urrats laburretan zatitzea", "Fractionnement de la tâche en étapes courtes"], ["Etenaldi aktiboa baimentzea (enkargua, mugimendua)", "Pause active autorisée (mission, mouvement)"], ["Lasai birzentratzea eta begi-kontaktua", "Recentration calme et contact visuel"], ["Irakaslearen ondoan / distrakzioetatik urrun jartzea", "Installation près de l'enseignant / loin des distractions"]]}, "comp": {"triggers": [["Ezetza edo muga bat", "Refus ou limite posée"], ["Helduaren agindu zuzena", "Demande directe de l'adulte"], ["Jende aurreko zuzenketa", "Remarque devant le groupe"], ["Bidegabekeria edo zigor sentipena", "Sentiment d'injustice ou de sanction"], ["Kideekiko gatazka", "Conflit avec les pairs"], ["Muga edo arau bati ezetza", "Refus d'une limite ou d'une règle"], ["Porrota edo ohartarazpena taldearen aurrean", "Échec ou remarque devant le groupe"], ["Pilatutako nekea edo tentsioa", "Fatigue ou tension accumulée"]], "behaviors": [["Oposizioa", "Opposition"], ["Oldarkortasun fisikoa", "Agressivité physique"], ["Objektuak botatzea", "Jette des objets"], ["«Ez» dio eta agindua eztabaidatzen du", "Dit « non » et conteste la consigne"], ["Iraindu edo mehatxatu egiten du", "Insulte ou menace"], ["Materiala bota edo hausten du", "Jette ou casse du matériel"], ["Jo, bultzatu edo hozka egiten du", "Frappe, pousse ou mord"], ["Baimenik gabe gelatik ateratzen da", "Sort de la classe sans autorisation"]], "interventions": [["Bi aukera eskaintzea", "Proposer deux choix"], ["Arau argiak eta aurreikusgarriak gogoraraztea", "Rappeler des règles claires et prévisibles"], ["Banakako elkarrizketa lasaia", "Échange calme à part"], ["Ahozko lasaitzea (tonu neutroa)", "Désescalade verbale (ton neutre, calme)"], ["Aukera mugatua eskaintzea (2 aukera)", "Proposition d'un choix limité (2 options)"], ["Aldi baterako erretiratzea / lasaitzeko tartea", "Mise en retrait temporaire / Temps calme"], ["Lasaitu ondoren bitartekaritza", "Médiation après retour au calme"], ["Laguntza eskatzea (eskola-bizitza / zuzendaritza)", "Appel au relais (vie scolaire / direction)"]]}, "dys": {"triggers": [["Ozen irakurtzea", "Lecture à voix haute"], ["Idatzi edo kopiatu beharra", "Écriture ou copie"], ["Kalkulua edo problema", "Calcul ou problème"], ["Irakurketa edo idazketa luzea", "Tâche de lecture ou d'écriture longue"], ["Arbeletik kopiatzea denbora mugatuan", "Copie au tableau sous contrainte de temps"], ["Ataza bikoitza (entzun + idatzi)", "Double tâche (écouter + écrire)"], ["Gainkarga kognitiboa / ikusmen-nekea", "Surcharge cognitive / Fatigue visuelle"], ["Egokitu gabeko euskarria (letra, diseinua)", "Support non adapté (police, mise en page)"]], "behaviors": [["Atazari ihes egitea", "Évitement de la tâche"], ["Neke azkarra", "Fatigue rapide"], ["Autoestimu baxuko hitzak", "Propos de dévalorisation"], ["Irakurtzean hitzak alderantzikatu, saltatu edo asmatu", "Inverse, saute ou devine des mots en lisant"], ["Oso poliki edo irakurtezin idazten du", "Écrit très lentement ou de façon illisible"], ["Ezabatu, zirriborratu edo orria urratzen du", "Efface, rature ou déchire sa feuille"], ["Lerroa galtzen du irakurtzean edo kopiatzean", "Perd sa ligne en lisant ou en copiant"], ["«Ez dut balio» esaten du", "Dit « je suis nul »"]], "interventions": [["Material egokitua (letra, tartea)", "Support adapté (police, interligne)"], ["Ahozko erantzuna onartzea", "Accepter la réponse orale"], ["Tresna konpentsatzaileak (ordenagailua, kalkulagailua)", "Outils de compensation (ordinateur, calculatrice)"], ["Idatzi beharrekoa arintzea (fotokopia, hutsuneak)", "Allègement de la quantité d'écrit (photocopie, texte à trous)"], ["Ahoz egitea / helduari diktatzea", "Passage par l'oral / Dictée à l'adulte"], ["Denbora gehigarria ematea", "Temps supplémentaire accordé"], ["Tresna digitala / ordenagailua", "Utilisation de l'outil numérique / ordinateur"], ["Ikus-gida (irakurtzeko erregela, estalkia, koloreak)", "Guidage visuel (règle de lecture, cache, couleurs)"]]}, "lang": {"triggers": [["Ahozko azalpen luzea", "Longue explication orale"], ["Taldearen aurrean hitz egin beharra", "Prise de parole devant le groupe"], ["Ulertua ez izatea", "Ne pas être compris"], ["Ahozko agindu luze edo azkarra", "Consigne orale longue ou rapide"], ["Taldearen aurrean ahoz adierazi beharra", "Situation d'expression orale devant le groupe"], ["Helduarekin edo kideekin elkar ez ulertzea", "Incompréhension mutuelle avec l'adulte ou les pairs"], ["Irudirik gabeko hitz abstraktuak", "Vocabulaire abstrait non illustré"]], "behaviors": [["Isiltzea / blokeatzea", "Mutisme / blocage"], ["Keinuz adieraztea edo haserretzea", "S'exprime par gestes ou s'énerve"], ["Ulertu gabe erantzutea", "Répond sans avoir compris"], ["Hitzak bilatzen ibiltzen da", "Cherche ses mots"], ["Hitz egin ordez seinalatu edo keinuak egiten ditu", "Montre ou fait des gestes au lieu de parler"], ["Galderatik kanpo erantzuten du", "Répond à côté de la question"], ["Besteak imitatzen ditu zer egin jakiteko", "Imite les autres pour savoir quoi faire"], ["Galdetzen diotenean isilik geratzen da", "Se tait quand on l'interroge"]], "interventions": [["Esaldi laburrak eta birformulatzea", "Phrases courtes et reformulation"], ["Irudi eta keinuen laguntza", "Appui par images et gestes"], ["Erantzuteko denbora gehiago ematea", "Laisser plus de temps pour répondre"], ["Hitz errazekin eta esaldi laburrekin birformulatzea", "Reformulation avec mots simples et phrases courtes"], ["Keinu, piktograma edo eskemen laguntza", "Appui par gestes, pictogrammes ou schémas"], ["Hasi aurretik ulertu duela egiaztatzea", "Vérification de la compréhension avant démarrage"], ["Erantzuteko denbora uztea", "Laisser un temps de latence pour répondre"]]}, "intel": {"triggers": [["Ataza abstraktu edo zailegia", "Tâche abstraite ou trop difficile"], ["Agindu bat baino gehiago batera", "Plusieurs consignes à la fois"], ["Egoera berria", "Situation nouvelle"], ["Agindu konplexu edo abstraktuegia", "Consigne trop complexe ou abstraite"], ["Gelako erritmo azkarregia", "Rythme de classe trop rapide"], ["Banakako laguntza falta", "Manque d'étayage individuel"], ["Euskarri-aldaketa erakutsi gabe", "Changement de support sans démonstration"]], "behaviors": [["Zain geratzea / ez hastea", "Reste en attente / ne démarre pas"], ["Helduaren etengabeko bilaketa", "Sollicite sans cesse l'adulte"], ["Etsitzea", "Découragement"], ["Ez da hasten helduarik gabe", "Ne démarre pas sans l'adulte"], ["Galdera bera errepikatzen du", "Repose la même question"], ["Agindua ahazten du ataza erdian", "Oublie la consigne en cours de tâche"], ["Ondokoari kopiatzen dio", "Copie sur son voisin"], ["Eredua egokitu gabe errepikatzen du", "Reproduit l'exemple sans l'adapter"]], "interventions": [["Agindu bakarra aldiko", "Une seule consigne à la fois"], ["Eredua erakustea", "Montrer un exemple"], ["Material manipulagarria", "Matériel à manipuler"], ["Eredua erakutsi / adibide bat elkarrekin egin", "Modélisation / Faire un exemple ensemble"], ["Urratsez urrats antolatzea", "Séquençage étape par étape"], ["Material manipulagarri zehatza", "Utilisation de matériel de manipulation concret"], ["Ariketaren zailtasuna egokitzea", "Adaptation du niveau de difficulté de l'exercice"]]}, "visu": {"triggers": [["Ikusi ezin den materiala", "Support illisible pour l'élève"], ["Argi desegokia edo islak", "Éclairage inadapté ou reflets"], ["Gunearen antolaketa aldatzea", "Réorganisation de l'espace"], ["Testu txikia edo kontraste gutxikoa", "Texte trop petit ou peu contrasté"], ["Arbeletik kopiatu edo urrutira irakurri beharra", "Copie du tableau ou lecture de loin"], ["Distira, islak edo kontrargia", "Éblouissement, reflets ou contre-jour"], ["Argi gutxi edo argiaren bat-bateko aldaketa", "Manque de lumière ou changement brusque de luminosité"], ["Ikusmen-lan luzea (pilatutako nekea)", "Tâche visuelle prolongée (fatigue accumulée)"], ["Ikusmenez soilik emandako informazioa (bideoa, eskema, keinua, kolorea)", "Information uniquement visuelle (vidéo, schéma, geste, couleur)"], ["Orri kargatua (irudiak, zutabeak, taulak)", "Document chargé (images, colonnes, tableaux)"], ["Leku berria, oztopoak edo altzariak lekuz aldatuta", "Lieu nouveau, encombré ou meubles déplacés"], ["Gainerakoen denbora bera izatea", "Même temps imparti que les autres"], ["Jolastokia edo kirola (baloiak, korrikak, zarata)", "Récréation ou sport (ballons, courses, bruit)"], ["Material egokitua falta edo prestatu gabe", "Matériel adapté absent ou non préparé"]], "behaviors": [["Gehiegi hurbiltzea / begiak nekatzea", "Se rapproche beaucoup / fatigue visuelle"], ["Mugitzeko zalantza", "Hésitation à se déplacer"], ["Jarduera uztea", "Se retire de l'activité"], ["Orrira edo pantailara asko hurbiltzen da", "Approche les yeux très près de la feuille ou de l'écran"], ["Begiak kizkurtu edo igurzten ditu, malkoak", "Plisse ou frotte les yeux, larmoie"], ["Buruko mina edo begietako mina adierazten du", "Se plaint de maux de tête ou aux yeux"], ["Burua okertzen du edo zeharka begiratzen du", "Penche la tête ou regarde de côté"], ["Lerroa galtzen du, hitzak saltatzen ditu", "Perd la ligne, saute des mots"], ["Poliki kopiatzen du, akatsekin edo lerrotik kanpo", "Copie lentement, avec erreurs ou hors des lignes"], ["Ondokoaren koadernora begiratzen du", "Regarde le cahier du voisin"], ["Talka egin, zalantzaz ibili edo hormari jarraitu", "Se cogne, hésite ou longe les murs"], ["Deskonektatu, urduritu edo hizketan hasten da", "Décroche, s'agite ou bavarde"], ["Ez du bere laguntza-tresna erabili nahi besteen aurrean", "Refuse d'utiliser son aide (loupe, tablette) devant les autres"], ["Jolastokian aparte geratzen da", "Reste à l'écart en récréation"]], "interventions": [["Handitzea eta kontraste handia", "Agrandissement et contraste élevé"], ["Ozen deskribatzea", "Décrire à voix haute"], ["Lekua egokitzea", "Adapter la place en classe"], ["Arbelekoaren kopia bat eskura ematea", "Donner sur la table une copie de ce qui est au tableau"], ["Letraren tamaina ikaslearekin probatu eta egokitzea", "Tester avec l'élève la bonne taille de caractères"], ["Kontrastea indartzea (arkatz beltz lodia, lerro markatuak)", "Renforcer le contraste (feutre noir, lignes épaisses)"], ["Argia egokitzea: lanpara, pertsianak, leihoari bizkarra", "Régler la lumière : lampe, stores, dos à la fenêtre"], ["Idazten edo erakusten dena ozen esatea", "Dire à voix haute ce qui est écrit ou montré"], ["Pertsonak izendatzea eta lekua zehatz adieraztea (ez «hor»)", "Nommer les personnes et situer précisément (pas « là-bas »)"], ["Orria sinplifikatzea: ariketa bat aldiko, irakurtzeko estalkia", "Épurer la page : un exercice à la fois, cache de lecture"], ["Atril edo mahai inklinatua", "Pupitre ou plan incliné"], ["Begientzako atsedenaldi laburrak, nekatu aurretik", "Courtes pauses visuelles avant la fatigue"], ["Denbora gehiago eman edo kantitatea murriztea", "Accorder plus de temps ou réduire la quantité"], ["Ahoz edo audioz lan egitea", "Passer par l'oral ou l'audio"], ["Lupa, zooma edo tabletaren kamera arbelerako", "Loupe, zoom ou caméra de tablette pour le tableau"], ["Pasabideak libre utzi eta aldaketak aldez aurretik esan", "Dégager les passages et prévenir des changements"], ["Ukondoa eskaintzea gidatzeko, aurretik galdetuta", "Proposer son coude pour guider, après avoir demandé"], ["Zer laguntzen dion ikasleari diskretuki galdetzea", "Demander discrètement à l'élève ce qui l'aide"], ["Irakaslearekin eta zerbitzu espezializatuarekin koordinatzea (SAAAS)", "Faire le point avec l'enseignant et le service spécialisé (SAAAS)"]]}, "audi": {"triggers": [["Inguruko zarata", "Bruit ambiant"], ["Bizkarra emanda hitz egitea", "Consigne donnée de dos"], ["Taldeko elkarrizketa", "Discussion à plusieurs"], ["Gelako hondoko zarata handia", "Bruit de fond élevé dans la classe"], ["Irakaslea bizkarra emanda edo ibiltzen ari dela hizketan", "Enseignant parlant de dos ou en marchant"], ["Aparatuaren / HF sistemaren matxura", "Dysfonctionnement de l'appareil / système HF"], ["Ikus-euskarririk gabeko agindua", "Consigne donnée sans support visuel"]], "behaviors": [["Ez erantzutea", "Ne répond pas"], ["Behin eta berriz errepikatzeko eskatzea", "Fait répéter souvent"], ["Isolatzea", "S'isole"], ["Ez du erantzuten bere izena entzutean", "Ne réagit pas à son prénom"], ["Ezpainei begiratu edo belarria hurbiltzen du", "Fixe les lèvres ou tourne l'oreille"], ["Errepikatzeko eskatzen du", "Fait répéter"], ["Besteei begiratzen die jardun aurretik", "Regarde les autres avant d'agir"], ["Aparatua kendu edo ukitzen du", "Retire ou manipule son appareil"]], "interventions": [["Aurrez aurre hitz egitea", "Parler face à l'élève"], ["Ikus-euskarria / idatzia", "Support visuel / écrit"], ["Ulertu duela egiaztatzea", "Vérifier la compréhension"], ["Irakaslearen aurrez aurre jartzea (ezpain-irakurketa)", "Placement face à l'enseignant (lecture labiale)"], ["HF mikrofonoa / audifonoa egiaztatzea", "Vérification du micro HF / appareil auditif"], ["Gako-hitzak eta aginduak arbelean idaztea", "Écriture des mots-clés et consignes au tableau"], ["Aginduak ematean zarata murriztea", "Réduction du bruit ambiant lors des consignes"]]}, "motor": {"triggers": [["Ataza motor fina", "Tâche de motricité fine"], ["Lekuz aldatzea", "Déplacement"], ["Denbora mugatua", "Temps limité"], ["Neke fisikoa / jarrerak eragindako mina", "Fatigue physique / Douleur posturale"], ["Manipulazio fin konplexua (moztu, marraztu)", "Manipulation fine complexe (découpage, tracé)"], ["Irisgarritasun-oztopoa / lekualdatzea", "Obstacle d'accessibilité / Déplacement"], ["Egokitu gabeko jarduera fisikoa", "Activité physique non adaptée"]], "behaviors": [["Nekea edo mina", "Fatigue ou douleur"], ["Frustrazioa keinuagatik", "Frustration face au geste"], ["Parte hartzeari uko egitea", "Refus de participer"], ["Objektuak askatu edo erortzen zaizkio", "Lâche ou fait tomber les objets"], ["Eskua uzkurtzen du, gehiegi edo gutxiegi estutzen du", "Crispe la main, appuie trop ou pas assez"], ["Erori egiten da aulkian edo jarrera aldatzen du maiz", "S'affale ou change souvent de posture"], ["Estropezu egin edo oreka galtzen du", "Trébuche ou perd l'équilibre"], ["Keinu zehatzak saihesten ditu (moztu, botoiak lotu)", "Évite les gestes précis (découper, boutonner)"]], "interventions": [["Material egokitua (guraizeak, heldulekua)", "Matériel adapté (ciseaux, guide-doigts)"], ["Denbora gehigarria", "Temps supplémentaire"], ["Keinuan laguntzea eta atsedena", "Aide au geste et temps de repos"], ["Jarrera ergonomikoa / berriro kokatzea", "Installation ergonomique / Repositionnement"], ["Manipulatzeko edo idazteko laguntza", "Aide humaine à la manipulation / secrétariat"], ["Jarduera motorra egokitzea", "Adaptation de l'activité motrice"], ["Atsedenaldi fisikoa", "Pause de récupération physique"]]}};
 const BASE_CATALOG = {"tsa": {"triggers": [["Ustekabeko aldaketa edo trantsizioa", "Changement imprévu ou transition"], ["Zarata, argia edo jendetza", "Bruit, lumière ou foule"], ["Ulertzen ez duen agindua", "Consigne non comprise ou implicite"], ["Denbora librea edo itxaronaldia", "Temps libre ou attente"]], "behaviors": [["Belarriak estali edo ihes egiten du", "Se bouche les oreilles ou s'enfuit"], ["Kulunkatu edo eskuak astintzen ditu", "Se balance ou agite les mains"], ["Oihu, negar edo lurrera botatzea", "Crie, pleure ou se jette au sol"], ["Bere burua edo besteak jotzen ditu", "Se tape ou tape les autres"]], "interventions": [["Aldaketa ikus-agendarekin iragartzea", "Annoncer le changement avec un visuel"], ["Gune lasaia edo zarataren aurkako kaskoa", "Coin calme ou casque antibruit"], ["Agindu labur bat, irudiarekin", "Une consigne courte avec image"], ["Laguntza eskatzeko modua eskaintzea (txartela)", "Proposer un moyen de demander (carte)"]]}, "tdah": {"triggers": [["Lan luze edo errepikakorra", "Tâche longue ou répétitive"], ["Inguruko distrakzioak", "Distractions autour de l'élève"], ["Itxarotea edo txanda", "Attente ou tour de parole"], ["Antolatu gabeko tartea", "Moment peu structuré"]], "behaviors": [["Altxatu edo etengabe mugitzen da", "Se lève ou bouge sans arrêt"], ["Hitza mozten du", "Coupe la parole"], ["Lana amaitu gabe uzten du", "Laisse la tâche inachevée"], ["Materiala galdu edo ahazten du", "Perd ou oublie son matériel"]], "interventions": [["Lana zatitu eta urratsak markatzea", "Découper la tâche et cocher les étapes"], ["Mugimendu-etenaldia edo enkargu bat", "Pause mouvement ou petite mission"], ["Keinu diskretu adostua arreta berreskuratzeko", "Signal discret convenu pour recentrer"], ["Berehala goraipatzea", "Féliciter tout de suite"]]}, "comp": {"triggers": [["Ezetza edo muga bat", "Refus ou limite posée"], ["Bidegabekeria sentipena", "Sentiment d'injustice"], ["Ohartarazpena besteen aurrean", "Remarque devant les autres"], ["Jolas-ordua edo kideekiko gatazka", "Récréation ou conflit avec un pair"]], "behaviors": [["Urduritasuna handitzen zaio", "Agitation qui monte"], ["Aurka egin edo desafiatzen du", "S'oppose ou provoque"], ["Iraindu edo mehatxatu egiten du", "Insulte ou menace"], ["Jo, bota edo hausten du", "Frappe, jette ou casse"]], "interventions": [["Lasai eta ozen hitz egin gabe, distantzia utziz", "Parler calmement, garder ses distances"], ["Bi aukera eskaintzea", "Proposer deux choix"], ["Gune lasai bat edo etenaldia eskaintzea", "Offrir une pause ou un lieu calme"], ["Geroago, bakarka, berriz hitz egitea", "En reparler après, à part"]]}, "dys": {"triggers": [["Ozen irakurtzea", "Lecture à voix haute"], ["Kopiatu edo asko idatzi beharra", "Copie ou beaucoup d'écrit"], ["Orri kargatua", "Page trop chargée"], ["Denbora mugatua", "Temps limité"]], "behaviors": [["Poliki edo trakets irakurri eta idazten du", "Lit ou écrit lentement, avec peine"], ["Lanari ihes egiten dio", "Évite la tâche"], ["Azkar nekatzen da", "Se fatigue vite"], ["«Ez dut balio» esaten du", "Dit « je suis nul »"]], "interventions": [["Idatzia murriztea (hutsuneak bete, fotokopia)", "Réduire l'écrit (texte à trous, photocopie)"], ["Orri argia eta irakurtzeko erregela", "Page aérée et règle de lecture"], ["Ahoz erantzutea edo ordenagailua", "Réponse orale ou ordinateur"], ["Denbora gehiago edo ariketa gutxiago", "Plus de temps ou moins d'exercices"]]}, "lang": {"triggers": [["Ahozko agindu luze edo azkarra", "Consigne orale longue ou rapide"], ["Taldearen aurrean hitz egin beharra", "Parler devant le groupe"], ["Ulertua ez izatea", "Ne pas être compris"], ["Aldi berean entzun eta egin beharra", "Écouter et faire en même temps"]], "behaviors": [["Hitzak bilatzen ibiltzen da", "Cherche ses mots"], ["Isiltzen da", "Se tait"], ["Galderatik kanpo erantzuten du", "Répond à côté"], ["Haserretu egiten da", "S'énerve"]], "interventions": [["Esaldi laburrak, agindu bat aldiko", "Phrases courtes, une consigne à la fois"], ["Keinu eta irudien laguntza", "Appui par gestes et images"], ["Ulertu duena azaltzeko eskatzea", "Faire redire ce qu'il a compris"], ["Denbora uztea eta birformulatzea, errepikarazi gabe", "Laisser du temps, reformuler sans faire répéter"]]}, "intel": {"triggers": [["Zailegia edo abstraktua den lana", "Tâche trop difficile ou abstraite"], ["Agindu bat baino gehiago batera", "Plusieurs consignes à la fois"], ["Egoera edo material berria", "Situation ou matériel nouveau"], ["Erritmo azkarregia", "Rythme trop rapide"]], "behaviors": [["Ez da hasten helduarik gabe", "Ne démarre pas sans l'adulte"], ["Agindua ahazten du", "Oublie la consigne"], ["Besteei kopiatzen die", "Copie sur les autres"], ["Etsi eta uzten du", "Se décourage et abandonne"]], "interventions": [["Adibide bat elkarrekin egitea", "Faire un exemple ensemble"], ["Urrats bat aldiko, irudiekin", "Une étape à la fois, avec images"], ["Material manipulagarria", "Matériel à manipuler"], ["Lana murriztea eta etenaldia iragartzea", "Réduire le travail et annoncer une pause"]]}, "visu": {"triggers": [["Testu txikia edo kontraste gutxikoa", "Texte trop petit ou peu contrasté"], ["Arbeletik kopiatu edo urrutira irakurri beharra", "Copie du tableau ou lecture de loin"], ["Distira, islak edo kontrargia", "Éblouissement, reflets ou contre-jour"], ["Argi gutxi edo argiaren bat-bateko aldaketa", "Manque de lumière ou changement brusque de luminosité"], ["Ikusmen-lan luzea (pilatutako nekea)", "Tâche visuelle prolongée (fatigue accumulée)"], ["Ikusmenez soilik emandako informazioa (bideoa, eskema, keinua, kolorea)", "Information uniquement visuelle (vidéo, schéma, geste, couleur)"], ["Orri kargatua (irudiak, zutabeak, taulak)", "Document chargé (images, colonnes, tableaux)"], ["Leku berria, oztopoak edo altzariak lekuz aldatuta", "Lieu nouveau, encombré ou meubles déplacés"], ["Gainerakoen denbora bera izatea", "Même temps imparti que les autres"], ["Jolastokia edo kirola (baloiak, korrikak, zarata)", "Récréation ou sport (ballons, courses, bruit)"], ["Material egokitua falta edo prestatu gabe", "Matériel adapté absent ou non préparé"]], "behaviors": [["Orrira edo pantailara asko hurbiltzen da", "Approche les yeux très près de la feuille ou de l'écran"], ["Begiak kizkurtu edo igurzten ditu, malkoak", "Plisse ou frotte les yeux, larmoie"], ["Buruko mina edo begietako mina adierazten du", "Se plaint de maux de tête ou aux yeux"], ["Burua okertzen du edo zeharka begiratzen du", "Penche la tête ou regarde de côté"], ["Lerroa galtzen du, hitzak saltatzen ditu", "Perd la ligne, saute des mots"], ["Poliki kopiatzen du, akatsekin edo lerrotik kanpo", "Copie lentement, avec erreurs ou hors des lignes"], ["Ondokoaren koadernora begiratzen du", "Regarde le cahier du voisin"], ["Talka egin, zalantzaz ibili edo hormari jarraitu", "Se cogne, hésite ou longe les murs"], ["Deskonektatu, urduritu edo hizketan hasten da", "Décroche, s'agite ou bavarde"], ["Ez du bere laguntza-tresna erabili nahi besteen aurrean", "Refuse d'utiliser son aide (loupe, tablette) devant les autres"], ["Jolastokian aparte geratzen da", "Reste à l'écart en récréation"]], "interventions": [["Arbelekoaren kopia bat eskura ematea", "Donner sur la table une copie de ce qui est au tableau"], ["Letraren tamaina ikaslearekin probatu eta egokitzea", "Tester avec l'élève la bonne taille de caractères"], ["Kontrastea indartzea (arkatz beltz lodia, lerro markatuak)", "Renforcer le contraste (feutre noir, lignes épaisses)"], ["Argiztapena egokitzea: argia, erridauak, leihoari bizkarra", "Régler la lumière : lampe, stores, dos à la fenêtre"], ["Idazten edo erakusten dena ozen esatea", "Dire à voix haute ce qui est écrit ou montré"], ["Pertsonak izendatzea eta lekua zehatz adieraztea (ez «hor»)", "Nommer les personnes et situer précisément (pas « là-bas »)"], ["Orria sinplifikatzea: ariketa bat aldiko, irakurtzeko estalkia", "Épurer la page : un exercice à la fois, cache de lecture"], ["Atril edo mahai inklinatua", "Pupitre ou plan incliné"], ["Begientzako atsedenaldi laburrak, nekatu aurretik", "Courtes pauses visuelles avant la fatigue"], ["Denbora gehiago eman edo kantitatea murriztea", "Accorder plus de temps ou réduire la quantité"], ["Ahoz edo audioz lan egitea", "Passer par l'oral ou l'audio"], ["Lupa, zooma edo tabletaren kamera arbelerako", "Loupe, zoom ou caméra de tablette pour le tableau"], ["Pasabideak libre utzi eta aldaketak aldez aurretik esan", "Dégager les passages et prévenir des changements"], ["Ukondoa eskaintzea gidatzeko, aurretik galdetuta", "Proposer son coude pour guider, après avoir demandé"], ["Zer laguntzen dion ikasleari diskretuki galdetzea", "Demander discrètement à l'élève ce qui l'aide"], ["Irakaslearekin eta zerbitzu espezializatuarekin koordinatzea (SAAAS)", "Faire le point avec l'enseignant et le service spécialisé (SAAAS)"]]}, "audi": {"triggers": [["Inguruko zarata", "Bruit ambiant"], ["Bizkarra emanda edo urrutitik hitz egitea", "Parole de dos ou de loin"], ["Taldeko elkarrizketa", "Discussion à plusieurs"], ["Aparatuaren edo mikrofonoaren matxura", "Panne de l'appareil ou du micro"]], "behaviors": [["Errepikatzeko eskatu edo ez du erantzuten", "Fait répéter ou ne répond pas"], ["Ulertu duela dio, baina ez", "Dit avoir compris alors que non"], ["Besteei begiratu eta imitatzen ditu", "Regarde et imite les autres"], ["Nekatu, deskonektatu edo isolatzen da", "Fatigue, décroche ou s'isole"]], "interventions": [["Arreta lortu eta aurrez aurre hitz egitea", "Capter son regard, parler de face"], ["Idatzia edo irudia erakustea", "Montrer par écrit ou en image"], ["Berarekin errepikatzeko edo adibidea emateko eskatzea", "Faire reformuler plutôt que « tu as compris ? »"], ["Zarata murriztu eta entzumen-etenaldiak", "Réduire le bruit, pauses d'écoute"]]}, "motor": {"triggers": [["Lan fina (idatzi, moztu, marraztu)", "Geste fin (écrire, découper, tracer)"], ["Lekualdatzea edo oztopoak", "Déplacement ou obstacles"], ["Denbora mugatua", "Temps limité"], ["Kirola edo jarduera fisikoa", "Sport ou activité physique"]], "behaviors": [["Poliki egiten du edo uzkurtzen da", "Lenteur ou crispation"], ["Objektuak erortzen zaizkio", "Fait tomber les objets"], ["Nekea edo mina adierazten du", "Montre fatigue ou douleur"], ["Haserretu edo parte hartu nahi ez", "S'énerve ou refuse de participer"]], "interventions": [["Tresna egokituak (mahai inklinatua, heldulekua)", "Outils adaptés (plan incliné, guide-doigts)"], ["Idatzia murriztu edo ordenagailua", "Moins d'écrit ou ordinateur"], ["Denbora gehiago eta atsedena", "Plus de temps et de repos"], ["Behar den laguntza soilik, aurretik galdetuta", "Aider seulement au besoin, après avoir demandé"]]}};
-let catalog = JSON.parse(localStorage.getItem(KEY_CATALOG) || 'null') || { items: JSON.parse(JSON.stringify(BASE_CATALOG)), updatedAt: 0 };
+let catalog = JSON.parse(appStore.getItem(KEY_CATALOG) || 'null') || { items: JSON.parse(JSON.stringify(BASE_CATALOG)), updatedAt: 0 };
 // Catálogo antiguo: se actualiza conservando lo que se hubiera añadido o modificado a mano
 function upgradeCatalog() {
   if (catalog.v === CATALOG_VERSION) return;
@@ -2205,7 +2698,7 @@ function upgradeCatalog() {
       const base = JSON.parse(JSON.stringify(BASE_CATALOG[id][k]));
       catalog.items[id][k] = [...base, ...own.filter(p => !base.some(b => b[0] === p[0] || b[1] === p[1]))];
     }));
-    localStorage.setItem(KEY_CATALOG, JSON.stringify({ ...catalog, v: CATALOG_VERSION }));
+    appStore.setItem(KEY_CATALOG, JSON.stringify({ ...catalog, v: CATALOG_VERSION }));
   } else {
     catalog.items = JSON.parse(JSON.stringify(BASE_CATALOG));
   }
@@ -2228,7 +2721,7 @@ function upgradeProfiles() {
     saveStudentInfo(); saveStudentOptions();
   });
 }
-function saveCatalog() { catalog.updatedAt = Date.now(); localStorage.setItem(KEY_CATALOG, JSON.stringify(catalog)); }
+function saveCatalog() { catalog.updatedAt = Date.now(); appStore.setItem(KEY_CATALOG, JSON.stringify(catalog)); }
 const phaseLabel = k => ({ triggers: ['Eragilea','Déclencheur'], behaviors: ['Ikusitako jokabidea','Comportement observé'], interventions: ['Ezarritako esku-hartzea','Intervention appliquée'] })[k][lang === 'eu' ? 0 : 1];
 
 // "Bestelakoa / Autre" siempre al final de cada bloque
@@ -2619,6 +3112,8 @@ function buildCheckboxes() {
         delBtn.className = 'opt-tool delete-icon no-print';
         delBtn.innerHTML = '✕';
         delBtn.title = t('deleteBtn');
+        delBtn.setAttribute('role', 'button'); delBtn.tabIndex = 0; delBtn.setAttribute('aria-label', t('deleteBtn'));
+        delBtn.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); delBtn.click(); } };
         delBtn.onclick = (e) => {
           e.preventDefault();
           if (confirm(t('confirmDeleteOption') + "\n" + label)) {
@@ -2753,7 +3248,7 @@ function renderSlotList() {
   form.classList.remove('hidden');
   ul.innerHTML = '';
 
-  const colorMap = { class:'#1d6fb8', break:'#ca8a04', peri:'#ea580c' };
+  const colorMap = { class:'#1d6fb8', break:'#a16207', peri:'#c2410c' };
 
   slots.forEach((s, i) => {
     const li = document.createElement('li');
@@ -2943,10 +3438,11 @@ document.getElementById('newSubject').addEventListener('keypress', e => {
    ================================================================= */
 const KEY_STUDENT_CLASSES = 'aesh_student_classes_v1';
 const KEY_CURRENT_COURSE = 'aesh_current_course_v1';
-let studentClasses = JSON.parse(localStorage.getItem(KEY_STUDENT_CLASSES) || '{}');
+let studentClasses = JSON.parse(appStore.getItem(KEY_STUDENT_CLASSES) || '{}');
 
 function courseOfDate(dateStr) {
-  const y = parseInt(dateStr.slice(0,4), 10), m = parseInt(dateStr.slice(5,7), 10);
+  let y = parseInt(String(dateStr).slice(0,4), 10), m = parseInt(String(dateStr).slice(5,7), 10);
+  if (!(y >= 2000 && y <= 2100) || !(m >= 1 && m <= 12)) { const d = new Date(); y = d.getFullYear(); m = d.getMonth() + 1; }
   const start = m >= 9 ? y : y - 1;
   return `${start}-${start + 1}`;
 }
@@ -2955,7 +3451,7 @@ function todayCourse() {
   const start = d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear() - 1;
   return `${start}-${start + 1}`;
 }
-let currentCourse = localStorage.getItem(KEY_CURRENT_COURSE) || todayCourse();   // por defecto, según la fecha (septiembre = curso nuevo); se puede cambiar desde Hasiera
+let currentCourse = appStore.getItem(KEY_CURRENT_COURSE) || todayCourse();   // por defecto, según la fecha (septiembre = curso nuevo); se puede cambiar desde Hasiera
 function courseList(extra) {
   const set = new Set([todayCourse(), currentCourse]);
   incidents.forEach(i => set.add(courseOfDate(i.date)));
@@ -2974,7 +3470,7 @@ function askNewCourse(msg, bad) {
 let homeCourse = currentCourse;
 let homeClassFilter = '__all__';
 
-function saveStudentClasses() { localStorage.setItem(KEY_STUDENT_CLASSES, JSON.stringify(studentClasses)); }
+function saveStudentClasses() { appStore.setItem(KEY_STUDENT_CLASSES, JSON.stringify(studentClasses)); }
 
 /* ---------- gestión de cursos: modificar / eliminar ---------- */
 function parseCourse(v) {
@@ -3026,7 +3522,7 @@ function closeCourseModal() {
 function afterCourseChange(oldC, newC) {
   if (currentCourse === oldC) {
     currentCourse = newC || todayCourse();
-    if (newC) localStorage.setItem(KEY_CURRENT_COURSE, newC); else localStorage.removeItem(KEY_CURRENT_COURSE);
+    if (newC) appStore.setItem(KEY_CURRENT_COURSE, newC); else appStore.removeItem(KEY_CURRENT_COURSE);
   }
   if (essCourse === oldC) essCourse = newC || null;
   homeClassFilter = '__all__';
@@ -3139,7 +3635,7 @@ function renderHomeFilter() {
   const mcb = document.getElementById('manageCoursesBtn');
   if (mcb) { mcb.title = t('manageCourses'); mcb.setAttribute('aria-label', t('manageCourses')); }
   const cs = document.getElementById('courseSelect');
-  cs.innerHTML = courseList().map(c => `<option value="${c}" ${c === currentCourse ? 'selected' : ''}>${c}</option>`).join('')
+  cs.innerHTML = courseList().map(c => `<option value="${escapeHtml(c)}" ${c === currentCourse ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')
     + `<option value="__new__">${lang === 'eu' ? '＋ Beste ikasturte bat…' : '＋ Autre année…'}</option>`;
   const classes = getClassesForCourse(homeCourse);
   const noneCount = students.filter(s => !getStudentClass(s, homeCourse)).length;
@@ -3164,7 +3660,7 @@ document.getElementById('courseSelect').addEventListener('change', (e) => {
                      lang === 'eu' ? 'Formatu baliogabea. Adibidea: 2025-2026' : 'Format invalide. Exemple : 2025-2026');
     if (!v) { renderHomeFilter(); return; }
   }
-  currentCourse = v; localStorage.setItem(KEY_CURRENT_COURSE, v);
+  currentCourse = v; appStore.setItem(KEY_CURRENT_COURSE, v);
   homeClassFilter = '__all__';
   renderHomeStudents();
 });
@@ -3218,8 +3714,8 @@ const KEY_LAST_BACKUP = 'aesh_last_backup';
 const KEY_BACKUP_SNOOZE = 'aesh_backup_snooze';
 const DAY = 86400000;
 function renderBackupReminder() {
-  const last = +localStorage.getItem(KEY_LAST_BACKUP) || 0;
-  const snooze = +localStorage.getItem(KEY_BACKUP_SNOOZE) || 0;
+  const last = +appStore.getItem(KEY_LAST_BACKUP) || 0;
+  const snooze = +appStore.getItem(KEY_BACKUP_SNOOZE) || 0;
   const due = incidents.some(i => !isExample(i.student)) && Date.now() - last > 14 * DAY && Date.now() > snooze;
   document.getElementById('backupReminder').classList.toggle('hidden', !due);
   document.getElementById('backupReminderText').textContent = '💾 ' + (last
@@ -3227,7 +3723,7 @@ function renderBackupReminder() {
     : t('backupNever'));
 }
 document.getElementById('backupNowBtn').onclick = () => document.getElementById('exportBackupBtn').click();
-document.getElementById('backupLaterBtn').onclick = () => { localStorage.setItem(KEY_BACKUP_SNOOZE, Date.now() + 2 * DAY); renderBackupReminder(); };
+document.getElementById('backupLaterBtn').onclick = () => { appStore.setItem(KEY_BACKUP_SNOOZE, Date.now() + 2 * DAY); renderBackupReminder(); };
 
 function renderHomeStudents() {
   const list = document.getElementById('homeStudentList');
@@ -3255,11 +3751,12 @@ function renderHomeStudents() {
 
   list.classList.toggle('editing', editModeStudents && !anon);
   visible.forEach(s => {
-    const inc = incidents.filter(i => i.student === s && (homeCourse === todayCourse() || courseOfDate(i.date) === homeCourse));
+    const inc = incidents.filter(i => i.student === s && courseOfDate(i.date) === homeCourse);
     const waiting = incidents.filter(i => i.student === s && i.pending).length;
     const cls = getStudentClass(s, homeCourse);
     const card = document.createElement('div');
     card.className = 'student-card bg-white rounded-lg shadow';
+    if (!editModeStudents || anon) { card.setAttribute('role', 'button'); card.tabIndex = 0; card.setAttribute('aria-label', displayName(s)); }
     card.innerHTML = `
       <div class="avatar" style="background:${avatarColor(s)}">
         ${escapeHtml(infoOf(s).name.charAt(0).toUpperCase())}
@@ -3269,13 +3766,14 @@ function renderHomeStudents() {
         <div class="student-meta">${cls ? `${escapeHtml(cls)} · ` : ''}${inc.length} ${incidentsLabel(inc.length)}${waiting ? ` <span class="pill warn" title="${escapeHtml(t('pending'))}">${icon('clock')}${waiting}</span>` : ''}</div>
       </div>
       ${editModeStudents && !anon ? `<div class="flex shrink-0">
-        <button class="name-student-btn icon-btn text-lg" title="${escapeHtml(t('editStudentTitle'))}">✏️</button>
-        <button class="class-student-btn icon-btn text-lg" title="${escapeHtml(t('classModalTitle'))}">🏫</button>
-        <button class="del-student-btn icon-btn text-red-600 hover:text-red-800 font-bold text-lg">✕</button>
+        <button class="name-student-btn icon-btn text-lg" title="${escapeHtml(t('editStudentTitle'))}" aria-label="${escapeHtml(t('editStudentTitle'))}">✏️</button>
+        <button class="class-student-btn icon-btn text-lg" title="${escapeHtml(t('classModalTitle'))}" aria-label="${escapeHtml(t('classModalTitle'))}">🏫</button>
+        <button class="del-student-btn icon-btn text-red-600 hover:text-red-800 font-bold text-lg" aria-label="${escapeHtml(t('deleteBtn'))}" title="${escapeHtml(t('deleteBtn'))}">✕</button>
       </div>` : icon('chev', 'chev')}
     `;
     if (!editModeStudents || anon) {
       card.onclick = () => openStudentDetail(s);
+      card.onkeydown = (e) => { if (e.target === card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openStudentDetail(s); } };
     } else {
       card.querySelector('.name-student-btn').onclick = (e) => {
         e.stopPropagation();
@@ -3288,7 +3786,12 @@ function renderHomeStudents() {
       card.querySelector('.del-student-btn').onclick = (e) => {
         e.stopPropagation();
         if (confirm(t('confirmDeleteStudent'))) {
-          students = students.filter(x => x !== s);   // clases e incidentes se conservan
+          if (confirm(lang === 'eu' ? 'Ikaslearen datu guztiak ere betiko ezabatu nahi dituzu (erregistroak, fitxategiak, fitxa, ESS)?\n\nOK = dena ezabatu (datuak babesteko eskubidea) · Utzi = datuak gorde' : 'Supprimer aussi définitivement TOUTES les données de l’élève (registres, fichiers, fiche, ESS) ?\n\nOK = tout supprimer (droit à l’effacement) · Annuler = conserver les données')) {
+            delete studentInfo[s]; delete studentOptions[s]; delete studentClasses[s]; delete attachments[s]; delete essData[s];
+            incidents = incidents.filter(i => i.student !== s);
+            saveStudentInfo(); saveStudentOptions(); saveStudentClasses(); saveAttachments(); saveEss(); saveIncidents();
+          }
+          students = students.filter(x => x !== s);
           saveStudents();
           if (activeStudent === s) setActiveStudent(null);
           renderStudentsSelect(); renderHomeStudents();
@@ -3359,7 +3862,9 @@ function navigateTo(view, opts = {}) {
 }
 
 document.getElementById('homeBtn').onclick = () => navigateTo('home');
-document.getElementById('backBtn').onclick = () => { history.back(); };
+document.getElementById('backBtn').onclick = () => {
+  if (history.state && (history.state.view || history.state.nav)) history.back(); else navigateTo('home');
+};
 
 document.querySelectorAll('.bb-btn').forEach(b => {
   b.onclick = () => {
@@ -3526,14 +4031,20 @@ function openIncidentForm(studentName) {
   navigateTo('form');
 }
 
+let lastIncidentSubmitAt = 0;
 document.getElementById('incidentForm').onsubmit = (e) => {
   e.preventDefault();
+  const nowTs = Date.now();
+  if (nowTs - lastIncidentSubmitAt < 1000) return;   // doble clic / doble toque: no duplicar
+  lastIncidentSubmitAt = nowTs;
   const pending = !!(e.submitter && e.submitter.id === 'quickSaveBtn');   // registro rápido
   const date = document.getElementById('incidentDate').value;
   const student = document.getElementById('incidentStudent').value;
   const slotValue = document.getElementById('incidentSlot').value;
   const subject = document.getElementById('incidentSubject').value;
   
+  const dy = parseInt(String(date).slice(0, 4), 10);
+  if (date && !(dy >= 2000 && dy <= 2100)) { alert(lang === 'eu' ? 'Data baliogabea.' : 'Date invalide.'); return; }
   if (!date || !student || !slotValue) {
     alert(t('selectStudentFirst')); 
     return;
@@ -3718,7 +4229,7 @@ function getFilteredIncidents() {
 function refreshFilterCourse() {
   const sel = document.getElementById('filterCourse');
   const prev = sel.value, cs = courseList();
-  sel.innerHTML = `<option value="">${lang === 'eu' ? 'Guztiak' : 'Toutes'}</option>` + cs.map(c => `<option value="${c}">${c}</option>`).join('');
+  sel.innerHTML = `<option value="">${lang === 'eu' ? 'Guztiak' : 'Toutes'}</option>` + cs.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
   if (cs.includes(prev)) sel.value = prev;
 }
 function renderHistory() {
@@ -3734,7 +4245,7 @@ function renderHistory() {
   filtered.forEach(inc => {
     const card = document.createElement('div');
     card.className = 'bg-white rounded-lg shadow p-4 inc-card ' + (inc.pending ? 'is-pending' : inc.worked === true ? 'is-ok' : inc.worked === false ? 'is-ko' : '');
-    const dateStr = inc.date.replace('T', ' ');
+    const dateStr = escapeHtml(String(inc.date).replace('T', ' '));
     let subjectBadge = '';
     if (inc.subject) {
       const color = getSubjectColor(inc.subject);
@@ -3742,7 +4253,7 @@ function renderHistory() {
     }
     const files = getAttachmentsForStudent(inc.student);
     let attBadgeHtml = '';
-    if (files.length > 0) {
+    if (false && files.length > 0) {   // los adjuntos pertenecen al alumno (pestaña Dokumentuak), no a cada incidencia
       const hasLocal = files.some(f => !f.url);
       const hasLink = files.some(f => f.url);
       const badgeClass = (hasLink && !hasLocal) ? 'link' : 'pdf';
@@ -3755,8 +4266,8 @@ function renderHistory() {
       <div class="flex justify-between items-start gap-2">
         <div class="flex-1 min-w-0">
           <div class="font-bold text-indigo-700 text-sm">${escapeHtml(displayName(inc.student))}${attBadgeHtml} <span class="text-gray-500 font-normal text-xs">· ${dateStr}${incClassTxt}</span></div>
-          <div class="text-xs text-gray-500 mt-0.5">${subjectBadge} ${inc.slotRange} — ${blockLabel(inc.block)}</div>
-          ${inc.pending ? `<div class="mt-2 flex items-center gap-2 flex-wrap no-print"><span class="pending-badge">${icon('clock')} ${t('pending')}</span><button type="button" class="edit-btn px-3 bg-indigo-600 text-white rounded font-semibold text-sm min-h-[40px]" data-id="${inc.id}">${t('completeNow')}</button></div>` : ''}
+          <div class="text-xs text-gray-500 mt-0.5">${subjectBadge} ${escapeHtml(inc.slotRange)} — ${blockLabel(inc.block)}</div>
+          ${inc.pending ? `<div class="mt-2 flex items-center gap-2 flex-wrap no-print"><span class="pending-badge">${icon('clock')} ${t('pending')}</span><button type="button" class="edit-btn px-3 bg-indigo-600 text-white rounded font-semibold text-sm min-h-[40px]" data-id="${escapeHtml(inc.id)}">${t('completeNow')}</button></div>` : ''}
           ${row(lang==='eu'?'Eragilea':'Déclencheur', withOther(inc, 'triggers'), 't')}
           ${row(lang==='eu'?'Jokabidea':'Comportement', withOther(inc, 'behaviors'), 'b')}
           ${row(lang==='eu'?'Esku-hartzea':'Intervention', withOther(inc, 'interventions'), 'i')}
@@ -3764,8 +4275,8 @@ function renderHistory() {
           ${inc.notes ? `<div class="text-sm mt-2 text-gray-600 hint-line">${icon('note')}<span>${escapeHtml(inc.notes)}</span></div>` : ''}
         </div>
         <div class="flex flex-col gap-1 no-print">
-          <button type="button" class="edit-btn btn-icon-sm" data-id="${inc.id}" title="${t('editBtn')}" aria-label="${t('editBtn')}">${icon('pencil')}</button>
-          <button type="button" class="del-btn btn-icon-sm danger" data-id="${inc.id}" title="${t('deleteBtn')}" aria-label="${t('deleteBtn')}">${icon('trash')}</button>
+          <button type="button" class="edit-btn btn-icon-sm" data-id="${escapeHtml(inc.id)}" title="${t('editBtn')}" aria-label="${t('editBtn')}">${icon('pencil')}</button>
+          <button type="button" class="del-btn btn-icon-sm danger" data-id="${escapeHtml(inc.id)}" title="${t('deleteBtn')}" aria-label="${t('deleteBtn')}">${icon('trash')}</button>
         </div>
       </div>
     `;
@@ -3812,7 +4323,7 @@ document.getElementById('exportCsv').addEventListener('click', () => {
       withOther(i, 'interventions').join('|'),
       i.worked === true ? 'yes' : i.worked === false ? 'no' : '',
       (i.notes||'').replace(/[\r\n;]/g,' ')
-    ].map(v => `"${String(v).replace(/"/g,'""')}"`).join(';'));
+    ].map(v => `"${csvSafe(v).replace(/"/g,'""')}"`).join(';'));
   });
   const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
@@ -3898,7 +4409,7 @@ function buildEfficacyHTML(list, opts) {
     const c = effColor(e.rate), low = e.n < 3;
     html += `<div style="margin-bottom:8px;${low ? 'opacity:.65;' : ''}">
       <div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;">
-        <span style="font-weight:600;color:#1f2937;min-width:0;overflow-wrap:anywhere;">${escapeHtml(e.name)}${low ? ` <span style="font-weight:400;color:#9ca3af;">(${LX('datu gutxi','peu de données')})</span>` : ''}</span>
+        <span style="font-weight:600;color:#1f2937;min-width:0;overflow-wrap:anywhere;">${escapeHtml(e.name)}${low ? ` <span style="font-weight:400;color:#6b7280;">(${LX('datu gutxi','peu de données')})</span>` : ''}</span>
         <span style="font-weight:700;color:${c};white-space:nowrap;">${pct(e.rate)}% · ${e.yes}/${e.n}</span>
       </div>
       <div style="display:flex;height:14px;border-radius:7px;overflow:hidden;background:#e5e7eb;margin-top:2px;">
@@ -3918,7 +4429,7 @@ function buildEfficacyHTML(list, opts) {
       html += `<tr><td style="position:sticky;left:0;background:#fff;z-index:1;font-weight:600;color:#1f2937;max-width:120px;min-width:90px;padding-right:4px;overflow-wrap:anywhere;">${escapeHtml(e.name)}</td>`;
       shown.forEach(ym => {
         const m = e.months[ym];
-        if (!m) { html += `<td style="background:#f3f4f6;color:#9ca3af;text-align:center;min-width:42px;height:30px;border-radius:4px;">·</td>`; return; }
+        if (!m) { html += `<td style="background:#f3f4f6;color:#6b7280;text-align:center;min-width:42px;height:30px;border-radius:4px;">·</td>`; return; }
         const n = m.yes + m.no;
         html += `<td style="background:${effColor(m.yes / n)};color:#fff;text-align:center;min-width:42px;height:30px;border-radius:4px;font-weight:700;">${m.yes}/${n}</td>`;
       });
@@ -3932,7 +4443,7 @@ function buildEfficacyHTML(list, opts) {
     <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${EFF_AMBER};"></span> 40–69% ${LX('tartekoa','mitigé')}</span>
     <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${EFF_RED};"></span> &lt; 40% ${LX('ez du funtzionatzen','ne fonctionne pas')}</span>
   </div>
-  <p style="font-size:10px;color:#9ca3af;margin-top:6px;">${LX(
+  <p style="font-size:10px;color:#6b7280;margin-top:6px;">${LX(
     'Erregistro batean esku-hartze bat baino gehiago badago, emaitza guztiei esleitzen zaie. Zenbakiak: funtzionatu duena / guztira.',
     'Si un registre a plusieurs interventions, le résultat est attribué à chacune. Chiffres : réussites / total.')}</p>`;
   return html;
@@ -3992,7 +4503,7 @@ function renderCharts() {
   filtered.forEach(i => { blockCounts[i.block] = (blockCounts[i.block] || 0) + 1; });
   const blockLabels = [t('blockClass'), t('blockBreak'), t('blockPeri')];
   const blockData = [blockCounts.class, blockCounts.break, blockCounts.peri];
-  const blockColors = ['#1d6fb8', '#ca8a04', '#ea580c'];
+  const blockColors = ['#1d6fb8', '#a16207', '#c2410c'];
   myBlockChart = new Chart(document.getElementById('blockChart').getContext('2d'), {
     type: 'doughnut',
     data: { labels: blockLabels, datasets: [{ data: blockData, backgroundColor: blockColors, borderColor: '#ffffff', borderWidth: 2 }] },
@@ -4158,7 +4669,7 @@ function buildTableHTML(filtered, withPageBreak, includeAttachments) {
       if (files.length > 0) {
         attCell = `<div class="pcell pc-ik" style="background:#fef3c7;color:#92400e;font-weight:bold;text-align:center;font-size:8px;">📎${files.length}</div>`;
       } else {
-        attCell = `<div class="pcell pc-ik" style="text-align:center;color:#9ca3af;">—</div>`;
+        attCell = `<div class="pcell pc-ik" style="text-align:center;color:#6b7280;">—</div>`;
       }
     }
     rowsHtml += `<div class="prow">
@@ -4309,7 +4820,7 @@ function renderPrintCharts(filtered) {
   filtered.forEach(i => { blockCounts[i.block] = (blockCounts[i.block] || 0) + 1; });
   window.printChart3 = new Chart(document.getElementById('printChart3').getContext('2d'), {
     type: 'doughnut',
-    data: { labels: [t('blockClass'), t('blockBreak'), t('blockPeri')], datasets: [{ data: [blockCounts.class, blockCounts.break, blockCounts.peri], backgroundColor: ['#1d6fb8', '#ca8a04', '#ea580c'], borderColor: '#ffffff', borderWidth: 2 }] },
+    data: { labels: [t('blockClass'), t('blockBreak'), t('blockPeri')], datasets: [{ data: [blockCounts.class, blockCounts.break, blockCounts.peri], backgroundColor: ['#1d6fb8', '#a16207', '#c2410c'], borderColor: '#ffffff', borderWidth: 2 }] },
     options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false } } }
   });
 
@@ -4546,6 +5057,10 @@ if (dropZone) {
 
 async function handleAttachmentFile(file) {
   if (!activeStudent) { alert(t('noStudentSelected')); return; }
+  if (!SAFE_ATT_MIMES.includes(String(file.type).toLowerCase())) {
+    alert(lang === 'eu' ? 'Fitxategi mota hau ez da onartzen (PDF edo irudia soilik).' : 'Ce type de fichier n’est pas accepté (PDF ou image uniquement).');
+    return;
+  }
   if (file.size > ATTACHMENT_MAX_BYTES) {
     pendingAttachmentFile = file;
     document.getElementById('largeFileModalText').textContent = t('fileTooLargeBody') + ` (${formatBytes(file.size)})`;
@@ -4736,7 +5251,7 @@ function openFileViewer(attId) {
   }
 
   if (file.url) {
-    window.open(file.url, '_blank', 'noopener');
+    if (isSafeUrl(file.url)) window.open(file.url, '_blank', 'noopener,noreferrer');
     return;
   }
 
@@ -4756,7 +5271,9 @@ function openFileViewer(attId) {
     return;
   }
 
-  const mime = file.mime || (blob ? blob.type : 'application/octet-stream');
+  // El tipo real es el del blob (derivado del dataUrl), nunca el declarado en el JSON
+  let mime = blob ? String(blob.type || '').toLowerCase() : 'application/octet-stream';
+  if (!SAFE_ATT_MIMES.includes(mime)) mime = 'application/octet-stream';
 
   if (mime.startsWith('image/') && blob) {
     const url = URL.createObjectURL(blob);
@@ -4800,7 +5317,7 @@ function openFileViewer(attId) {
           catch (e) { if (e && e.name !== 'AbortError') console.warn('share', e); }
         }));
       }
-      wrap.appendChild(mkBtn('👁️ ' + (lang === 'eu' ? 'Ireki' : 'Ouvrir'), '#059669', () => {
+      wrap.appendChild(mkBtn('👁️ ' + (lang === 'eu' ? 'Ireki' : 'Ouvrir'), '#047857', () => {
         const w2 = window.open(url, '_blank');
         if (!w2) { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
       }));
@@ -4812,6 +5329,9 @@ function openFileViewer(attId) {
     } else {
       const iframe = document.createElement('iframe');
       iframe.src = url;
+      iframe.setAttribute('sandbox', '');
+      iframe.setAttribute('referrerpolicy', 'no-referrer');
+      iframe.title = file.name;
       body.style.background = '#fff';
       body.appendChild(iframe);
     }
@@ -4881,7 +5401,7 @@ document.getElementById('exportBackupBtn').addEventListener('click', async () =>
   a.href = url;
   a.download = `nereapp_backup_${Date.now()}.json`;
   a.click();
-  localStorage.setItem(KEY_LAST_BACKUP, Date.now());
+  appStore.setItem(KEY_LAST_BACKUP, Date.now());
   renderBackupReminder();
   URL.revokeObjectURL(url);
 });
@@ -4905,7 +5425,8 @@ document.getElementById('importBackupInput').addEventListener('change', async (e
 });
 
 async function mergeBackup(data) {
-  if (!data || typeof data !== 'object') { alert(t('invalidFile')); return; }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) { alert(t('invalidFile')); return; }
+  data = sanitizeBackup(data);
 
   const normalizedAtts = {};
   const incomingAtts = data.attachments || {};
@@ -4941,7 +5462,7 @@ async function mergeBackup(data) {
   if (inCat && inCat.items && (inCat.updatedAt || 0) > catalog.updatedAt
       && Object.keys(PROFILE_NAMES).every(id => inCat.items[id] && PHASES.every(k => Array.isArray(inCat.items[id][k])))) {
     catalog = clone(inCat);
-    localStorage.setItem(KEY_CATALOG, JSON.stringify(catalog));
+    appStore.setItem(KEY_CATALOG, JSON.stringify(catalog));
     upgradeCatalog();
   }
   mergeByDate(studentInfo, data.studentInfo);
@@ -5098,18 +5619,18 @@ document.getElementById('clearAllConfirmBtn').addEventListener('click', () => {
   const langKeyword = t('clearAllKeyword');
   if (document.getElementById('clearAllConfirmInput').value.trim() !== langKeyword) return;
   students = []; subjects = []; incidents = []; attachments = {}; slots = null;
-  studentClasses = {}; saveStudentClasses(); localStorage.removeItem(KEY_CURRENT_COURSE);
-  essData = {}; localStorage.removeItem(KEY_ESS);
+  studentClasses = {}; saveStudentClasses(); appStore.removeItem(KEY_CURRENT_COURSE);
+  essData = {}; appStore.removeItem(KEY_ESS);
   customOptions = JSON.parse(JSON.stringify(defaultOptions));
   setActiveStudent(null);
   studentInfo = {}; studentOptions = {}; saveStudentInfo(); saveStudentOptions();
-  localStorage.removeItem(KEY_NAME_MODE);
-  localStorage.removeItem(KEY_CATALOG);
-  localStorage.removeItem(KEY_LAST_BACKUP);
-  localStorage.removeItem(KEY_BACKUP_SNOOZE);
+  appStore.removeItem(KEY_NAME_MODE);
+  appStore.removeItem(KEY_CATALOG);
+  appStore.removeItem(KEY_LAST_BACKUP);
+  appStore.removeItem(KEY_BACKUP_SNOOZE);
   saveStudents(); saveSubjects(); saveIncidents(); saveAttachments(); saveOptions();
-  localStorage.setItem(KEY_SLOTS, 'null');
-  localStorage.removeItem(KEY_ACTIVE_STUDENT);
+  appStore.setItem(KEY_SLOTS, 'null');
+  appStore.removeItem(KEY_ACTIVE_STUDENT);
   closeClearAllModal();
   alert(t('clearAllDone'));
   location.reload();
@@ -5132,10 +5653,10 @@ function essNormalize(o) {   // formato antiguo (plano) -> por curso escolar
   Object.keys(o || {}).forEach(s => { const d = o[s]; if (d && !d.courses) o[s] = { courses: { [todayCourse()]: d } }; });
   return o;
 }
-let essData = essNormalize(JSON.parse(localStorage.getItem(KEY_ESS) || '{}'));
+let essData = essNormalize(JSON.parse(appStore.getItem(KEY_ESS) || '{}'));
 let essCourse = null, essAnchor = null;
 const essC = () => essCourse || currentCourse;
-let essLang = localStorage.getItem(KEY_ESS_LANG) || 'eu';
+let essLang = appStore.getItem(KEY_ESS_LANG) || 'eu';
 if (essLang !== 'eu' && essLang !== 'fr') essLang = 'eu';
 let essMode = 'interview', essStep = 0, essLastStudent = null;
 const ESS_LI = { fr: 0, eu: 1, es: 2 };
@@ -5357,7 +5878,7 @@ const ESS_FIELDS = [
 
 /* ---------- datos por alumno ---------- */
 function saveEss() {
-  try { localStorage.setItem(KEY_ESS, JSON.stringify(essData)); }
+  try { appStore.setItem(KEY_ESS, JSON.stringify(essData)); }
   catch (e) { alert(lang === 'eu' ? 'Biltegia beteta dago.' : 'Stockage plein.'); }
 }
 function localISO(d) {
@@ -5526,7 +6047,7 @@ function essSetCourse(v) {
   if (v === '__new__') { v = askNewCourse(U('askCourse'), U('badCourse')); if (!v) { renderEss(); return; } }
   essCourse = v; renderEss();
 }
-function essSetLang(l) { essLang = l; localStorage.setItem(KEY_ESS_LANG, l); renderEss(); }
+function essSetLang(l) { essLang = l; appStore.setItem(KEY_ESS_LANG, l); renderEss(); }
 function essSetMode(m) { essMode = m; renderEss(); window.scrollTo({ top: 0 }); }
 function essGo(d) {
   const n = essStep + d;
@@ -5788,7 +6309,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
 });
 
 function showInstallBanner(canInstall) {
-  if (localStorage.getItem(KEY_INSTALL_BANNER_SHOWN) === '1') return;
+  if (appStore.getItem(KEY_INSTALL_BANNER_SHOWN) === '1') return;
   const banner = document.getElementById('installBanner');
   banner.classList.remove('hidden');
   if (canInstall) {
@@ -5806,7 +6327,7 @@ function showInstallBanner(canInstall) {
 
 function closeInstallBanner() {
   document.getElementById('installBanner').classList.add('hidden');
-  localStorage.setItem(KEY_INSTALL_BANNER_SHOWN, '1');
+  appStore.setItem(KEY_INSTALL_BANNER_SHOWN, '1');
 }
 
 function updateInstallBannerText() {
@@ -5835,7 +6356,7 @@ function openWizard() {
 function closeWizard() {
   document.getElementById('wizardModal').classList.add('hidden');
   document.getElementById('wizardModal').classList.remove('flex');
-  localStorage.setItem('aesh_wizard_done', '1');
+  appStore.setItem('aesh_wizard_done', '1');
 }
 
 function renderWizardStep() {
@@ -5924,26 +6445,26 @@ function wizardFinish() {
    ================================================================= */
 const HELP = {
   eu: [
-    ['Nola gehitu ikasle bat?', 'Hasieran, sakatu «+ Ikaslea». Gero, ikaslearen fitxan, ireki «🧩 Profila / Beharrak» eta markatu dagokiona.'],
-    ['Nola sortu erregistro bat?', 'Sakatu «Egunerokoaren erregistroa» eta aukeratu ikaslea, edo ikaslearen fitxan «+ Erregistroa». Aukeratu ordutegia, eragilea, jokabidea eta esku-hartzea, eta sakatu «✓ Gorde erregistroa».'],
+    ['Nola gehitu ikasle bat?', 'Hasieran, sakatu «+ Ikaslea». Gero, ikaslearen fitxan, ireki «Profila / Beharrak» eta markatu dagokiona.'],
+    ['Nola sortu erregistro bat?', 'Sakatu «Erregistro berria» eta aukeratu ikaslea, edo ikaslearen fitxan «+ Erregistroa». Aukeratu ordutegia, eragilea, jokabidea eta esku-hartzea, eta sakatu «✓ Gorde erregistroa».'],
     ['Non daude beste aukerak?', 'Sakatu «Denak ikusi». «Bestelakoa» markatuta, nahi baduzu, zer den idatz dezakezu.'],
     ['Astirik ez dut orain', 'Aukeratu ordutegia eta sakatu «Geroago osatu». Gero, ikaslearen historian, sakatu «Osatu».'],
     ['Nola aldatu zerrenda edo jarri gogokoak?', 'Sakatu «✏️ Zerrenda aldatu»: ☆ gogoko egiteko, ✏️ aldatzeko, ✕ ezabatzeko. «+ Pertsonalizatu» botoiak aukera berri bat gehitzen du. Ikasle horri bakarrik eragiten dio.'],
     ['Txantiloia edo ikaslearen zerrenda?', 'Ikaslearen zerrendan egindako aldaketa harentzat bakarrik da. Txantiloia («Konfigurazioa → Adibideak») aldatzen baduzu, profil hori duten ikasleetara ere iristen da; ikasle batean zuk aldatutakoa errespetatzen da.'],
-    ['Nola egin PDF bat?', 'Ikaslearen fitxan, sakatu «💾 PDF». Aurretik, osatu zain dauden erregistroak. Profila ez da agertzen, baina zure oharrak eta aukerak bai.'],
+    ['Nola egin PDF bat?', 'Ikaslearen fitxan, sakatu «PDF». Aurretik, osatu zain dauden erregistroak. Profila ez da agertzen, baina zure oharrak eta aukerak bai.'],
     ['Nola gorde edo beste gailu batera eraman datuak?', '«Konfigurazioa → Babeskopia → Babeskopia osoa deskargatu». Beste gailuan, leku berean, sakatu «Babeskopia kargatu».'],
-    ['Eta pribatutasuna?', 'Datuak gailu honetan gordetzen dira. Babeskopia osoak osasun-datuak ditu: ez partekatu edonola. Aplikazioa erakusteko, erabili kopia anonimoa («Konfigurazioa → Adibideak») eta berrikusi aurretik.']
+    ['Eta pribatutasuna?', 'Datuak gailu honetan gordetzen dira, PIN batekin zifratuta. Babeskopia osoak osasun-datuak ditu (zifratu pasahitz batekin): ez partekatu edonola. Aplikazioa erakusteko, erabili kopia anonimoa («Konfigurazioa → Adibideak») eta berrikusi aurretik.']
   ],
   fr: [
-    ['Comment ajouter un élève ?', 'Sur l\'accueil, touchez « + Élève ». Puis, dans sa fiche, ouvrez « 🧩 Profil / Besoins » et cochez ce qui le concerne.'],
-    ['Comment créer un registre ?', 'Touchez « Registre quotidien » et choisissez l\'élève, ou « + Registre » dans sa fiche. Choisissez le créneau, le déclencheur, le comportement et l\'intervention, puis « ✓ Enregistrer le registre ».'],
+    ['Comment ajouter un élève ?', 'Sur l\'accueil, touchez « + Élève ». Puis, dans sa fiche, ouvrez « Profil / Besoins » et cochez ce qui le concerne.'],
+    ['Comment créer un registre ?', 'Touchez « Nouveau registre » et choisissez l\'élève, ou « + Registre » dans sa fiche. Choisissez le créneau, le déclencheur, le comportement et l\'intervention, puis « ✓ Enregistrer le registre ».'],
     ['Où sont les autres options ?', 'Touchez « Voir tout ». Si vous cochez « Autre », vous pouvez préciser, sans obligation.'],
     ['Je n\'ai pas le temps maintenant', 'Choisissez le créneau et touchez « Compléter plus tard ». Ensuite, dans l\'historique de l\'élève, touchez « Compléter ».'],
     ['Comment modifier la liste ou mettre en favori ?', 'Touchez « ✏️ Modifier la liste » : ☆ pour le favori, ✏️ pour modifier, ✕ pour supprimer. « + Personnaliser » ajoute une option. Cela ne concerne que cet élève.'],
     ['Modèle ou liste de l\'élève ?', 'Un changement dans la liste d\'un élève ne vaut que pour lui. Un changement dans un modèle (« Configuration → Exemples ») atteint aussi les élèves qui ont ce profil ; ce que vous avez modifié chez un élève est respecté.'],
-    ['Comment faire un PDF ?', 'Dans la fiche de l\'élève, touchez « 💾 PDF ». Complétez d\'abord les registres en attente. Le profil n\'y figure pas, mais vos notes et vos options, oui.'],
+    ['Comment faire un PDF ?', 'Dans la fiche de l\'élève, touchez « PDF ». Complétez d\'abord les registres en attente. Le profil n\'y figure pas, mais vos notes et vos options, oui.'],
     ['Comment sauvegarder ou changer d\'appareil ?', '« Configuration → Sauvegarde → Télécharger la sauvegarde complète ». Sur l\'autre appareil, au même endroit, touchez « Charger une sauvegarde ».'],
-    ['Et la confidentialité ?', 'Les données restent sur cet appareil. La sauvegarde complète contient des données de santé : ne la partagez pas librement. Pour montrer l\'application, utilisez une copie anonyme (« Configuration → Exemples ») et relisez-la avant.']
+    ['Et la confidentialité ?', 'Les données restent sur cet appareil, chiffrées par un PIN. La sauvegarde complète contient des données de santé (chiffrez-la avec un mot de passe) : ne la partagez pas librement. Pour montrer l\'application, utilisez une copie anonyme (« Configuration → Exemples ») et relisez-la avant.']
   ]
 };
 
@@ -5993,7 +6514,7 @@ function renameEuWords() {
   };
   const run = (data, save) => { changed = false; walk(data); if (changed) save(); };
   run(studentOptions, saveStudentOptions);
-  run(catalog.items, () => localStorage.setItem(KEY_CATALOG, JSON.stringify(catalog)));
+  run(catalog.items, () => appStore.setItem(KEY_CATALOG, JSON.stringify(catalog)));
   incidents.forEach(i => { changed = false; walk([i.triggers, i.behaviors, i.interventions]); if (changed) saveIncidents(); });
 }
 
@@ -6038,7 +6559,7 @@ function paintIcons() {
 }
 
 const tx = (eu, fr) => lang === 'eu' ? eu : fr;
-const AVATAR_COLORS = ['#1d6fb8', '#0e9f8e', '#6d55b8', '#c2578b', '#c27803', '#3b7f4f', '#4a62c9', '#b4533c'];
+const AVATAR_COLORS = ['#1d6fb8', '#0e9f8e', '#6d55b8', '#c2578b', '#a16207', '#3b7f4f', '#4a62c9', '#b4533c'];
 function avatarColor(s) { return AVATAR_COLORS[(infoOf(s).num || 0) % AVATAR_COLORS.length]; }
 function weekStart(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
 
@@ -6228,8 +6749,9 @@ function updatePageTitle() {
   let long, short;
   if (currentView === 'form') long = short = tx('Erregistro berria', 'Nouveau registre');
   else if (currentView === 'config') long = short = t('config');
-  else { long = short = ''; }   // inicio y ficha del alumno: sin título
-  el.innerHTML = `<span class="t-long">${escapeHtml(long)}</span><span class="t-short">${escapeHtml(short)}</span>`;
+  else { long = short = ''; }   // inicio y ficha del alumno: sin título visible
+  const sr = long ? '' : `<span class="sr-only">${escapeHtml(currentView === 'student' && activeStudent ? displayName(activeStudent) : 'NereApp')}</span>`;
+  el.innerHTML = `<span class="t-long">${escapeHtml(long)}</span><span class="t-short">${escapeHtml(short)}</span>${sr}`;
 }
 function afterNav() {
   document.body.dataset.view = currentView;
@@ -6283,15 +6805,15 @@ function afterNav() {
   ensureStudentData();   // cada alumno existente recibe su propia copia de las opciones
   upgradeProfiles();
   renameEuWords();
-  if (!localStorage.getItem('aesh_templates_synced')) { syncTemplates(); localStorage.setItem('aesh_templates_synced', '1'); }
+  if (!appStore.getItem('aesh_templates_synced')) { syncTemplates(); appStore.setItem('aesh_templates_synced', '1'); }
   if (isExample(activeStudent)) setActiveStudent(null);
   sortStudents();
   applyLang();
 
-  const savedTitle = localStorage.getItem(KEY_TITLE);
+  const savedTitle = appStore.getItem(KEY_TITLE);
   if (savedTitle) document.getElementById('mainTitle').value = savedTitle;
   document.getElementById('mainTitle').addEventListener('input', (e) => {
-    localStorage.setItem(KEY_TITLE, e.target.value);
+    appStore.setItem(KEY_TITLE, e.target.value);
   });
 
   document.querySelectorAll('[data-setlang]').forEach(b => {
@@ -6301,12 +6823,12 @@ function afterNav() {
       const prevLang = lang;
       lang = next;
       translateChecks(prevLang, lang);
-      localStorage.setItem('aesh_lang', lang);
+      appStore.setItem('aesh_lang', lang);
       applyLang();
     };
   });
 
-  if (!localStorage.getItem('aesh_wizard_done') && students.length === 0) {
+  if (!appStore.getItem('aesh_wizard_done') && students.length === 0) {
     setTimeout(openWizard, 500);
   }
 
@@ -6331,10 +6853,412 @@ function afterNav() {
 
   // ✅ FIX ICONOS: registrar service worker
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js').catch(err => console.warn('SW no registrado:', err));
+    // el script se inyecta tras el desbloqueo, cuando 'load' ya ocurrió
+    navigator.serviceWorker.register('sw.js').catch(err => console.warn('SW no registrado:', err));
+  }
+})();
+
+/* =================================================================
+   COPIAS DE SEGURIDAD AVANZADAS, CARPETA NereappBakup Y SEGURIDAD
+   ================================================================= */
+const BK_ENC_FORMAT = 'nereapp-enc-v1';
+const KEY_BK_PW = 'nereapp_bk_pw';            // dentro del almacén cifrado, nunca en claro
+const KEY_RESTORE_TEST = 'aesh_restore_test';
+const KEY_FOLDER_LAST = 'aesh_folder_last';
+const KEEP_FOLDER_BACKUPS = 30;
+const _te = new TextEncoder(), _td = new TextDecoder();
+const _b64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+const _unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function _pwKey(pw, salt, iter) {
+  const base = await crypto.subtle.importKey('raw', _te.encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function encryptBackup(obj, pw) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), iter = 600000;
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await _pwKey(pw, salt, iter), _te.encode(JSON.stringify(obj)));
+  return JSON.stringify({ format: BK_ENC_FORMAT, iter, salt: _b64(salt), iv: _b64(iv), data: _b64(ct) });
+}
+async function decryptBackup(env, pw) {
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: _unb64(env.iv) }, await _pwKey(pw, _unb64(env.salt), env.iter), _unb64(env.data));
+  return JSON.parse(_td.decode(pt));
+}
+
+/* --- diálogo genérico accesible (campos de texto / contraseña / select) --- */
+function askFields(title, fields) {
+  return new Promise(resolve => {
+    const prev = document.activeElement;
+    const ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2147482000;display:flex;align-items:center;justify-content:center;padding:16px';
+    const id = 'ask' + Date.now();
+    const box = document.createElement('form');
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', id + 't');
+    box.style.cssText = 'background:#fff;color:#111827;border-radius:12px;padding:20px;max-width:420px;width:100%;max-height:90vh;overflow:auto';
+    box.innerHTML = `<h2 id="${id}t" style="font-weight:800;font-size:1.15rem;margin-bottom:8px">${escapeHtml(title)}</h2>` + fields.map((f, i) =>
+      `<label for="${id}f${i}" style="display:block;font-weight:600;font-size:.9rem;margin-top:10px">${escapeHtml(f.label)}</label>` +
+      (f.options ? `<select id="${id}f${i}" style="width:100%;padding:10px;border:2px solid #6b7280;border-radius:8px">${f.options.map(o => `<option value="${escapeHtml(o.id)}">${escapeHtml(o.text)}</option>`).join('')}</select>`
+        : `<input id="${id}f${i}" type="${f.type || 'text'}" ${f.inputmode ? `inputmode="${f.inputmode}"` : ''} ${f.maxlength ? `maxlength="${f.maxlength}"` : ''} autocomplete="off" style="width:100%;padding:10px;border:2px solid #6b7280;border-radius:8px">`)).join('') +
+      `<div style="display:flex;gap:8px;margin-top:16px"><button type="button" data-c style="flex:1;min-height:44px;border:2px solid #4338ca;border-radius:8px;font-weight:700;color:#3730a3;background:#fff">${LX('Utzi', 'Annuler')}</button><button type="submit" style="flex:1;min-height:44px;border-radius:8px;font-weight:700;color:#fff;background:#4338ca">OK</button></div>`;
+    ov.appendChild(box); document.body.appendChild(ov);
+    const done = v => { ov.remove(); try { prev && prev.focus(); } catch (e) {} resolve(v); };
+    box.onsubmit = e => { e.preventDefault(); done(fields.map((f, i) => box.querySelector('#' + id + 'f' + i).value)); };
+    box.querySelector('[data-c]').onclick = () => done(null);
+    ov.addEventListener('keydown', e => { if (e.key === 'Escape') done(null); });
+    setTimeout(() => box.querySelector('input,select').focus(), 30);
+  });
+}
+const PW_MIN = 8;
+async function askNewBackupPassword() {
+  const r = await askFields(LX('Babeskopiaren pasahitza (gutxienez 8 karaktere)', 'Mot de passe de la sauvegarde (8 caractères minimum)'), [
+    { label: LX('Pasahitza', 'Mot de passe'), type: 'password' }, { label: LX('Errepikatu', 'Répéter'), type: 'password' }]);
+  if (!r) return null;
+  if (r[0].length < PW_MIN || r[0] !== r[1]) { alert(LX('Pasahitza laburregia da edo ez datoz bat.', 'Mot de passe trop court ou différent.')); return null; }
+  return r[0];
+}
+
+/* --- construir y leer copias --- */
+async function buildBackupObject() {
+  const attsCopy = {};
+  for (const student of Object.keys(attachments)) {
+    attsCopy[student] = [];
+    for (const att of attachments[student]) {
+      if (att.url) { attsCopy[student].push(att); continue; }
+      if (att.dataUrl && typeof att.dataUrl === 'string') { attsCopy[student].push(att); continue; }
+      if (att.blob instanceof Blob) { attsCopy[student].push({ ...att, dataUrl: await blobToDataUrl(att.blob), blob: undefined }); }
+    }
+  }
+  return {
+    version: APP_VERSION, exportedAt: new Date().toISOString(),
+    students, subjects, incidents, customOptions, slots, studentInfo, studentOptions, catalog,
+    studentClasses, currentCourse, essData, attachments: attsCopy,
+    title: document.getElementById('mainTitle').value, lang
+  };
+}
+async function readBackupText(text, askPw) {
+  const j = JSON.parse(text);
+  if (j && j.format === BK_ENC_FORMAT) {
+    const r = await askFields(LX('Babeskopia zifratua', 'Sauvegarde chiffrée'), [{ label: LX('Pasahitza', 'Mot de passe'), type: 'password' }]);
+    if (!r) return null;
+    try { return await decryptBackup(j, r[0]); } catch (e) {}
+    try { return await decryptBackup(j, normCode(r[0])); } catch (e) { alert(LX('Pasahitza/kodea okerra edo fitxategi hondatua.', 'Mot de passe/code incorrect ou fichier corrompu.')); return null; }
+  }
+  return j;
+}
+function describeBackup(d) {
+  const raw = d || {};
+  const s = sanitizeBackup(raw);
+  const attIn = Object.values(raw.attachments || {}).reduce((n, a) => n + (Array.isArray(a) ? a.length : 0), 0);
+  const attOk = Object.values(s.attachments).reduce((n, a) => n + a.length, 0);
+  return { students: s.students.length, incidentsIn: (raw.incidents || []).length, incidentsOk: s.incidents.length, attIn, attOk, exportedAt: raw.exportedAt || '?' };
+}
+
+/* --- exportar: cifrado por defecto --- */
+(function () {
+  const old = document.getElementById('exportBackupBtn');
+  const btn = old.cloneNode(true); old.replaceWith(btn);   // quita el manejador antiguo
+  btn.addEventListener('click', async () => {
+    const backup = await buildBackupObject();
+    let name, content;
+    const wantEnc = confirm(LX('Babeskopia pasahitz batekin zifratu? (Gomendatua: osasun-datuak daude)\n\nOK = zifratu · Utzi = testu garbian', 'Chiffrer la sauvegarde avec un mot de passe ? (Recommandé : données de santé)\n\nOK = chiffrer · Annuler = en clair'));
+    if (wantEnc) {
+      const pw = await askNewBackupPassword(); if (!pw) return;
+      content = await encryptBackup(backup, pw); name = `nereapp_backup_${Date.now()}.nereapp-enc.json`;
+    } else { content = JSON.stringify(backup, null, 2); name = `nereapp_backup_${Date.now()}.json`; }
+    const url = URL.createObjectURL(new Blob([content], { type: 'application/json' }));
+    const a = document.createElement('a'); a.href = url; a.download = name; a.click();
+    appStore.setItem(KEY_LAST_BACKUP, Date.now()); renderBackupReminder();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  });
+})();
+
+/* --- importar: fusionar o reemplazar --- */
+(function () {
+  const old = document.getElementById('importBackupInput');
+  const inp = old.cloneNode(true); old.replaceWith(inp);
+  inp.setAttribute('accept', '.json,application/json');
+  inp.addEventListener('change', async (e) => {
+    const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+    try {
+      const data = await readBackupText(await file.text()); if (!data) return;
+      const info = describeBackup(data);
+      const replace = confirm(LX(`Babeskopia: ${info.students} ikasle, ${info.incidentsOk} erregistro.\n\nOK = ORDEZKATU datu guztiak (aurretik kopia bat deskargatuko da)\nUtzi = lehendik daudenekin BATERATU`,
+        `Sauvegarde : ${info.students} élève(s), ${info.incidentsOk} registre(s).\n\nOK = REMPLACER toutes les données (une copie sera d’abord téléchargée)\nAnnuler = FUSIONNER avec l’existant`));
+      if (!replace) {
+        if (!confirm(t('restoreConfirm'))) return;
+        await mergeBackup(data); renameEuWords(); applyLang(); renderHomeStudents(); return;
+      }
+      // 1) instantánea de lo actual (siempre, antes de tocar nada)
+      const snap = JSON.stringify(await buildBackupObject());
+      const su = URL.createObjectURL(new Blob([snap], { type: 'application/json' }));
+      const sa = document.createElement('a'); sa.href = su; sa.download = `nereapp_antes_de_reemplazar_${Date.now()}.json`; sa.click(); setTimeout(() => URL.revokeObjectURL(su), 2000);
+      if (!confirm(LX('Kopia deskargatu da. Jarraitu ordezkatzearekin?', 'Copie téléchargée. Continuer le remplacement ?'))) return;
+      // 2) se guarda cifrada como pendiente, se vacía y se recarga; la restauración se aplica al desbloquear
+      appStore.setItem('__pending_restore', JSON.stringify(sanitizeBackup(data)));
+      await appStore.flush();
+      appStore.keys().filter(k => !['__pending_restore', KEY_BK_PW, KEY_FOLDER_LAST].includes(k)).forEach(k => appStore.removeItem(k));
+      await appStore.flush();
+      alert(LX('Datuak ordezkatzeko prest. PIN-a sartu berriro amaitzeko.', 'Prêt à remplacer. Saisissez à nouveau votre PIN pour terminer.'));
+      location.reload();
+    } catch (err) { console.error('Restore error:', err); alert(t('restoreError')); }
+  });
+})();
+
+/* --- prueba de restauración (no modifica nada) --- */
+function renderRestoreTestStatus() {
+  const el = document.getElementById('restoreTestStatus'); if (!el) return;
+  const last = +appStore.getItem(KEY_RESTORE_TEST) || 0;
+  const due = !last || Date.now() - last > 60 * DAY;
+  el.textContent = last ? LX(`Azken proba: ${new Date(last).toLocaleDateString()}`, `Dernier test : ${new Date(last).toLocaleDateString()}`) + (due ? LX(' — probatzeko garaia da.', ' — il est temps de retester.') : '')
+    : LX('Ez da inoiz probatu. Hilean behin egitea gomendatzen da.', 'Jamais testé. Un test tous les 1 à 2 mois est recommandé.');
+  el.style.color = due ? '#b91c1c' : '#065f46'; el.style.fontWeight = '600';
+}
+async function runRestoreTest(textPromise) {
+  try {
+    const data = await readBackupText(await textPromise); if (!data) return;
+    const i = describeBackup(data);
+    const ok = i.students > 0 || i.incidentsOk > 0 || i.attOk > 0;
+    alert((ok ? '✅ ' : '⚠️ ') + LX(
+      `Kopia irakurgarria da.\nIkasleak: ${i.students}\nErregistroak: ${i.incidentsOk}/${i.incidentsIn} baliozkoak\nFitxategi erantsiak: ${i.attOk}/${i.attIn}\nData: ${i.exportedAt}\n\nEz da ezer aldatu.`,
+      `Sauvegarde lisible.\nÉlèves : ${i.students}\nRegistres : ${i.incidentsOk}/${i.incidentsIn} valides\nPièces jointes : ${i.attOk}/${i.attIn}\nDate : ${i.exportedAt}\n\nRien n’a été modifié.`));
+    if (ok) { appStore.setItem(KEY_RESTORE_TEST, Date.now()); renderRestoreTestStatus(); }
+  } catch (e) { console.error(e); alert(LX('Kopia hondatuta dago edo ez da irakurtzen.', 'Sauvegarde corrompue ou illisible.')); }
+}
+document.getElementById('restoreTestBtn').addEventListener('click', () => {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
+  inp.onchange = () => { if (inp.files[0]) runRestoreTest(inp.files[0].text()); };
+  inp.click();
+});
+
+/* --- carpeta NereappBakup (File System Access: Chrome, Edge, Android) --- */
+const FS_OK = typeof window.showDirectoryPicker === 'function';
+function idb() { return new Promise((res, rej) => { const r = indexedDB.open('nereapp-fs', 1); r.onupgradeneeded = () => r.result.createObjectStore('h'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function idbGet(k) { const db = await idb(); return new Promise((res, rej) => { const q = db.transaction('h').objectStore('h').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+async function idbSet(k, v) { const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction('h', 'readwrite'); tx.objectStore('h').put(v, k); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); }
+async function folderHandle() { try { return FS_OK ? await idbGet('dir:' + (window.NereGate ? NereGate.userName : '')) : null; } catch (e) { return null; } }
+async function folderGranted(h) { try { return h && (await h.queryPermission({ mode: 'readwrite' })) === 'granted'; } catch (e) { return false; } }
+async function renderFolderStatus() {
+  const el = document.getElementById('folderStatus'); if (!el) return;
+  const choose = document.getElementById('folderChooseBtn'), now = document.getElementById('folderNowBtn');
+  if (!FS_OK) { el.textContent = LX('Nabigatzaile honek ezin du karpetan automatikoki gorde (Chrome/Edge/Android bai). Deskarga eskuzkoa erabili eta gogorarazpenari jaramon egin.', 'Ce navigateur ne peut pas écrire dans un dossier automatiquement (Chrome/Edge/Android oui). Utilisez le téléchargement manuel et le rappel.'); choose.disabled = true; now.disabled = true; return; }
+  const h = await folderHandle();
+  if (!h) { el.textContent = LX('Karpeta ez dago konfiguratuta.', 'Dossier non configuré.'); now.disabled = true; return; }
+  const ok = await folderGranted(h), last = +appStore.getItem(KEY_FOLDER_LAST) || 0;
+  el.textContent = (ok ? '✅ ' : '⚠️ ') + 'NereappBakup' + (ok ? '' : LX(' — baimena berrezarri behar da (Karpeta aukeratu sakatu).', ' — autorisation à renouveler (appuyez sur Choisir le dossier).')) + (last ? ' · ' + LX('azken kopia: ', 'dernière copie : ') + new Date(last).toLocaleString() : '');
+  now.disabled = !ok;
+}
+/* --- código de copia: es lo que permite recuperar los datos aunque se olvide el PIN --- */
+const CODE_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+function generateBackupCode() {
+  const r = crypto.getRandomValues(new Uint8Array(20)); let s = '';
+  for (const b of r) s += CODE_ALPHABET[b % 32];
+  return s.match(/.{4}/g).join('-');
+}
+const normCode = c => String(c).toUpperCase().replace(/[\s-]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
+function showBackupCodeDialog(code, mustConfirm) {
+  return new Promise(resolve => {
+    const prev = document.activeElement;
+    const ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:2147482000;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
+    const box = document.createElement('div');
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'bcT');
+    box.style.cssText = 'background:#fff;color:#0f172a;border-radius:20px;padding:22px;max-width:460px;width:100%';
+    box.innerHTML = `<h2 id="bcT" style="font-weight:800;font-size:1.2rem;margin-bottom:6px">🔑 ${LX('Zure kopia-kodea', 'Votre code de sauvegarde')}</h2>
+      <p style="font-size:.93rem;color:#334155;margin-bottom:10px">${LX('Kode honek babeskopiak irekitzen ditu PIN-a eta galdera ahazten badituzu ere. Gorde ezazu PAPERAN edo pasahitz-kudeatzaile batean, ez gailu honetan.', 'Ce code ouvre les sauvegardes même si vous oubliez le PIN et la question. Conservez-le sur PAPIER ou dans un gestionnaire de mots de passe, pas sur cet appareil.')}</p>
+      <div id="bcCode" style="font:700 1.3rem ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;text-align:center;background:#eef2ff;border:2px dashed #6366f1;border-radius:14px;padding:14px;user-select:all;word-break:break-all">${escapeHtml(code)}</div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <button type="button" data-a="copy" style="flex:1;min-height:44px;border:2px solid #c7d2fe;border-radius:12px;font-weight:700;color:#3730a3;background:#fff">${LX('Kopiatu', 'Copier')}</button>
+        <button type="button" data-a="dl" style="flex:1;min-height:44px;border:2px solid #c7d2fe;border-radius:12px;font-weight:700;color:#3730a3;background:#fff">${LX('Deskargatu .txt', 'Télécharger .txt')}</button>
+        <button type="button" data-a="print" style="flex:1;min-height:44px;border:2px solid #c7d2fe;border-radius:12px;font-weight:700;color:#3730a3;background:#fff">${LX('Inprimatu', 'Imprimer')}</button>
+      </div>
+      ${mustConfirm ? `<label style="display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:.93rem;font-weight:600"><input type="checkbox" id="bcOk" style="width:22px;height:22px;margin-top:1px"> ${LX('Kodea leku seguru batean gorde dut.', 'J’ai conservé le code dans un endroit sûr.')}</label>` : ''}
+      <button type="button" id="bcDone" ${mustConfirm ? 'disabled' : ''} style="width:100%;min-height:50px;margin-top:14px;border-radius:14px;font-weight:800;color:#fff;background:#4338ca;opacity:${mustConfirm ? '.5' : '1'}">${LX('Jarraitu', 'Continuer')}</button>`;
+    ov.appendChild(box); document.body.appendChild(ov);
+    const done = ok => { ov.remove(); try { prev && prev.focus(); } catch (e) {} resolve(ok); };
+    const okBox = box.querySelector('#bcOk'), doneBtn = box.querySelector('#bcDone');
+    if (okBox) okBox.onchange = () => { doneBtn.disabled = !okBox.checked; doneBtn.style.opacity = okBox.checked ? '1' : '.5'; };
+    doneBtn.onclick = () => done(true);
+    box.querySelector('[data-a=copy]').onclick = async () => { try { await navigator.clipboard.writeText(code); alert('✅ ' + LX('Kopiatuta', 'Copié')); } catch (e) { alert(LX('Ezin izan da kopiatu; idatzi eskuz.', 'Copie impossible ; notez-le à la main.')); } };
+    box.querySelector('[data-a=dl]').onclick = () => { const u = URL.createObjectURL(new Blob([`NereApp - ${LX('kopia-kodea', 'code de sauvegarde')}\n\n${code}\n\n${LX('Ez partekatu. Kode honekin babeskopiak irekitzen dira.', 'Ne le partagez pas. Ce code ouvre les sauvegardes.')}\n`], { type: 'text/plain' })); const a = document.createElement('a'); a.href = u; a.download = 'NereApp-codigo-de-copia.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 2000); };
+    box.querySelector('[data-a=print]').onclick = () => { const w = window.open('', '_blank', 'noopener'); if (!w) return; w.document.write('<title>NereApp</title><body style="font:20px system-ui;padding:40px"><h1>NereApp</h1><p>' + escapeHtml(LX('Kopia-kodea', 'Code de sauvegarde')) + '</p><p style="font:bold 28px monospace">' + escapeHtml(code) + '</p>'); w.document.close(); w.print(); };
+    ov.addEventListener('keydown', e => { if (e.key === 'Escape' && !mustConfirm) done(false); });
+    setTimeout(() => (okBox || doneBtn).focus(), 30);
+  });
+}
+
+/* --- copia automática en la carpeta NereappBakup, a cada cambio --- */
+const FOLDER_LATEST = 'nereapp_ultima.nereapp-enc.json';
+const FOLDER_DAILY_RE = /^nereapp_backup_\d{4}-\d{2}-\d{2}\.nereapp-enc\.json$/;
+let folderBusy = false, folderAgain = false, folderTimer = null, folderLastError = '';
+async function writeFolderBackup(silent) {
+  if (folderBusy) { folderAgain = true; return false; }
+  const root = await folderHandle(); if (!(await folderGranted(root))) { await renderFolderStatus(); return false; }
+  const code = appStore.getItem(KEY_BK_PW); if (!code) return false;
+  folderBusy = true;
+  try {
+    const obj = await buildBackupObject();
+    const content = await encryptBackup(obj, normCode(code));
+    const dir = await root.getDirectoryHandle('NereappBakup', { create: true });
+    const put = async (name) => { const fh = await dir.getFileHandle(name, { create: true }); const w = await fh.createWritable(); await w.write(content); await w.close(); return fh; };
+    const d = new Date(), p = n => String(n).padStart(2, '0');
+    const daily = `nereapp_backup_${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.nereapp-enc.json`;
+    const fh = await put(FOLDER_LATEST); await put(daily);
+    // verificación: se lee de vuelta, se descifra y se comparan recuentos
+    const back = await decryptBackup(JSON.parse(await (await fh.getFile()).text()), normCode(code));
+    if ((back.incidents || []).length !== obj.incidents.length || (back.students || []).length !== obj.students.length) throw new Error('verify');
+    const names = []; for await (const [n] of dir.entries()) if (FOLDER_DAILY_RE.test(n)) names.push(n);
+    names.sort().slice(0, Math.max(0, names.length - KEEP_FOLDER_BACKUPS)).forEach(n => dir.removeEntry(n).catch(() => {}));
+    folderLastError = '';
+    appStore.setItem(KEY_FOLDER_LAST, Date.now()); appStore.setItem(KEY_LAST_BACKUP, Date.now()); renderBackupReminder(); renderFolderStatus();
+    if (!silent) alert('✅ ' + LX('Kopia egina eta egiaztatua.', 'Copie faite et vérifiée.'));
+    return true;
+  } catch (e) {
+    console.error('folder backup', e); folderLastError = String(e && e.name || e);
+    renderFolderStatus(); if (!silent) alert(LX('Ezin izan da karpetan gorde.', 'Impossible d’écrire dans le dossier.')); return false;
+  } finally { folderBusy = false; if (folderAgain) { folderAgain = false; scheduleFolderBackup(); } }
+}
+function scheduleFolderBackup() { clearTimeout(folderTimer); folderTimer = setTimeout(() => writeFolderBackup(true), 6000); }
+// cualquier cambio de datos (alta, edición, borrado…) dispara una copia, salvo las claves internas de la propia copia
+appStore.onChange = (k) => { if (!FS_OK || [KEY_FOLDER_LAST, KEY_BK_PW, KEY_LAST_BACKUP, KEY_RESTORE_TEST, '__pending_restore'].includes(k)) return; scheduleFolderBackup(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden && folderTimer) { clearTimeout(folderTimer); writeFolderBackup(true); } });
+document.getElementById('folderChooseBtn').addEventListener('click', async () => {
+  try {
+    const existing = await folderHandle();
+    if (existing && !(await folderGranted(existing))) { if ((await existing.requestPermission({ mode: 'readwrite' })) === 'granted') { renderFolderStatus(); writeFolderBackup(true); return; } }
+    const dir = await window.showDirectoryPicker({ mode: 'readwrite' });
+    await dir.getDirectoryHandle('NereappBakup', { create: true });
+    if (!appStore.getItem(KEY_BK_PW)) {
+      const code = generateBackupCode(); await showBackupCodeDialog(code, true); appStore.setItem(KEY_BK_PW, code); await appStore.flush();
+    }
+    await idbSet('dir:' + NereGate.userName, dir);
+    await renderFolderStatus(); await writeFolderBackup(false);
+  } catch (e) { if (e && e.name !== 'AbortError') console.error(e); }
+});
+document.getElementById('folderNowBtn').addEventListener('click', () => writeFolderBackup(false));
+document.getElementById('folderCodeBtn').addEventListener('click', async () => {
+  const c = appStore.getItem(KEY_BK_PW); if (!c) return alert(LX('Oraindik ez dago kodea: aukeratu karpeta lehenik.', 'Pas encore de code : choisissez d’abord le dossier.'));
+  const r = await askFields(LX('PIN-a berretsi', 'Confirmez le PIN'), [{ label: 'PIN', type: 'password', inputmode: 'numeric', maxlength: 6 }]); if (!r) return;
+  try { await NereGate.changePin(r[0], r[0]); } catch (e) { return alert(LX('PIN okerra.', 'PIN incorrect.')); }
+  showBackupCodeDialog(c, false);
+});
+// Chrome/Edge piden permiso de nuevo en cada sesión: se aprovecha el primer toque del usuario para renovarlo
+(function () {
+  const renew = async () => { const h = await folderHandle(); if (h && !(await folderGranted(h))) { try { if ((await h.requestPermission({ mode: 'readwrite' })) === 'granted') { renderFolderStatus(); writeFolderBackup(true); } } catch (e) {} } };
+  document.addEventListener('pointerdown', () => { renew(); }, { once: true, capture: true });
+})();
+setTimeout(async () => {   // al abrir: estado y, si pasó el día, una copia
+  renderFolderStatus(); renderRestoreTestStatus();
+  const last = +appStore.getItem(KEY_FOLDER_LAST) || 0;
+  if (incidents.length && Date.now() - last > DAY) writeFolderBackup(true);
+}, 3000);
+
+
+/* --- ajustes de seguridad --- */
+(function () {
+  const u = document.getElementById('securityUser'); if (u) u.textContent = '👤 ' + NereGate.userName + ' · ' + LX('PIN: 6 zifra', 'PIN : 6 chiffres');
+  document.getElementById('lockNowBtn').onclick = () => NereGate.lock();
+  document.getElementById('changePinBtn').onclick = async () => {
+    const r = await askFields(LX('PIN-a aldatu', 'Changer le PIN'), [
+      { label: LX('Uneko PIN-a', 'PIN actuel'), type: 'password', inputmode: 'numeric', maxlength: 6 },
+      { label: LX('PIN berria (6 zifra)', 'Nouveau PIN (6 chiffres)'), type: 'password', inputmode: 'numeric', maxlength: 6 },
+      { label: LX('Errepikatu', 'Répéter'), type: 'password', inputmode: 'numeric', maxlength: 6 }]);
+    if (!r) return;
+    if (r[1] !== r[2] || !/^\d{6}$/.test(r[1])) return alert(LX('PIN berria ez da baliozkoa edo ez datoz bat.', 'Nouveau PIN invalide ou différent.'));
+    try { await NereGate.changePin(r[0], r[1]); alert('✅ PIN OK'); } catch (e) { alert(LX('Uneko PIN-a okerra.', 'PIN actuel incorrect.')); }
+  };
+  document.getElementById('changeRecBtn').onclick = async () => {
+    const r = await askFields(LX('Berreskuratze galdera', 'Question de récupération'), [
+      { label: LX('PIN-a', 'PIN'), type: 'password', inputmode: 'numeric', maxlength: 6 },
+      { label: LX('Galdera', 'Question'), options: NereGate.questions() },
+      { label: LX('Erantzuna', 'Réponse'), type: 'text' }, { label: LX('Errepikatu erantzuna', 'Répéter la réponse'), type: 'text' }]);
+    if (!r) return;
+    if (r[2].trim().toLowerCase() !== r[3].trim().toLowerCase()) return alert(LX('Erantzunak ez datoz bat.', 'Les réponses ne correspondent pas.'));
+    try { await NereGate.changeRecovery(r[0], r[1], r[2]); alert('✅ OK'); } catch (e) { alert(LX('PIN okerra edo erantzun laburregia.', 'PIN incorrect ou réponse trop courte.')); }
+  };
+  document.getElementById('deleteUserBtn').onclick = async () => {
+    if (!confirm(LX('Erabiltzaile honen datu GUZTIAK betiko ezabatuko dira. Jarraitu?', 'TOUTES les données de cet utilisateur seront supprimées définitivement. Continuer ?'))) return;
+    const r = await askFields(LX('PIN-a berretsi', 'Confirmez le PIN'), [{ label: 'PIN', type: 'password', inputmode: 'numeric', maxlength: 6 }]);
+    if (!r) return;
+    try { await NereGate.deleteUser(r[0]); } catch (e) { alert(LX('PIN okerra.', 'PIN incorrect.')); }
+  };
+})();
+
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+
+/* --- restauración pendiente (reemplazo) tras desbloquear --- */
+(async function () {
+  const pend = appStore.getItem('__pending_restore'); if (!pend) return;
+  try {
+    await mergeBackup(JSON.parse(pend));
+    appStore.removeItem('__pending_restore');
+    renameEuWords(); applyLang(); renderHomeStudents();
+    alert('✅ ' + LX('Datuak ordezkatu dira.', 'Données remplacées.'));
+  } catch (e) { console.error(e); alert(t('restoreError')); }
+})();
+
+/* Accesibilidad: Escape cierra el diálogo superior pulsando su botón de cierre/cancelar */
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || e.defaultPrevented) return;
+  const open = Array.from(document.querySelectorAll('[role="dialog"].fixed')).filter(m => !m.classList.contains('hidden') && m.offsetParent !== null || (!m.classList.contains('hidden') && getComputedStyle(m).display !== 'none'));
+  const top = open[open.length - 1]; if (!top) return;
+  const btn = top.querySelector('button[id*="ancel" i], button[id*="lose" i], button[data-close], button[aria-label*="errar" i], button[aria-label*="lose" i]') ;
+  if (btn) { e.preventDefault(); btn.click(); } else { top.classList.add('hidden'); top.classList.remove('flex'); }
+});
+
+/* =================================================================
+   ACCESIBILIDAD EN EJECUCIÓN: nombres, etiquetas, roles de pestañas y gráficos
+   ================================================================= */
+(function () {
+  let uid = 0;
+  const txt = el => (el.textContent || '').replace(/\s+/g, ' ').trim();
+  const CONTROL = 'input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea';
+  function nameOf(c) {
+    return c.getAttribute('aria-label') || c.getAttribute('aria-labelledby') || (c.labels && c.labels.length) || c.getAttribute('title') || '';
+  }
+  function enhance(root) {
+    root = root || document;
+    // 1) etiquetas <label> sin for: se enlazan con el control que las sigue o que contienen
+    root.querySelectorAll('label:not([for])').forEach(l => {
+      if (l.querySelector(CONTROL)) return;
+      let c = l.nextElementSibling;
+      if (c && !c.matches(CONTROL)) c = c.querySelector && c.querySelector(CONTROL);
+      if (!c && l.parentElement) { const all = l.parentElement.querySelectorAll(CONTROL); if (all.length === 1) c = all[0]; }
+      if (c && !(c.labels && c.labels.length)) { if (!c.id) c.id = 'a11y' + (++uid); l.setAttribute('for', c.id); }
+    });
+    // 2) controles sin nombre: placeholder / title / etiqueta previa
+    root.querySelectorAll(CONTROL).forEach(c => {
+      if (nameOf(c)) return;
+      const prev = c.previousElementSibling;
+      const n = c.getAttribute('placeholder') || (prev && prev.matches('label,span,div,p') && txt(prev).length < 80 ? txt(prev) : '') ||
+        (c.closest('label') ? txt(c.closest('label')) : '');
+      if (n) c.setAttribute('aria-label', n);
+    });
+    // 3) botones/enlaces de solo icono
+    root.querySelectorAll('button,[role=button],a[href]').forEach(b => {
+      if (b.getAttribute('aria-label') || b.getAttribute('aria-labelledby')) return;
+      const t = txt(b);
+      if (t && /[\p{L}\p{N}]/u.test(t)) return;
+      const n = b.getAttribute('title') || b.getAttribute(lang === 'eu' ? 'data-eu' : 'data-fr') || '';
+      if (n) b.setAttribute('aria-label', n);
+    });
+    // 4) pestañas
+    root.querySelectorAll('#studentSubtabs, #configTabs, [data-configtab]').forEach(el => {
+      const list = el.matches('[data-configtab]') ? el.parentElement : el;
+      if (list && !list.getAttribute('role')) list.setAttribute('role', 'tablist');
+    });
+    document.querySelectorAll('[role=tablist] > button').forEach(b => { b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', b.classList.contains('active') ? 'true' : 'false'); });
+    // 5) navegación inferior
+    const nav = document.querySelector('.bottom-bar'); if (nav && !nav.getAttribute('aria-label')) nav.setAttribute('aria-label', 'NereApp');
+    document.querySelectorAll('.bb-btn').forEach(b => { if (b.classList.contains('active')) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    // 6) gráficos: se anuncian como imagen con el título más cercano
+    document.querySelectorAll('canvas').forEach(c => {
+      if (c.getAttribute('role')) return;
+      const box = c.closest('.chart-box, .ov-chart'); const title = box && box.previousElementSibling && txt(box.previousElementSibling);
+      c.setAttribute('role', 'img'); c.setAttribute('aria-label', title || c.id || 'chart');
     });
   }
+  let queued = false;
+  const queue = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; try { enhance(); } catch (e) { console.warn('a11y', e); } }); };
+  new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  enhance();
 })();
 </script>
 </body>
