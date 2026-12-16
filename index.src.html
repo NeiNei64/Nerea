@@ -773,7 +773,7 @@ details.filters > summary { color: var(--primary); }
     </button>
     <div class="side-search">
       <span class="ico" data-icon="search"></span>
-      <input type="search" id="studentSearch" autocomplete="off" placeholder="Ikaslea bilatu" data-ph-eu="Ikaslea bilatu" data-ph-fr="Rechercher un élève" data-label-eu="Ikaslea bilatu" data-label-fr="Rechercher un élève">
+      <input type="search" id="studentSearch" name="student-filter" autocomplete="off" readonly placeholder="Ikaslea bilatu" data-ph-eu="Ikaslea bilatu" data-ph-fr="Rechercher un élève" data-label-eu="Ikaslea bilatu" data-label-fr="Rechercher un élève">
     </div>
     <nav class="side-nav">
       <button type="button" class="side-nav-btn" data-nav="home"><span class="ico" data-icon="home"></span><span data-eu="Hasiera" data-fr="Accueil">Hasiera</span></button>
@@ -6821,6 +6821,12 @@ function afterNav() {
 
   document.querySelectorAll('.side-nav-btn[data-nav]').forEach(b => { b.onclick = () => navigateTo(b.dataset.nav); });
   document.getElementById('studentSearch').addEventListener('input', renderSidebar);
+  // Solo editable mientras se usa: así el gestor de contraseñas no lo autorrellena
+  const search = document.getElementById('studentSearch');
+  const unlockSearch = () => search.removeAttribute('readonly');
+  search.addEventListener('pointerdown', unlockSearch);
+  search.addEventListener('focus', unlockSearch);
+  search.addEventListener('blur', () => { if (!search.value) search.setAttribute('readonly', ''); });
   document.getElementById('sideClassFilter').addEventListener('click', (e) => {
     const b = e.target.closest('[data-filter]');
     if (!b) return;
