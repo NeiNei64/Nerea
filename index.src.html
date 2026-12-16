@@ -773,7 +773,7 @@ details.filters > summary { color: var(--primary); }
     </button>
     <div class="side-search">
       <span class="ico" data-icon="search"></span>
-      <input type="search" id="studentSearch" autocomplete="off" placeholder="Ikaslea bilatu" data-ph-eu="Ikaslea bilatu" data-ph-fr="Rechercher un élève" data-label-eu="Ikaslea bilatu" data-label-fr="Rechercher un élève">
+      <input type="search" id="studentSearch" name="student-filter" autocomplete="off" readonly placeholder="Ikaslea bilatu" data-ph-eu="Ikaslea bilatu" data-ph-fr="Rechercher un élève" data-label-eu="Ikaslea bilatu" data-label-fr="Rechercher un élève">
     </div>
     <nav class="side-nav">
       <button type="button" class="side-nav-btn" data-nav="home"><span class="ico" data-icon="home"></span><span data-eu="Hasiera" data-fr="Accueil">Hasiera</span></button>
@@ -1383,7 +1383,7 @@ details.filters > summary { color: var(--primary); }
    ================================================================= */
 (function () {
   'use strict';
-  const PIN_LEN = 6, ITER = 600000, AUTO_LOCK_MS = 5 * 60 * 1000, HIDDEN_LOCK_MS = 2 * 60 * 1000;
+  const PIN_MIN = 6, PIN_MAX = 12, ITER = 600000, AUTO_LOCK_MS = 5 * 60 * 1000, HIDDEN_LOCK_MS = 2 * 60 * 1000;
   const USERS_KEY = 'nereapp:users';
   const PLAIN_KEYS = new Set(['aesh_lang', 'aesh_install_banner_shown']);
   const LS = window.localStorage;
@@ -1392,29 +1392,29 @@ details.filters > summary { color: var(--primary); }
   /* ---------- idioma ---------- */
   const NAVLANG = (() => { const l = (navigator.language || 'en').slice(0, 2).toLowerCase(); return ['es', 'en', 'eu', 'fr'].includes(l) ? l : 'en'; })();
   const T = {
-    es: { title: 'NereApp', who: '¿Quién eres?', newUser: '＋ Nuevo usuario', pin: 'PIN de 6 cifras', unlock: 'Entrar', back: '← Volver', forgot: '¿Olvidaste el PIN?',
+    es: { title: 'NereApp', who: '¿Quién eres?', newUser: '＋ Nuevo usuario', pin: 'PIN de 6 a 12 cifras', unlock: 'Entrar', back: '← Volver', forgot: '¿Olvidaste el PIN?',
       wrong: 'PIN incorrecto.', wait: 'Demasiados intentos. Espera {s} s.', name: 'Nombre del usuario (por ejemplo, tus iniciales)', pin2: 'Repite el PIN', create: 'Crear usuario',
-      pinBad: 'El PIN debe tener exactamente 6 cifras.', pinDiff: 'Los PIN no coinciden.', nameBad: 'Escribe un nombre.', qLabel: 'Pregunta de recuperación', aLabel: 'Respuesta (será tu clave de recuperación)', a2: 'Repite la respuesta',
+      pinBad: 'El PIN debe tener entre 6 y 12 cifras.', pinDiff: 'Los PIN no coinciden.', nameBad: 'Escribe un nombre.', qLabel: 'Pregunta de recuperación', aLabel: 'Respuesta (será tu clave de recuperación)', a2: 'Repite la respuesta',
       aBad: 'La respuesta debe tener al menos 3 letras o cifras.', aDiff: 'Las respuestas no coinciden.', warn: 'Si olvidas el PIN y la respuesta, los datos no se pueden recuperar. Elige una respuesta que otros no puedan adivinar.',
-      migrate: 'Se han encontrado datos anteriores en este dispositivo. Se cifrarán dentro de este usuario.', recTitle: 'Recuperar acceso', newPin: 'Nuevo PIN de 6 cifras', recWrong: 'Respuesta incorrecta.', save: 'Guardar y entrar',
+      migrate: 'Se han encontrado datos anteriores en este dispositivo. Se cifrarán dentro de este usuario.', recTitle: 'Recuperar acceso', newPin: 'Nuevo PIN de 6 a 12 cifras', recWrong: 'Respuesta incorrecta.', save: 'Guardar y entrar',
       busy: 'Procesando…', tab: 'NereApp ya está abierta en otra pestaña. Ciérrala y recarga esta.', nocrypto: 'Este navegador no permite el cifrado necesario (requiere HTTPS).', locked: 'Sesión bloqueada por inactividad.', quota: 'No hay espacio suficiente: los últimos cambios NO se han guardado. Descarga una copia de seguridad y libera espacio.', migFail: 'No se pudo cifrar todo; los datos restantes siguen en el dispositivo.' },
-    en: { title: 'NereApp', who: 'Who are you?', newUser: '＋ New user', pin: '6-digit PIN', unlock: 'Enter', back: '← Back', forgot: 'Forgot your PIN?',
+    en: { title: 'NereApp', who: 'Who are you?', newUser: '＋ New user', pin: '6-12 digit PIN', unlock: 'Enter', back: '← Back', forgot: 'Forgot your PIN?',
       wrong: 'Wrong PIN.', wait: 'Too many attempts. Wait {s} s.', name: 'User name (for example, your initials)', pin2: 'Repeat the PIN', create: 'Create user',
-      pinBad: 'The PIN must be exactly 6 digits.', pinDiff: 'The PINs do not match.', nameBad: 'Enter a name.', qLabel: 'Recovery question', aLabel: 'Answer (this is your recovery key)', a2: 'Repeat the answer',
+      pinBad: 'The PIN must have between 6 and 12 digits.', pinDiff: 'The PINs do not match.', nameBad: 'Enter a name.', qLabel: 'Recovery question', aLabel: 'Answer (this is your recovery key)', a2: 'Repeat the answer',
       aBad: 'The answer needs at least 3 letters or digits.', aDiff: 'The answers do not match.', warn: 'If you forget both the PIN and the answer, the data cannot be recovered. Pick an answer others cannot guess.',
-      migrate: 'Existing data was found on this device. It will be encrypted inside this user.', recTitle: 'Recover access', newPin: 'New 6-digit PIN', recWrong: 'Wrong answer.', save: 'Save and enter',
+      migrate: 'Existing data was found on this device. It will be encrypted inside this user.', recTitle: 'Recover access', newPin: 'New PIN (6 to 12 digits)', recWrong: 'Wrong answer.', save: 'Save and enter',
       busy: 'Working…', tab: 'NereApp is already open in another tab. Close it and reload this one.', nocrypto: 'This browser cannot do the required encryption (needs HTTPS).', locked: 'Session locked due to inactivity.', quota: 'Not enough storage: the latest changes were NOT saved. Download a backup and free up space.', migFail: 'Not everything could be encrypted; the remaining data is still on the device.' },
-    eu: { title: 'NereApp', who: 'Nor zara?', newUser: '＋ Erabiltzaile berria', pin: '6 zifrako PIN-a', unlock: 'Sartu', back: '← Atzera', forgot: 'PIN-a ahaztu duzu?',
+    eu: { title: 'NereApp', who: 'Nor zara?', newUser: '＋ Erabiltzaile berria', pin: '6-12 zifrako PIN-a', unlock: 'Sartu', back: '← Atzera', forgot: 'PIN-a ahaztu duzu?',
       wrong: 'PIN okerra.', wait: 'Saiakera gehiegi. Itxaron {s} s.', name: 'Erabiltzailearen izena (adib. zure inizialak)', pin2: 'Errepikatu PIN-a', create: 'Erabiltzailea sortu',
-      pinBad: 'PIN-ak 6 zifra izan behar ditu zehazki.', pinDiff: 'PIN-ak ez datoz bat.', nameBad: 'Idatzi izen bat.', qLabel: 'Berreskuratzeko galdera', aLabel: 'Erantzuna (zure berreskuratze-gakoa izango da)', a2: 'Errepikatu erantzuna',
+      pinBad: 'PIN-ak 6 eta 12 zifra artean izan behar ditu.', pinDiff: 'PIN-ak ez datoz bat.', nameBad: 'Idatzi izen bat.', qLabel: 'Berreskuratzeko galdera', aLabel: 'Erantzuna (zure berreskuratze-gakoa izango da)', a2: 'Errepikatu erantzuna',
       aBad: 'Erantzunak gutxienez 3 letra edo zifra izan behar ditu.', aDiff: 'Erantzunak ez datoz bat.', warn: 'PIN-a eta erantzuna ahazten badituzu, datuak ezin dira berreskuratu. Aukeratu beste inork asma ezin dezakeen erantzun bat.',
-      migrate: 'Gailu honetan aurreko datuak aurkitu dira. Erabiltzaile honen barruan zifratuko dira.', recTitle: 'Sarbidea berreskuratu', newPin: '6 zifrako PIN berria', recWrong: 'Erantzun okerra.', save: 'Gorde eta sartu',
+      migrate: 'Gailu honetan aurreko datuak aurkitu dira. Erabiltzaile honen barruan zifratuko dira.', recTitle: 'Sarbidea berreskuratu', newPin: 'PIN berria (6-12 zifra)', recWrong: 'Erantzun okerra.', save: 'Gorde eta sartu',
       busy: 'Lanean…', tab: 'NereApp beste fitxa batean irekita dago. Itxi eta berrikarga hau.', nocrypto: 'Nabigatzaile honek ezin du beharrezko zifratzea egin (HTTPS behar du).', locked: 'Saioa blokeatu da jarduerarik ezagatik.', quota: 'Ez dago toki nahikorik: azken aldaketak EZ dira gorde. Deskargatu babeskopia bat eta egin tokia.', migFail: 'Ezin izan da dena zifratu; gainerako datuak gailuan daude oraindik.' },
-    fr: { title: 'NereApp', who: 'Qui êtes-vous ?', newUser: '＋ Nouvel utilisateur', pin: 'PIN à 6 chiffres', unlock: 'Entrer', back: '← Retour', forgot: 'PIN oublié ?',
+    fr: { title: 'NereApp', who: 'Qui êtes-vous ?', newUser: '＋ Nouvel utilisateur', pin: 'PIN de 6 à 12 chiffres', unlock: 'Entrer', back: '← Retour', forgot: 'PIN oublié ?',
       wrong: 'PIN incorrect.', wait: 'Trop d’essais. Attendez {s} s.', name: 'Nom de l’utilisateur (par ex. vos initiales)', pin2: 'Répétez le PIN', create: 'Créer l’utilisateur',
-      pinBad: 'Le PIN doit comporter exactement 6 chiffres.', pinDiff: 'Les PIN ne correspondent pas.', nameBad: 'Saisissez un nom.', qLabel: 'Question de récupération', aLabel: 'Réponse (ce sera votre clé de récupération)', a2: 'Répétez la réponse',
+      pinBad: 'Le PIN doit comporter de 6 à 12 chiffres.', pinDiff: 'Les PIN ne correspondent pas.', nameBad: 'Saisissez un nom.', qLabel: 'Question de récupération', aLabel: 'Réponse (ce sera votre clé de récupération)', a2: 'Répétez la réponse',
       aBad: 'La réponse doit contenir au moins 3 lettres ou chiffres.', aDiff: 'Les réponses ne correspondent pas.', warn: 'Si vous oubliez le PIN et la réponse, les données sont irrécupérables. Choisissez une réponse que personne ne peut deviner.',
-      migrate: 'Des données existantes ont été trouvées sur cet appareil. Elles seront chiffrées dans cet utilisateur.', recTitle: 'Récupérer l’accès', newPin: 'Nouveau PIN à 6 chiffres', recWrong: 'Réponse incorrecte.', save: 'Enregistrer et entrer',
+      migrate: 'Des données existantes ont été trouvées sur cet appareil. Elles seront chiffrées dans cet utilisateur.', recTitle: 'Récupérer l’accès', newPin: 'Nouveau PIN (6 à 12 chiffres)', recWrong: 'Réponse incorrecte.', save: 'Enregistrer et entrer',
       busy: 'Traitement…', tab: 'NereApp est déjà ouverte dans un autre onglet. Fermez-la et rechargez celle-ci.', nocrypto: 'Ce navigateur ne permet pas le chiffrement requis (HTTPS nécessaire).', locked: 'Session verrouillée pour inactivité.', quota: 'Espace insuffisant : les dernières modifications n’ont PAS été enregistrées. Téléchargez une sauvegarde et libérez de l’espace.', migFail: 'Tout n’a pas pu être chiffré ; le reste des données est toujours sur l’appareil.' }
   };
   const Q = {
@@ -1425,30 +1425,30 @@ details.filters > summary { color: var(--primary); }
     vehicle: { es: '¿Cuál fue la marca de tu primer coche o moto?', en: 'What was the brand of your first car or motorbike?', eu: 'Zein zen zure lehen autoaren edo motoaren marka?', fr: 'Quelle était la marque de votre première voiture ou moto ?' }
   };
   const T2 = {
-    es: { migTitle: 'No se pudieron proteger tus datos', migText: 'Tus datos NO se han perdido: siguen intactos en este dispositivo. Probablemente el almacenamiento del navegador está lleno. Pulsa Reintentar; si vuelve a fallar, descarga una copia y libera espacio (por ejemplo, borrando adjuntos pesados).', retry: 'Reintentar', dump: 'Descargar mis datos (sin cifrar)', nocryptoHelp: 'Abre NereApp desde su dirección https:// (o instálala como aplicación). No funciona abriendo un archivo guardado en el móvil.', restoreBtn: 'Ya tengo una copia de seguridad', rTitle: 'Recuperar desde una copia', rSub: 'Elige el archivo de la carpeta NereappBakup (nereapp_ultima…) y escribe tu código de copia.', rFile: 'Archivo de copia', rCode: 'Código de copia (XXXX-XXXX-…)', rBad: 'No se pudo abrir: código incorrecto o archivo dañado.', rNoFile: 'Elige un archivo.', rGo: 'Abrir copia', s4restore: 'Se restaurarán los datos de tu copia', whoSub: 'Elige tu perfil para entrar.', hello: 'Hola,', enterPin: 'Escribe tu PIN de 6 cifras.', showPin: 'Mostrar u ocultar el PIN', start: 'Empezar', next: 'Continuar',
+    es: { migTitle: 'No se pudieron proteger tus datos', migText: 'Tus datos NO se han perdido: siguen intactos en este dispositivo. Probablemente el almacenamiento del navegador está lleno. Pulsa Reintentar; si vuelve a fallar, descarga una copia y libera espacio (por ejemplo, borrando adjuntos pesados).', retry: 'Reintentar', dump: 'Descargar mis datos (sin cifrar)', nocryptoHelp: 'Abre NereApp desde su dirección https:// (o instálala como aplicación). No funciona abriendo un archivo guardado en el móvil.', restoreBtn: 'Ya tengo una copia de seguridad', rTitle: 'Recuperar desde una copia', rSub: 'Elige el archivo de la carpeta NereappBakup (nereapp_ultima…) y escribe tu código de copia.', rFile: 'Archivo de copia', rCode: 'Código de copia (XXXX-XXXX-…)', rBad: 'No se pudo abrir: código incorrecto o archivo dañado.', rNoFile: 'Elige un archivo.', rGo: 'Abrir copia', s4restore: 'Se restaurarán los datos de tu copia', whoSub: 'Elige tu perfil para entrar.', hello: 'Hola,', enterPin: 'Escribe tu PIN de 6 a 12 cifras.', showPin: 'Mostrar u ocultar el PIN', start: 'Empezar', next: 'Continuar',
       wTitle: 'Te damos la bienvenida a NereApp', wSub: 'Vamos a crear tu espacio privado en 4 pasos sencillos.',
       wT1a: 'Solo en este dispositivo.', wT1b: 'Tus datos no se envían a ningún servidor.', wT2a: 'Todo cifrado.', wT2b: 'Se protege con tu PIN, también si alguien copia el dispositivo.', wT3a: 'Sin cuentas ni nube.', wT3b: 'Nadie más puede verlos, ni nosotros.',
-      s1t: '¿Cómo te llamas?', s1s: 'Es solo para reconocer tu perfil en este dispositivo.', s2t: 'Crea tu PIN', s2s: 'Elige 6 cifras que recuerdes pero que otros no adivinen. Evita 123456 o 000000.', pinWeak: 'Ese PIN es demasiado fácil de adivinar. Elige otro.',
+      s1t: '¿Cómo te llamas?', s1s: 'Es solo para reconocer tu perfil en este dispositivo.', s2t: 'Crea tu PIN', s2s: 'Elige entre 6 y 12 cifras que recuerdes pero que otros no adivinen. Evita 123456 o 000000.', pinWeak: 'Ese PIN es demasiado fácil de adivinar. Elige otro.',
       s3t: 'Tu clave de recuperación', s3s: 'Si olvidas el PIN, esta respuesta te permitirá recuperar el acceso. Elige una pregunta y responde algo que solo tú sepas.',
-      s4t: '¡Todo listo!', s4s: 'Revisa tus datos y crea tu espacio privado.', s4pin: 'PIN de 6 cifras (no se guarda en ningún sitio)', recSub: 'Responde a tu pregunta y elige un PIN nuevo.' },
-    en: { migTitle: 'Your data could not be protected', migText: 'Your data has NOT been lost: it is still intact on this device. The browser storage is probably full. Tap Retry; if it fails again, download a copy and free up space (for example by deleting large attachments).', retry: 'Retry', dump: 'Download my data (unencrypted)', nocryptoHelp: 'Open NereApp from its https:// address (or install it as an app). It does not work when opening a file saved on the phone.', restoreBtn: 'I already have a backup', rTitle: 'Recover from a backup', rSub: 'Pick the file from the NereappBakup folder (nereapp_ultima…) and enter your backup code.', rFile: 'Backup file', rCode: 'Backup code (XXXX-XXXX-…)', rBad: 'Could not open it: wrong code or damaged file.', rNoFile: 'Pick a file.', rGo: 'Open backup', s4restore: 'Your backup data will be restored', whoSub: 'Pick your profile to continue.', hello: 'Hello,', enterPin: 'Enter your 6-digit PIN.', showPin: 'Show or hide the PIN', start: 'Get started', next: 'Continue',
+      s4t: '¡Todo listo!', s4s: 'Revisa tus datos y crea tu espacio privado.', s4pin: 'PIN de 6 a 12 cifras (no se guarda en ningún sitio)', recSub: 'Responde a tu pregunta y elige un PIN nuevo.' },
+    en: { migTitle: 'Your data could not be protected', migText: 'Your data has NOT been lost: it is still intact on this device. The browser storage is probably full. Tap Retry; if it fails again, download a copy and free up space (for example by deleting large attachments).', retry: 'Retry', dump: 'Download my data (unencrypted)', nocryptoHelp: 'Open NereApp from its https:// address (or install it as an app). It does not work when opening a file saved on the phone.', restoreBtn: 'I already have a backup', rTitle: 'Recover from a backup', rSub: 'Pick the file from the NereappBakup folder (nereapp_ultima…) and enter your backup code.', rFile: 'Backup file', rCode: 'Backup code (XXXX-XXXX-…)', rBad: 'Could not open it: wrong code or damaged file.', rNoFile: 'Pick a file.', rGo: 'Open backup', s4restore: 'Your backup data will be restored', whoSub: 'Pick your profile to continue.', hello: 'Hello,', enterPin: 'Enter your 6 to 12 digit PIN.', showPin: 'Show or hide the PIN', start: 'Get started', next: 'Continue',
       wTitle: 'Welcome to NereApp', wSub: 'Let’s set up your private space in 4 easy steps.',
       wT1a: 'Only on this device.', wT1b: 'Your data is never sent to any server.', wT2a: 'Fully encrypted.', wT2b: 'Protected by your PIN, even if someone copies the device.', wT3a: 'No accounts, no cloud.', wT3b: 'Nobody else can see it, not even us.',
-      s1t: 'What is your name?', s1s: 'Just to recognise your profile on this device.', s2t: 'Create your PIN', s2s: 'Pick 6 digits you can remember but others cannot guess. Avoid 123456 or 000000.', pinWeak: 'That PIN is too easy to guess. Choose another.',
+      s1t: 'What is your name?', s1s: 'Just to recognise your profile on this device.', s2t: 'Create your PIN', s2s: 'Pick 6 to 12 digits you can remember but others cannot guess. Avoid 123456 or 000000.', pinWeak: 'That PIN is too easy to guess. Choose another.',
       s3t: 'Your recovery key', s3s: 'If you forget your PIN, this answer lets you regain access. Pick a question and answer something only you know.',
-      s4t: 'All set!', s4s: 'Check your details and create your private space.', s4pin: '6-digit PIN (it is stored nowhere)', recSub: 'Answer your question and choose a new PIN.' },
-    eu: { migTitle: 'Ezin izan dira zure datuak babestu', migText: 'Zure datuak EZ dira galdu: gailu honetan daude oraindik. Ziurrenik nabigatzailearen biltegiratzea beteta dago. Sakatu Berriro saiatu; berriro huts egiten badu, deskargatu kopia bat eta egin tokia (adibidez, fitxategi erantsi astunak ezabatuz).', retry: 'Berriro saiatu', dump: 'Nire datuak deskargatu (zifratu gabe)', nocryptoHelp: 'Ireki NereApp bere https:// helbidetik (edo instalatu aplikazio gisa). Ez dabil telefonoan gordetako fitxategi bat irekita.', restoreBtn: 'Babeskopia bat daukat', rTitle: 'Babeskopia batetik berreskuratu', rSub: 'Aukeratu NereappBakup karpetako fitxategia (nereapp_ultima…) eta idatzi zure kopia-kodea.', rFile: 'Babeskopia-fitxategia', rCode: 'Kopia-kodea (XXXX-XXXX-…)', rBad: 'Ezin izan da ireki: kode okerra edo fitxategi hondatua.', rNoFile: 'Aukeratu fitxategi bat.', rGo: 'Kopia ireki', s4restore: 'Zure kopiako datuak berrezarriko dira', whoSub: 'Aukeratu zure profila sartzeko.', hello: 'Kaixo,', enterPin: 'Idatzi zure 6 zifrako PIN-a.', showPin: 'PIN-a erakutsi edo ezkutatu', start: 'Hasi', next: 'Jarraitu',
+      s4t: 'All set!', s4s: 'Check your details and create your private space.', s4pin: '6 to 12 digit PIN (it is stored nowhere)', recSub: 'Answer your question and choose a new PIN.' },
+    eu: { migTitle: 'Ezin izan dira zure datuak babestu', migText: 'Zure datuak EZ dira galdu: gailu honetan daude oraindik. Ziurrenik nabigatzailearen biltegiratzea beteta dago. Sakatu Berriro saiatu; berriro huts egiten badu, deskargatu kopia bat eta egin tokia (adibidez, fitxategi erantsi astunak ezabatuz).', retry: 'Berriro saiatu', dump: 'Nire datuak deskargatu (zifratu gabe)', nocryptoHelp: 'Ireki NereApp bere https:// helbidetik (edo instalatu aplikazio gisa). Ez dabil telefonoan gordetako fitxategi bat irekita.', restoreBtn: 'Babeskopia bat daukat', rTitle: 'Babeskopia batetik berreskuratu', rSub: 'Aukeratu NereappBakup karpetako fitxategia (nereapp_ultima…) eta idatzi zure kopia-kodea.', rFile: 'Babeskopia-fitxategia', rCode: 'Kopia-kodea (XXXX-XXXX-…)', rBad: 'Ezin izan da ireki: kode okerra edo fitxategi hondatua.', rNoFile: 'Aukeratu fitxategi bat.', rGo: 'Kopia ireki', s4restore: 'Zure kopiako datuak berrezarriko dira', whoSub: 'Aukeratu zure profila sartzeko.', hello: 'Kaixo,', enterPin: 'Idatzi zure PIN-a (6-12 zifra).', showPin: 'PIN-a erakutsi edo ezkutatu', start: 'Hasi', next: 'Jarraitu',
       wTitle: 'Ongi etorri NereApp-era', wSub: 'Zure espazio pribatua sortuko dugu 4 urrats errazetan.',
       wT1a: 'Gailu honetan bakarrik.', wT1b: 'Zure datuak ez dira inolako zerbitzaritara bidaltzen.', wT2a: 'Dena zifratuta.', wT2b: 'Zure PIN-ak babesten du, norbaitek gailua kopiatzen badu ere.', wT3a: 'Konturik eta hodeirik gabe.', wT3b: 'Beste inork ezin ditu ikusi, guk ere ez.',
-      s1t: 'Nola duzu izena?', s1s: 'Gailu honetan zure profila ezagutzeko bakarrik.', s2t: 'Sortu zure PIN-a', s2s: 'Aukeratu gogoratuko dituzun baina besteek asmatuko ez dituzten 6 zifra. Saihestu 123456 edo 000000.', pinWeak: 'PIN hori errazegia da asmatzeko. Aukeratu beste bat.',
+      s1t: 'Nola duzu izena?', s1s: 'Gailu honetan zure profila ezagutzeko bakarrik.', s2t: 'Sortu zure PIN-a', s2s: 'Aukeratu gogoratuko dituzun baina besteek asmatuko ez dituzten 6 eta 12 arteko zifrak. Saihestu 123456 edo 000000.', pinWeak: 'PIN hori errazegia da asmatzeko. Aukeratu beste bat.',
       s3t: 'Zure berreskuratze-gakoa', s3s: 'PIN-a ahazten baduzu, erantzun honek sarbidea berreskuratzen utziko dizu. Aukeratu galdera bat eta erantzun zuk bakarrik dakizun zerbait.',
-      s4t: 'Dena prest!', s4s: 'Egiaztatu zure datuak eta sortu zure espazio pribatua.', s4pin: '6 zifrako PIN-a (ez da inon gordetzen)', recSub: 'Erantzun zure galderari eta aukeratu PIN berri bat.' },
-    fr: { migTitle: 'Vos données n’ont pas pu être protégées', migText: 'Vos données ne sont PAS perdues : elles sont intactes sur cet appareil. Le stockage du navigateur est probablement plein. Touchez Réessayer ; en cas d’échec, téléchargez une copie et libérez de l’espace (par exemple en supprimant les pièces jointes volumineuses).', retry: 'Réessayer', dump: 'Télécharger mes données (non chiffrées)', nocryptoHelp: 'Ouvrez NereApp depuis son adresse https:// (ou installez-la comme application). Elle ne fonctionne pas depuis un fichier enregistré sur le téléphone.', restoreBtn: 'J’ai déjà une sauvegarde', rTitle: 'Récupérer depuis une sauvegarde', rSub: 'Choisissez le fichier du dossier NereappBakup (nereapp_ultima…) et saisissez votre code de sauvegarde.', rFile: 'Fichier de sauvegarde', rCode: 'Code de sauvegarde (XXXX-XXXX-…)', rBad: 'Impossible de l’ouvrir : code incorrect ou fichier endommagé.', rNoFile: 'Choisissez un fichier.', rGo: 'Ouvrir la sauvegarde', s4restore: 'Les données de votre sauvegarde seront restaurées', whoSub: 'Choisissez votre profil pour continuer.', hello: 'Bonjour,', enterPin: 'Saisissez votre PIN à 6 chiffres.', showPin: 'Afficher ou masquer le PIN', start: 'Commencer', next: 'Continuer',
+      s4t: 'Dena prest!', s4s: 'Egiaztatu zure datuak eta sortu zure espazio pribatua.', s4pin: '6-12 zifrako PIN-a (ez da inon gordetzen)', recSub: 'Erantzun zure galderari eta aukeratu PIN berri bat.' },
+    fr: { migTitle: 'Vos données n’ont pas pu être protégées', migText: 'Vos données ne sont PAS perdues : elles sont intactes sur cet appareil. Le stockage du navigateur est probablement plein. Touchez Réessayer ; en cas d’échec, téléchargez une copie et libérez de l’espace (par exemple en supprimant les pièces jointes volumineuses).', retry: 'Réessayer', dump: 'Télécharger mes données (non chiffrées)', nocryptoHelp: 'Ouvrez NereApp depuis son adresse https:// (ou installez-la comme application). Elle ne fonctionne pas depuis un fichier enregistré sur le téléphone.', restoreBtn: 'J’ai déjà une sauvegarde', rTitle: 'Récupérer depuis une sauvegarde', rSub: 'Choisissez le fichier du dossier NereappBakup (nereapp_ultima…) et saisissez votre code de sauvegarde.', rFile: 'Fichier de sauvegarde', rCode: 'Code de sauvegarde (XXXX-XXXX-…)', rBad: 'Impossible de l’ouvrir : code incorrect ou fichier endommagé.', rNoFile: 'Choisissez un fichier.', rGo: 'Ouvrir la sauvegarde', s4restore: 'Les données de votre sauvegarde seront restaurées', whoSub: 'Choisissez votre profil pour continuer.', hello: 'Bonjour,', enterPin: 'Saisissez votre PIN de 6 à 12 chiffres.', showPin: 'Afficher ou masquer le PIN', start: 'Commencer', next: 'Continuer',
       wTitle: 'Bienvenue dans NereApp', wSub: 'Créons votre espace privé en 4 étapes simples.',
       wT1a: 'Uniquement sur cet appareil.', wT1b: 'Vos données ne sont envoyées à aucun serveur.', wT2a: 'Tout est chiffré.', wT2b: 'Protégé par votre PIN, même si quelqu’un copie l’appareil.', wT3a: 'Pas de compte, pas de cloud.', wT3b: 'Personne d’autre ne peut les voir, nous non plus.',
-      s1t: 'Comment vous appelez-vous ?', s1s: 'Simplement pour reconnaître votre profil sur cet appareil.', s2t: 'Créez votre PIN', s2s: 'Choisissez 6 chiffres faciles à retenir mais difficiles à deviner. Évitez 123456 ou 000000.', pinWeak: 'Ce PIN est trop facile à deviner. Choisissez-en un autre.',
+      s1t: 'Comment vous appelez-vous ?', s1s: 'Simplement pour reconnaître votre profil sur cet appareil.', s2t: 'Créez votre PIN', s2s: 'Choisissez de 6 à 12 chiffres faciles à retenir mais difficiles à deviner. Évitez 123456 ou 000000.', pinWeak: 'Ce PIN est trop facile à deviner. Choisissez-en un autre.',
       s3t: 'Votre clé de récupération', s3s: 'Si vous oubliez le PIN, cette réponse vous permettra de retrouver l’accès. Choisissez une question et répondez quelque chose que vous seul connaissez.',
-      s4t: 'Tout est prêt !', s4s: 'Vérifiez vos informations et créez votre espace privé.', s4pin: 'PIN à 6 chiffres (il n’est enregistré nulle part)', recSub: 'Répondez à votre question et choisissez un nouveau PIN.' }
+      s4t: 'Tout est prêt !', s4s: 'Vérifiez vos informations et créez votre espace privé.', s4pin: 'PIN de 6 à 12 chiffres (il n’est enregistré nulle part)', recSub: 'Répondez à votre question et choisissez un nouveau PIN.' }
   };
   const tx = k => (T[NAVLANG][k] != null ? T[NAVLANG][k] : T2[NAVLANG][k]);
   const qtxt = id => (Q[id] || Q.school)[NAVLANG];
@@ -1638,10 +1638,10 @@ details.filters > summary { color: var(--primary); }
   function show(html) { root.innerHTML = '<div class="box" role="dialog" aria-modal="true" aria-labelledby="gt">' + html + '</div>'; const f = root.querySelector('input,select') || root.querySelector('button'); if (f) setTimeout(() => f.focus(), 40); }
   const $ = s => root.querySelector(s);
   const setErr = m => { const e = $('.err'); if (e) e.textContent = m || ''; };
-  const pinOk = p => new RegExp('^\\d{' + PIN_LEN + '}$').test(p);
+  const pinOk = p => new RegExp('^\\d{' + PIN_MIN + ',' + PIN_MAX + '}$').test(p);
   const steps = (n, total) => '<div class="steps" role="img" aria-label="' + n + ' / ' + total + '">' + Array.from({ length: total }, (_, i) => '<i class="' + (i < n ? 'on' : '') + '"></i>').join('') + '</div>';
-  const pinInput = (id, label) => `<label for="${id}">${label}</label><div class="pinwrap"><input id="${id}" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="${PIN_LEN}" autocomplete="off" aria-describedby="gHint"><button type="button" class="eye" data-eye="${id}" aria-label="${tx('showPin')}" aria-pressed="false">👁</button></div>`;
-  function wireEyes() { root.querySelectorAll('[data-eye]').forEach(b => b.onclick = () => { const i = $('#' + b.dataset.eye), v = i.type === 'password'; i.type = v ? 'text' : 'password'; b.setAttribute('aria-pressed', String(v)); }); root.querySelectorAll('input.pin').forEach(i => i.addEventListener('input', () => { i.value = i.value.replace(/\D/g, '').slice(0, PIN_LEN); })); }
+  const pinInput = (id, label) => `<label for="${id}">${label}</label><div class="pinwrap"><input id="${id}" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="${PIN_MAX}" autocomplete="off" aria-describedby="gHint"><button type="button" class="eye" data-eye="${id}" aria-label="${tx('showPin')}" aria-pressed="false">👁</button></div>`;
+  function wireEyes() { root.querySelectorAll('[data-eye]').forEach(b => b.onclick = () => { const i = $('#' + b.dataset.eye), v = i.type === 'password'; i.type = v ? 'text' : 'password'; b.setAttribute('aria-pressed', String(v)); }); root.querySelectorAll('input.pin').forEach(i => i.addEventListener('input', () => { i.value = i.value.replace(/\D/g, '').slice(0, PIN_MAX); })); }
   const strength = p => { if (!pinOk(p)) return 0; if (/^(\d)\1+$/.test(p) || '0123456789012345'.includes(p) || '9876543210987654'.includes(p)) return 1; return new Set(p).size >= 4 ? 3 : 2; };
 
   function screenUsers() {
@@ -1665,7 +1665,7 @@ details.filters > summary { color: var(--primary); }
       if (!raw) { noteFail(id); busy = false; $('#gGo').disabled = false; const i = $('#gPin'); i.value = ''; i.classList.remove('shake'); void i.offsetWidth; i.classList.add('shake'); i.focus(); const w2 = waitLeft(id); return setErr(w2 ? tx('wait').replace('{s}', w2) : tx('wrong')); }
       lsDel(failKey(id)); finish(id, u.name, raw);
     };
-    $('#gGo').onclick = go; $('#gPin').oninput = (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, PIN_LEN); if (e.target.value.length === PIN_LEN) go(); };
+    $('#gGo').onclick = go; $('#gPin').oninput = (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, PIN_MAX); };
     $('#gPin').onkeydown = e => { if (e.key === 'Enter') go(); };
     $('#gForgot').onclick = () => screenRecover(id);
     const b = $('#gBack'); if (b) b.onclick = screenUsers;
@@ -1801,7 +1801,8 @@ details.filters > summary { color: var(--primary); }
       del.forEach(lsDel); lsSet(USERS_KEY, JSON.stringify(users().filter(u => u.id !== UID))); DEK = null; location.reload();
     },
     questions: () => Object.keys(Q).map(k => ({ id: k, text: Q[k][NAVLANG] })),
-    PIN_LEN
+    PIN_MIN,
+    PIN_MAX
   };
 
   function start() {
@@ -6821,6 +6822,12 @@ function afterNav() {
 
   document.querySelectorAll('.side-nav-btn[data-nav]').forEach(b => { b.onclick = () => navigateTo(b.dataset.nav); });
   document.getElementById('studentSearch').addEventListener('input', renderSidebar);
+  // Solo editable mientras se usa: así el gestor de contraseñas no lo autorrellena
+  const search = document.getElementById('studentSearch');
+  const unlockSearch = () => search.removeAttribute('readonly');
+  search.addEventListener('pointerdown', unlockSearch);
+  search.addEventListener('focus', unlockSearch);
+  search.addEventListener('blur', () => { if (!search.value) search.setAttribute('readonly', ''); });
   document.getElementById('sideClassFilter').addEventListener('click', (e) => {
     const b = e.target.closest('[data-filter]');
     if (!b) return;
@@ -7170,7 +7177,7 @@ document.getElementById('folderChooseBtn').addEventListener('click', async () =>
 document.getElementById('folderNowBtn').addEventListener('click', () => writeFolderBackup(false));
 document.getElementById('folderCodeBtn').addEventListener('click', async () => {
   const c = appStore.getItem(KEY_BK_PW); if (!c) return alert(LX('Oraindik ez dago kodea: aukeratu karpeta lehenik.', 'Pas encore de code : choisissez d’abord le dossier.'));
-  const r = await askFields(LX('PIN-a berretsi', 'Confirmez le PIN'), [{ label: 'PIN', type: 'password', inputmode: 'numeric', maxlength: 6 }]); if (!r) return;
+  const r = await askFields(LX('PIN-a berretsi', 'Confirmez le PIN'), [{ label: 'PIN', type: 'password', inputmode: 'numeric', maxlength: 12 }]); if (!r) return;
   try { await NereGate.changePin(r[0], r[0]); } catch (e) { return alert(LX('PIN okerra.', 'PIN incorrect.')); }
   showBackupCodeDialog(c, false);
 });
@@ -7192,16 +7199,16 @@ setTimeout(async () => {   // al abrir: estado y, si pasó el día, una copia
   document.getElementById('lockNowBtn').onclick = () => NereGate.lock();
   document.getElementById('changePinBtn').onclick = async () => {
     const r = await askFields(LX('PIN-a aldatu', 'Changer le PIN'), [
-      { label: LX('Uneko PIN-a', 'PIN actuel'), type: 'password', inputmode: 'numeric', maxlength: 6 },
-      { label: LX('PIN berria (6 zifra)', 'Nouveau PIN (6 chiffres)'), type: 'password', inputmode: 'numeric', maxlength: 6 },
-      { label: LX('Errepikatu', 'Répéter'), type: 'password', inputmode: 'numeric', maxlength: 6 }]);
+      { label: LX('Uneko PIN-a', 'PIN actuel'), type: 'password', inputmode: 'numeric', maxlength: 12 },
+      { label: LX('PIN berria (6-12 zifra)', 'Nouveau PIN (6 à 12 chiffres)'), type: 'password', inputmode: 'numeric', maxlength: 12 },
+      { label: LX('Errepikatu', 'Répéter'), type: 'password', inputmode: 'numeric', maxlength: 12 }]);
     if (!r) return;
-    if (r[1] !== r[2] || !/^\d{6}$/.test(r[1])) return alert(LX('PIN berria ez da baliozkoa edo ez datoz bat.', 'Nouveau PIN invalide ou différent.'));
+    if (r[1] !== r[2] || !/^\d{6,12}$/.test(r[1])) return alert(LX('PIN berria ez da baliozkoa edo ez datoz bat.', 'Nouveau PIN invalide ou différent.'));
     try { await NereGate.changePin(r[0], r[1]); alert('✅ PIN OK'); } catch (e) { alert(LX('Uneko PIN-a okerra.', 'PIN actuel incorrect.')); }
   };
   document.getElementById('changeRecBtn').onclick = async () => {
     const r = await askFields(LX('Berreskuratze galdera', 'Question de récupération'), [
-      { label: LX('PIN-a', 'PIN'), type: 'password', inputmode: 'numeric', maxlength: 6 },
+      { label: LX('PIN-a', 'PIN'), type: 'password', inputmode: 'numeric', maxlength: 12 },
       { label: LX('Galdera', 'Question'), options: NereGate.questions() },
       { label: LX('Erantzuna', 'Réponse'), type: 'text' }, { label: LX('Errepikatu erantzuna', 'Répéter la réponse'), type: 'text' }]);
     if (!r) return;
@@ -7210,7 +7217,7 @@ setTimeout(async () => {   // al abrir: estado y, si pasó el día, una copia
   };
   document.getElementById('deleteUserBtn').onclick = async () => {
     if (!confirm(LX('Erabiltzaile honen datu GUZTIAK betiko ezabatuko dira. Jarraitu?', 'TOUTES les données de cet utilisateur seront supprimées définitivement. Continuer ?'))) return;
-    const r = await askFields(LX('PIN-a berretsi', 'Confirmez le PIN'), [{ label: 'PIN', type: 'password', inputmode: 'numeric', maxlength: 6 }]);
+    const r = await askFields(LX('PIN-a berretsi', 'Confirmez le PIN'), [{ label: 'PIN', type: 'password', inputmode: 'numeric', maxlength: 12 }]);
     if (!r) return;
     try { await NereGate.deleteUser(r[0]); } catch (e) { alert(LX('PIN okerra.', 'PIN incorrect.')); }
   };
