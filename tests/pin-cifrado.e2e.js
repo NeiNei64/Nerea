@@ -24,15 +24,15 @@ const { chromium } = require('playwright');
   console.log('encrypted keys', raw.length, raw[0]);
   console.log('Beñat in clear anywhere?', await pg.evaluate(() => Object.values(localStorage).some(v => v.includes('Beñat') || v.includes('Ana'))));
   await pg.reload();
-  await pg.fill('#gPin','000000'); await pg.waitForFunction(()=>document.querySelector('.err').textContent.length>0 && !document.querySelector('#gGo').disabled);
+  await pg.fill('#gPin','000000'); await pg.click('#gGo'); await pg.waitForFunction(()=>document.querySelector('.err').textContent.length>0 && !document.querySelector('#gGo').disabled);
   console.log('wrong pin:', await pg.textContent('.err'));
-  await pg.fill('#gPin','493817'); await pg.waitForSelector('#nereGate',{state:'detached',timeout:20000});
+  await pg.fill('#gPin','493817'); await pg.click('#gGo'); await pg.waitForSelector('#nereGate',{state:'detached',timeout:20000});
   console.log('after unlock students:', await pg.evaluate(() => JSON.stringify(students)));
   // recovery
   await pg.reload(); await pg.click('#gForgot'); await pg.fill('#gA','zarautz'); await pg.fill('#gPin','654321'); await pg.fill('#gPin2','654321'); await pg.click('#gGo');
   await pg.waitForSelector('#nereGate',{state:'detached',timeout:20000});
   console.log('recovered students:', await pg.evaluate(() => JSON.stringify(students)));
-  await pg.reload(); await pg.fill('#gPin','654321'); await pg.waitForSelector('#nereGate',{state:'detached',timeout:20000}); console.log('new pin works');
+  await pg.reload(); await pg.fill('#gPin','654321'); await pg.click('#gGo'); await pg.waitForSelector('#nereGate',{state:'detached',timeout:20000}); console.log('new pin works');
   console.log('errors:', errs);
   await b.close();
   if (errs.some(e => !String(e).startsWith('DIALOG'))) { console.error('FALLO: errores de página'); process.exit(1); }
