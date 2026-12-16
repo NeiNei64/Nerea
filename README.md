@@ -21,7 +21,7 @@
 - Nada pasa a `main` sin haber pasado por esa URL y por `npm test`.
 
 ## Datos y claves
-- No hay claves ni servidores: todo vive en el navegador, cifrado (AES-GCM, PIN de 6 cifras, PBKDF2 600 000).
+- No hay claves ni servidores: todo vive en el navegador, cifrado (AES-GCM, PIN de 6 a 12 cifras, PBKDF2 600 000).
 - `gitleaks` revisa cada cambio en CI. No guardes contraseñas de copias en el repositorio.
 - Haz una **prueba de restauración** cada 1–2 meses (Configuración → Babeskopia → Kopia bat egiaztatu).
 
