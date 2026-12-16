@@ -1,5 +1,11 @@
 # NereApp — guía de publicación segura
 
+## Estructura
+- **`index.html` es lo que se publica**: un solo archivo autocontenido (estilos y librerías dentro). Funciona igual en el ordenador, en el móvil y como app instalada.
+- Se genera desde `index.src.html` + `vendor/` con `npm run build`. **Edita siempre `index.src.html`**, nunca `index.html`.
+- Sube también `sw.js`, `manifest.json`, `_headers` y tu carpeta `icons/` (no está en este paquete: usa la tuya).
+- Hace falta **HTTPS** (o localhost) para que funcione el cifrado: no abras el archivo guardado en el móvil, sirve la app desde una dirección https:// e instálala.
+
 ## Antes de publicar
 1. `npm install` y `npx playwright install chromium`
 2. `npm run build` (regenera `vendor/tailwind.css`). Hacerlo siempre tras cambiar clases o librerías.
