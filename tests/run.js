@@ -9,7 +9,7 @@ const srv = http.createServer((req, res) => {
 }).listen(0, '127.0.0.1', async () => {
   const env = { ...process.env, BASE_URL: 'http://127.0.0.1:' + srv.address().port };
   let ok = true;
-  for (const t of ['check-syntax.js', 'xss.e2e.js', 'pin-cifrado.e2e.js', 'copias.e2e.js', 'funcional.e2e.js', 'a11y.e2e.js', 'carpeta.e2e.js']) {
+  for (const t of ['check-syntax.js', 'xss.e2e.js', 'pin-cifrado.e2e.js', 'copias.e2e.js', 'funcional.e2e.js', 'a11y.e2e.js', 'carpeta.e2e.js', 'migracion.e2e.js']) {
     let code = 1;
     for (let intento = 1; intento <= (t.endsWith('.e2e.js') ? 2 : 1) && code !== 0; intento++) {   // un reintento solo para pruebas de navegador (tiempos)
       if (intento > 1) console.warn('↻ reintento de', t);
