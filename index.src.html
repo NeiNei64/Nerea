@@ -4967,6 +4967,7 @@ function showPdfReady(blob, name) {
   let canShare = false;
   try { canShare = !!(navigator.canShare && navigator.canShare({ files: [new File([blob], name, { type: 'application/pdf' })] })); } catch (e) {}
   document.getElementById('pdfShareBtn').classList.toggle('hidden', !canShare);
+  document.getElementById('pdfOpenBtn').classList.toggle('hidden', isMobileDevice());
   const m = document.getElementById('pdfReadyModal');
   m.classList.remove('hidden'); m.classList.add('flex');
 }
@@ -5324,41 +5325,36 @@ async function openFileViewer(attId) {
     currentViewerBlobUrl = url;
 
     if (isMobileDevice()) {
-      // Móvil: Chrome no pinta PDFs en un iframe y además bloquea la pestaña nueva con blob:
-      // («Cette page a été bloquée par Chrome»), sobre todo con la app instalada. window.open
-      // devuelve ventana aunque Chrome la bloquee, así que no se puede confiar en él.
-      // Compartir el fichero abre el visor del sistema sin navegar a blob:.
+      // Móvil: Chrome no pinta PDFs en un iframe y bloquea la navegación a blob:
+      // («Cette page a été bloquée par Chrome»), sobre todo con la app instalada.
+      // La vía fiable es descargarlo: Chrome muestra una notificación «Archivo
+      // descargado» con botón Abrir que lo enseña en el visor del sistema.
       const pdfFile = new File([blob], /\.pdf$/i.test(file.name) ? file.name : file.name + '.pdf', { type: 'application/pdf' });
       let canShare = false;
       try { canShare = !!(navigator.canShare && navigator.canShare({ files: [pdfFile] })); } catch (e) {}
-      if (canShare) {
-        try { await navigator.share({ files: [pdfFile], title: file.name }); return; }
-        catch (e) { console.warn('share', e); }
-      }
 
-      // Sin share (o falló): panel con botones de respaldo
       body.style.background = '#374151';
       const wrap = document.createElement('div');
       wrap.className = 'viewer-fallback';
-      wrap.innerHTML = `<div style="font-size:3rem;">📄</div><p style="word-break:break-all;">${escapeHtml(file.name)}</p>`;
-
+      wrap.innerHTML = `<div style="font-size:3rem;">📄</div><p style="word-break:break-all;">${escapeHtml(file.name)}</p>`
+        + `<p style="font-size:.85rem;color:#d1d5db;margin-top:.5rem;">${escapeHtml(lang === 'eu' ? 'Deskargatu eta ireki jakinarazpenetik.' : 'Téléchargez puis ouvrez depuis la notification.')}</p>`;
       const mkBtn = (label, bg, onClick) => {
         const b = document.createElement('button');
         b.type = 'button';
         b.textContent = label;
-        b.style.cssText = `width:100%;max-width:280px;min-height:48px;padding:12px 24px;border-radius:8px;font-weight:700;color:#fff;background:${bg};`;
+        b.style.cssText = `width:100%;max-width:280px;min-height:48px;padding:12px 24px;border-radius:8px;font-weight:700;color:#fff;background:${bg};margin-top:12px;`;
         b.onclick = onClick;
         return b;
       };
-
-      wrap.appendChild(mkBtn('👁️ ' + (lang === 'eu' ? 'Ireki' : 'Ouvrir'), '#047857', () => {
-        const w2 = window.open(url, '_blank');
-        if (!w2) { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
-      }));
-      wrap.appendChild(mkBtn('⬇️ ' + t('downloadFile'), '#374151', () => {
+      wrap.appendChild(mkBtn('⬇️ ' + t('downloadFile'), '#047857', () => {
         const a = document.createElement('a'); a.href = url; a.download = pdfFile.name;
         document.body.appendChild(a); a.click(); a.remove();
       }));
+      if (canShare) {
+        wrap.appendChild(mkBtn('📤 ' + (lang === 'eu' ? 'Partekatu' : 'Partager'), '#374151', async () => {
+          try { await navigator.share({ files: [pdfFile], title: file.name }); } catch (e) {}
+        }));
+      }
       body.appendChild(wrap);
     } else {
       const iframe = document.createElement('iframe');
