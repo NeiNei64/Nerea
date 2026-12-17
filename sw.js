@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nereapp-cache-v14';
+const CACHE_NAME = 'nereapp-cache-v15';
 
 const ASSETS_TO_CACHE = [
   './',
@@ -7,7 +7,12 @@ const ASSETS_TO_CACHE = [
   './icons/favicon-16x16.png',
   './icons/apple-touch-icon.png',
   './icons/icon-192x192.png',
-  './icons/icon-512x512.png'
+  './icons/icon-512x512.png',
+  './privacidad.html',
+  './terminos.html',
+  './cookies.html',
+  './transparencia.html',
+  './licencias.html'
 ];
 
 // Quita la marca "redirected" para que se pueda servir desde el SW
@@ -53,8 +58,10 @@ self.addEventListener('fetch', (event) => {
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req, { cache: 'no-store' }).catch(async () => {
-        const cached = await caches.match('./');
-        return cached || new Response('Offline', { status: 503 });
+        const same = await caches.match(req, { ignoreSearch: true });
+        if (same) return same;
+        const shell = await caches.match('./');
+        return shell || new Response('Offline', { status: 503 });
       })
     );
     return;
