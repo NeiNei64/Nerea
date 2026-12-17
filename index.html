@@ -5398,8 +5398,6 @@ function openFileViewer(attId) {
     } else {
       const iframe = document.createElement('iframe');
       iframe.src = url;
-      iframe.setAttribute('sandbox', '');
-      iframe.setAttribute('referrerpolicy', 'no-referrer');
       iframe.title = file.name;
       body.style.background = '#fff';
       body.appendChild(iframe);
