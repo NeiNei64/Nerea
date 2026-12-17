@@ -4967,7 +4967,6 @@ function showPdfReady(blob, name) {
   let canShare = false;
   try { canShare = !!(navigator.canShare && navigator.canShare({ files: [new File([blob], name, { type: 'application/pdf' })] })); } catch (e) {}
   document.getElementById('pdfShareBtn').classList.toggle('hidden', !canShare);
-  document.getElementById('pdfOpenBtn').classList.toggle('hidden', isMobileDevice());
   const m = document.getElementById('pdfReadyModal');
   m.classList.remove('hidden'); m.classList.add('flex');
 }
@@ -4981,8 +4980,17 @@ document.getElementById('pdfShareBtn').onclick = async () => {
     await navigator.share({ files: [new File([lastPdf.blob], lastPdf.name, { type: 'application/pdf' })], title: lastPdf.name });
   } catch (e) { if (e && e.name !== 'AbortError') console.warn('share', e); }
 };
-document.getElementById('pdfOpenBtn').onclick = () => {
+document.getElementById('pdfOpenBtn').onclick = async () => {
   if (!lastPdf.url) return;
+  if (isMobileDevice()) {
+    // La web no tiene «abrir con»: navigator.share entrega el PDF al sistema
+    // y en la hoja se elige el visor; window.open con blob: sale bloqueado.
+    if (!lastPdf.blob) return;
+    try {
+      await navigator.share({ files: [new File([lastPdf.blob], lastPdf.name, { type: 'application/pdf' })], title: lastPdf.name });
+    } catch (e) {}
+    return;
+  }
   const w = window.open(lastPdf.url, '_blank');
   if (!w) { const a = document.createElement('a'); a.href = lastPdf.url; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
 };
@@ -5327,8 +5335,8 @@ async function openFileViewer(attId) {
     if (isMobileDevice()) {
       // Móvil: Chrome no pinta PDFs en un iframe y bloquea la navegación a blob:
       // («Cette page a été bloquée par Chrome»), sobre todo con la app instalada.
-      // La vía fiable es descargarlo: Chrome muestra una notificación «Archivo
-      // descargado» con botón Abrir que lo enseña en el visor del sistema.
+      // La web no tiene «abrir con»: navigator.share entrega el fichero al sistema
+      // y en la hoja se elige el visor de PDF; descargar + notificación es la alternativa.
       const pdfFile = new File([blob], /\.pdf$/i.test(file.name) ? file.name : file.name + '.pdf', { type: 'application/pdf' });
       let canShare = false;
       try { canShare = !!(navigator.canShare && navigator.canShare({ files: [pdfFile] })); } catch (e) {}
@@ -5337,7 +5345,7 @@ async function openFileViewer(attId) {
       const wrap = document.createElement('div');
       wrap.className = 'viewer-fallback';
       wrap.innerHTML = `<div style="font-size:3rem;">📄</div><p style="word-break:break-all;">${escapeHtml(file.name)}</p>`
-        + `<p style="font-size:.85rem;color:#d1d5db;margin-top:.5rem;">${escapeHtml(lang === 'eu' ? 'Deskargatu eta ireki jakinarazpenetik.' : 'Téléchargez puis ouvrez depuis la notification.')}</p>`;
+        + `<p style="font-size:.85rem;color:#d1d5db;margin-top:.5rem;">${escapeHtml(lang === 'eu' ? 'Hautatu PDF ikustailea aplikazioen zerrendan.' : 'Choisissez le lecteur PDF dans la liste d\'applications.')}</p>`;
       const mkBtn = (label, bg, onClick) => {
         const b = document.createElement('button');
         b.type = 'button';
@@ -5346,14 +5354,18 @@ async function openFileViewer(attId) {
         b.onclick = onClick;
         return b;
       };
-      wrap.appendChild(mkBtn('⬇️ ' + t('downloadFile'), '#047857', () => {
+      const sharePdf = async () => {
+        try { await navigator.share({ files: [pdfFile], title: file.name }); } catch (e) {}
+      };
+      const downloadPdf = () => {
         const a = document.createElement('a'); a.href = url; a.download = pdfFile.name;
         document.body.appendChild(a); a.click(); a.remove();
-      }));
+      };
       if (canShare) {
-        wrap.appendChild(mkBtn('📤 ' + (lang === 'eu' ? 'Partekatu' : 'Partager'), '#374151', async () => {
-          try { await navigator.share({ files: [pdfFile], title: file.name }); } catch (e) {}
-        }));
+        wrap.appendChild(mkBtn('👁️ ' + (lang === 'eu' ? 'Ireki aplikazioarekin' : 'Ouvrir avec l\'application'), '#047857', sharePdf));
+        wrap.appendChild(mkBtn('⬇️ ' + t('downloadFile'), '#374151', downloadPdf));
+      } else {
+        wrap.appendChild(mkBtn('⬇️ ' + t('downloadFile'), '#047857', downloadPdf));
       }
       body.appendChild(wrap);
     } else {
