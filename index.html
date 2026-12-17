@@ -5309,7 +5309,7 @@ function renderAttachmentListForStudent(student) {
    ================================================================= */
 let currentViewerBlobUrl = null;
 
-function openFileViewer(attId) {
+async function openFileViewer(attId) {
   if (!activeStudent) return;
   const files = getAttachmentsForStudent(activeStudent);
   const file = files.find(f => String(f.id) === String(attId));
@@ -5363,11 +5363,19 @@ function openFileViewer(attId) {
     currentViewerBlobUrl = url;
 
     if (isMobileDevice()) {
-      // Móvil: Chrome no pinta PDFs en un iframe. Se abre directamente fuera del visor.
-      const w = window.open(url, '_blank');
-      if (w) return;   // abierto: no se muestra el modal
+      // Móvil: Chrome no pinta PDFs en un iframe y además bloquea la pestaña nueva con blob:
+      // («Cette page a été bloquée par Chrome»), sobre todo con la app instalada. window.open
+      // devuelve ventana aunque Chrome la bloquee, así que no se puede confiar en él.
+      // Compartir el fichero abre el visor del sistema sin navegar a blob:.
+      const pdfFile = new File([blob], /\.pdf$/i.test(file.name) ? file.name : file.name + '.pdf', { type: 'application/pdf' });
+      let canShare = false;
+      try { canShare = !!(navigator.canShare && navigator.canShare({ files: [pdfFile] })); } catch (e) {}
+      if (canShare) {
+        try { await navigator.share({ files: [pdfFile], title: file.name }); return; }
+        catch (e) { console.warn('share', e); }
+      }
 
-      // Si el navegador bloquea la apertura, botones de respaldo
+      // Sin share (o falló): panel con botones de respaldo
       body.style.background = '#374151';
       const wrap = document.createElement('div');
       wrap.className = 'viewer-fallback';
@@ -5382,16 +5390,6 @@ function openFileViewer(attId) {
         return b;
       };
 
-      const pdfFile = new File([blob], /\.pdf$/i.test(file.name) ? file.name : file.name + '.pdf', { type: 'application/pdf' });
-      let canShare = false;
-      try { canShare = !!(navigator.canShare && navigator.canShare({ files: [pdfFile] })); } catch (e) {}
-
-      if (canShare) {
-        wrap.appendChild(mkBtn('📤 ' + (lang === 'eu' ? 'Ireki / Partekatu' : 'Ouvrir / Partager'), '#1d6fb8', async () => {
-          try { await navigator.share({ files: [pdfFile], title: file.name }); }
-          catch (e) { if (e && e.name !== 'AbortError') console.warn('share', e); }
-        }));
-      }
       wrap.appendChild(mkBtn('👁️ ' + (lang === 'eu' ? 'Ireki' : 'Ouvrir'), '#047857', () => {
         const w2 = window.open(url, '_blank');
         if (!w2) { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
