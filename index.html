@@ -2756,6 +2756,9 @@ function applyLang() {
   if (!titleInput.value || titleInput.value === euDefault || titleInput.value === frDefault) {
     titleInput.value = t('titleDefault');
   }
+  document.querySelectorAll('#legalFooter a').forEach(a => {
+    a.href = a.getAttribute('href').split('?')[0] + '?l=' + lang;
+  });
 }
 
 /* =================================================================
