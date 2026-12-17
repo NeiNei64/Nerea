@@ -5019,17 +5019,8 @@ document.getElementById('pdfShareBtn').onclick = async () => {
     await navigator.share({ files: [new File([lastPdf.blob], lastPdf.name, { type: 'application/pdf' })], title: lastPdf.name });
   } catch (e) { if (e && e.name !== 'AbortError') console.warn('share', e); }
 };
-document.getElementById('pdfOpenBtn').onclick = async () => {
+document.getElementById('pdfOpenBtn').onclick = () => {
   if (!lastPdf.url) return;
-  if (isMobileDevice()) {
-    // La web no tiene «abrir con»: navigator.share entrega el PDF al sistema
-    // y en la hoja se elige el visor; window.open con blob: sale bloqueado.
-    if (!lastPdf.blob) return;
-    try {
-      await navigator.share({ files: [new File([lastPdf.blob], lastPdf.name, { type: 'application/pdf' })], title: lastPdf.name });
-    } catch (e) {}
-    return;
-  }
   const w = window.open(lastPdf.url, '_blank');
   if (!w) { const a = document.createElement('a'); a.href = lastPdf.url; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
 };
@@ -5141,10 +5132,6 @@ if (dropZone) {
 
 async function handleAttachmentFile(file) {
   if (!activeStudent) { alert(t('noStudentSelected')); return; }
-  if (!SAFE_ATT_MIMES.includes(String(file.type).toLowerCase())) {
-    alert(lang === 'eu' ? 'Fitxategi mota hau ez da onartzen (PDF edo irudia soilik).' : 'Ce type de fichier n’est pas accepté (PDF ou image uniquement).');
-    return;
-  }
   if (file.size > ATTACHMENT_MAX_BYTES) {
     pendingAttachmentFile = file;
     document.getElementById('largeFileModalText').textContent = t('fileTooLargeBody') + ` (${formatBytes(file.size)})`;
@@ -5318,7 +5305,7 @@ function renderAttachmentListForStudent(student) {
    ================================================================= */
 let currentViewerBlobUrl = null;
 
-async function openFileViewer(attId) {
+function openFileViewer(attId) {
   if (!activeStudent) return;
   const files = getAttachmentsForStudent(activeStudent);
   const file = files.find(f => String(f.id) === String(attId));
@@ -5335,7 +5322,7 @@ async function openFileViewer(attId) {
   }
 
   if (file.url) {
-    if (isSafeUrl(file.url)) window.open(file.url, '_blank', 'noopener,noreferrer');
+    window.open(file.url, '_blank', 'noopener');
     return;
   }
 
@@ -5355,9 +5342,7 @@ async function openFileViewer(attId) {
     return;
   }
 
-  // El tipo real es el del blob (derivado del dataUrl), nunca el declarado en el JSON
-  let mime = blob ? String(blob.type || '').toLowerCase() : 'application/octet-stream';
-  if (!SAFE_ATT_MIMES.includes(mime)) mime = 'application/octet-stream';
+  const mime = file.mime || (blob ? blob.type : 'application/octet-stream');
 
   if (mime.startsWith('image/') && blob) {
     const url = URL.createObjectURL(blob);
@@ -5372,40 +5357,43 @@ async function openFileViewer(attId) {
     currentViewerBlobUrl = url;
 
     if (isMobileDevice()) {
-      // Móvil: Chrome no pinta PDFs en un iframe y bloquea la navegación a blob:
-      // («Cette page a été bloquée par Chrome»), sobre todo con la app instalada.
-      // La web no tiene «abrir con»: navigator.share entrega el fichero al sistema
-      // y en la hoja se elige el visor de PDF; descargar + notificación es la alternativa.
-      const pdfFile = new File([blob], /\.pdf$/i.test(file.name) ? file.name : file.name + '.pdf', { type: 'application/pdf' });
-      let canShare = false;
-      try { canShare = !!(navigator.canShare && navigator.canShare({ files: [pdfFile] })); } catch (e) {}
+      // Móvil: Chrome no pinta PDFs en un iframe. Se abre directamente fuera del visor.
+      const w = window.open(url, '_blank');
+      if (w) return;   // abierto: no se muestra el modal
 
+      // Si el navegador bloquea la apertura, botones de respaldo
       body.style.background = '#374151';
       const wrap = document.createElement('div');
       wrap.className = 'viewer-fallback';
-      wrap.innerHTML = `<div style="font-size:3rem;">📄</div><p style="word-break:break-all;">${escapeHtml(file.name)}</p>`
-        + `<p style="font-size:.85rem;color:#d1d5db;margin-top:.5rem;">${escapeHtml(lang === 'eu' ? 'Hautatu PDF ikustailea aplikazioen zerrendan.' : 'Choisissez le lecteur PDF dans la liste d\'applications.')}</p>`;
+      wrap.innerHTML = `<div style="font-size:3rem;">📄</div><p style="word-break:break-all;">${escapeHtml(file.name)}</p>`;
+
       const mkBtn = (label, bg, onClick) => {
         const b = document.createElement('button');
         b.type = 'button';
         b.textContent = label;
-        b.style.cssText = `width:100%;max-width:280px;min-height:48px;padding:12px 24px;border-radius:8px;font-weight:700;color:#fff;background:${bg};margin-top:12px;`;
+        b.style.cssText = `width:100%;max-width:280px;min-height:48px;padding:12px 24px;border-radius:8px;font-weight:700;color:#fff;background:${bg};`;
         b.onclick = onClick;
         return b;
       };
-      const sharePdf = async () => {
-        try { await navigator.share({ files: [pdfFile], title: file.name }); } catch (e) {}
-      };
-      const downloadPdf = () => {
+
+      const pdfFile = new File([blob], /\.pdf$/i.test(file.name) ? file.name : file.name + '.pdf', { type: 'application/pdf' });
+      let canShare = false;
+      try { canShare = !!(navigator.canShare && navigator.canShare({ files: [pdfFile] })); } catch (e) {}
+
+      if (canShare) {
+        wrap.appendChild(mkBtn('📤 ' + (lang === 'eu' ? 'Ireki / Partekatu' : 'Ouvrir / Partager'), '#1d6fb8', async () => {
+          try { await navigator.share({ files: [pdfFile], title: file.name }); }
+          catch (e) { if (e && e.name !== 'AbortError') console.warn('share', e); }
+        }));
+      }
+      wrap.appendChild(mkBtn('👁️ ' + (lang === 'eu' ? 'Ireki' : 'Ouvrir'), '#059669', () => {
+        const w2 = window.open(url, '_blank');
+        if (!w2) { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
+      }));
+      wrap.appendChild(mkBtn('⬇️ ' + t('downloadFile'), '#374151', () => {
         const a = document.createElement('a'); a.href = url; a.download = pdfFile.name;
         document.body.appendChild(a); a.click(); a.remove();
-      };
-      if (canShare) {
-        wrap.appendChild(mkBtn('👁️ ' + (lang === 'eu' ? 'Ireki aplikazioarekin' : 'Ouvrir avec l\'application'), '#047857', sharePdf));
-        wrap.appendChild(mkBtn('⬇️ ' + t('downloadFile'), '#374151', downloadPdf));
-      } else {
-        wrap.appendChild(mkBtn('⬇️ ' + t('downloadFile'), '#047857', downloadPdf));
-      }
+      }));
       body.appendChild(wrap);
     } else {
       const iframe = document.createElement('iframe');
@@ -7067,18 +7055,13 @@ function describeBackup(d) {
     try {
       const data = await readBackupText(await file.text()); if (!data) return;
       const info = describeBackup(data);
-      const replace = confirm(LX(`Babeskopia: ${info.students} ikasle, ${info.incidentsOk} erregistro.\n\nOK = ORDEZKATU datu guztiak (aurretik kopia bat deskargatuko da)\nUtzi = lehendik daudenekin BATERATU`,
-        `Sauvegarde : ${info.students} élève(s), ${info.incidentsOk} registre(s).\n\nOK = REMPLACER toutes les données (une copie sera d’abord téléchargée)\nAnnuler = FUSIONNER avec l’existant`));
+      const replace = confirm(LX(`Babeskopia: ${info.students} ikasle, ${info.incidentsOk} erregistro.\n\nOK = ORDEZKATU datu guztiak\nUtzi = lehendik daudenekin BATERATU`,
+        `Sauvegarde : ${info.students} élève(s), ${info.incidentsOk} registre(s).\n\nOK = REMPLACER toutes les données\nAnnuler = FUSIONNER avec l’existant`));
       if (!replace) {
         if (!confirm(t('restoreConfirm'))) return;
         await mergeBackup(data); renameEuWords(); applyLang(); renderHomeStudents(); return;
       }
-      // 1) instantánea de lo actual (siempre, antes de tocar nada)
-      const snap = JSON.stringify(await buildBackupObject());
-      const su = URL.createObjectURL(new Blob([snap], { type: 'application/json' }));
-      const sa = document.createElement('a'); sa.href = su; sa.download = `nereapp_antes_de_reemplazar_${Date.now()}.json`; sa.click(); setTimeout(() => URL.revokeObjectURL(su), 2000);
-      if (!confirm(LX('Kopia deskargatu da. Jarraitu ordezkatzearekin?', 'Copie téléchargée. Continuer le remplacement ?'))) return;
-      // 2) se guarda cifrada como pendiente, se vacía y se recarga; la restauración se aplica al desbloquear
+      // se guarda cifrada como pendiente, se vacía y se recarga; la restauración se aplica al desbloquear
       appStore.setItem('__pending_restore', JSON.stringify(sanitizeBackup(data)));
       await appStore.flush();
       appStore.keys().filter(k => !['__pending_restore', KEY_BK_PW, KEY_FOLDER_LAST].includes(k)).forEach(k => appStore.removeItem(k));
