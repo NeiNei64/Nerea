@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="eu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="NereApp-ek sartutako hirugarrenen osagaien lizentziak eta eskertzekoak. / Licences des composants tiers de NereApp et remerciements.">
+<title>Lizentziak — NereApp</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.65; color: #1f2937; background: #f8fafc; margin: 0; }
+  #langBar { display: flex; gap: .5rem; justify-content: flex-end; max-width: 56rem; margin: 0 auto; padding: .75rem 1rem 0; }
+  #langBar button { font: inherit; font-size: .85rem; padding: .35rem .9rem; min-height: 36px; border-radius: 9999px; border: 1px solid #93c5fd; background: #fff; color: #1e40af; cursor: pointer; }
+  #langBar button[aria-pressed="true"] { background: #1e40af; border-color: #1e40af; color: #fff; font-weight: 600; }
+  header { background: #1d6fb8; color: #fff; padding: 1.25rem 1rem 1.5rem; }
+  header h1 { max-width: 56rem; margin: 0 auto; font-size: 1.5rem; }
+  header p { max-width: 56rem; margin: .25rem auto 0; font-size: .9rem; color: #dbeafe; }
+  main { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 2rem; background: #fff; }
+  h2 { font-size: 1.15rem; margin: 2rem 0 .5rem; color: #1e40af; }
+  table { border-collapse: collapse; width: 100%; margin: .5rem 0; }
+  th, td { border: 1px solid #d1d5db; padding: .5rem; text-align: left; vertical-align: top; }
+  th { background: #eff6ff; }
+  code { background: #f3f4f6; padding: 0 .3rem; border-radius: 4px; font-size: .9em; }
+  footer { max-width: 56rem; margin: 0 auto; padding: 1rem 1rem 2rem; color: #4b5563; font-size: .85rem; }
+  footer nav a { color: #1d4ed8; margin-right: .75rem; }
+</style>
+</head>
+<body>
+<div id="langBar" role="group" aria-label="Hizkuntza / Langue">
+  <button type="button" data-l="eu" aria-pressed="true">Euskara</button>
+  <button type="button" data-l="fr" aria-pressed="false">Français</button>
+</div>
+<header>
+  <section data-l="eu" data-title="Lizentziak — NereApp">
+    <h1>Lizentziak</h1>
+    <p>NereApp — AESHrentzako erregistro egunerokoa</p>
+  </section>
+  <section data-l="fr" data-title="Licences — NereApp" hidden>
+    <h1>Licences</h1>
+    <p>NereApp — Registre quotidien pour AESH</p>
+  </section>
+</header>
+<main>
+<section data-l="eu">
+  <p>NereApp-ek honako hirugarrenen osagaiak sartzen ditu, denak aplikazioaren fitxategien barruan. Bere autoreek argitaratu zituzten lizentziak erabat errespetatzen dira; horien testuak proiektu bakoitzaren jatorrizkoetan kontsulta daitezke.</p>
+
+  <table>
+    <tr><th>Osagaia</th><th>Titularra (copyright)</th><th>Jatorria</th><th>Lizentzia</th></tr>
+    <tr><td>Tailwind CSS 3.4.17 (estilo-orria)</td><td>Tailwind Labs, Inc.</td><td><code>vendor/tailwind.css</code> fitxategian</td><td>MIT</td></tr>
+    <tr><td>Chart.js 4.4.7 (grafikak)</td><td>Chart.js contributors</td><td><code>vendor/chart.umd.js</code> fitxategian</td><td>MIT</td></tr>
+    <tr><td>chartjs-plugin-datalabels 2.2.0 (grafiketako datu-etiketak)</td><td>chartjs-plugin-datalabels contributors</td><td><code>vendor/chartjs-plugin-datalabels.min.js</code> fitxategian</td><td>MIT</td></tr>
+    <tr><td>html2pdf.js (PDF sortzeko paketea)</td><td>Erik Koopmans y contributors</td><td><code>vendor/html2pdf.bundle.min.js</code> fitxategian</td><td>MIT</td></tr>
+    <tr><td>jsPDF (PDF sortzea, aurreko paketean)</td><td>James Hall y contributors</td><td>html2pdf.js paketean sartuta</td><td>MIT</td></tr>
+    <tr><td>html2canvas (pantaila-argazkia oihalera, paketean)</td><td>Niklas von Hertzen y contributors</td><td>html2pdf.js paketean sartuta</td><td>Apache License 2.0</td></tr>
+    <tr><td>DOMPurify (HTML garbiketa, paketean)</td><td>Cure53 y contributors</td><td>html2pdf.js paketean sartuta</td><td>Apache License 2.0 / MPL-2.0</td></tr>
+    <tr><td>pdf-lib (PDF manipulazioa)</td><td>Andrew Dillon y contributors</td><td><code>vendor/pdf-lib.min.js</code> fitxategian</td><td>MIT</td></tr>
+    <tr><td>tslib (TypeScript-eko utilak, pdf-lib-en menpekotasuna)</td><td>Microsoft Corporation</td><td>pdf-lib paketean sartuta</td><td>0-Clause BSD</td></tr>
+  </table>
+
+  <h2>Eskertzekoak</h2>
+  <p>NereApp aurreko bibliotekak mantentzen dituzten komunitateen lan desinteresari esker existitzen da, nork erabil, ikus eta egokitu dezan libreki argitaratzen dutenak. Eskerrak haiei.</p>
+  <p>Era berean, aplikazioa eskola-laguntzako egunerokotasunetik sortu da: bere egoera eta hezkuntza-erantzun katalogoen ideiak laguntzako langilearen (AESH) eta haiek erabiltzen eta hobetzen dituzten hezkuntza-taldeen esperientiatik datoz.</p>
+</section>
+<section data-l="fr" data-title="Licences — NereApp" hidden>
+  <p>NereApp incorpore les composants de tiers suivants, tous inclus dans les propres fichiers de l'application. Les licences avec lesquelles leurs auteurs les ont publiés sont intégralement respectées ; leurs textes peuvent être consultés dans les originaux de chaque projet.</p>
+
+  <table>
+    <tr><th>Composant</th><th>Titulaire (copyright)</th><th>Origine</th><th>Licence</th></tr>
+    <tr><td>Tailwind CSS 3.4.17 (feuille de styles)</td><td>Tailwind Labs, Inc.</td><td>Incluse dans <code>vendor/tailwind.css</code></td><td>MIT</td></tr>
+    <tr><td>Chart.js 4.4.7 (graphiques)</td><td>Chart.js contributors</td><td>Incluse dans <code>vendor/chart.umd.js</code></td><td>MIT</td></tr>
+    <tr><td>chartjs-plugin-datalabels 2.2.0 (étiquettes de données)</td><td>chartjs-plugin-datalabels contributors</td><td>Incluse dans <code>vendor/chartjs-plugin-datalabels.min.js</code></td><td>MIT</td></tr>
+    <tr><td>html2pdf.js (paquet de génération de PDF)</td><td>Erik Koopmans et contributeurs</td><td>Incluse dans <code>vendor/html2pdf.bundle.min.js</code></td><td>MIT</td></tr>
+    <tr><td>jsPDF (génération de PDF, dans le paquet précédent)</td><td>James Hall et contributeurs</td><td>Incluse dans le paquet html2pdf.js</td><td>MIT</td></tr>
+    <tr><td>html2canvas (capture vers canvas, dans le paquet)</td><td>Niklas von Hertzen et contributeurs</td><td>Incluse dans le paquet html2pdf.js</td><td>Apache License 2.0</td></tr>
+    <tr><td>DOMPurify (nettoyage du HTML, dans le paquet)</td><td>Cure53 et contributeurs</td><td>Incluse dans le paquet html2pdf.js</td><td>Apache License 2.0 / MPL-2.0</td></tr>
+    <tr><td>pdf-lib (manipulation de PDF)</td><td>Andrew Dillon et contributeurs</td><td>Incluse dans <code>vendor/pdf-lib.min.js</code></td><td>MIT</td></tr>
+    <tr><td>tslib (utilitaires TypeScript, dépendance de pdf-lib)</td><td>Microsoft Corporation</td><td>Incluse dans le paquet pdf-lib</td><td>0-Clause BSD</td></tr>
+  </table>
+
+  <h2>Remerciements</h2>
+  <p>NereApp existe grâce au travail désintéressé des communautés qui maintiennent les bibliothèques ci-dessus, publiées sous licences libres pour que chacun puisse les utiliser, les étudier et les adapter. Toute notre gratitude leur va.</p>
+  <p>L'application est également née du quotidien de l'accompagnement scolaire : les idées de ses catalogues de situations et de réponses éducatives proviennent de l'expérience du personnel d'accompagnement (AESH) et des équipes éducatives qui les utilisent et les améliorent.</p>
+</section>
+</main>
+<footer>
+  <nav>
+    <a href="privacidad.html" data-page="privacidad.html" data-eu="Pribatutasuna" data-fr="Confidentialité">Pribatutasuna</a>
+    <a href="terminos.html" data-page="terminos.html" data-eu="Erabilera-baldintzak" data-fr="Conditions d'utilisation">Erabilera-baldintzak</a>
+    <a href="cookies.html" data-page="cookies.html" data-eu="Cookieak eta biltegiratzea" data-fr="Cookies et stockage">Cookieak eta biltegiratzea</a>
+    <a href="transparencia.html" data-page="transparencia.html" data-eu="Gardentasuna" data-fr="Transparence">Gardentasuna</a>
+    <a href="licencias.html" data-page="licencias.html" data-eu="Lizentziak" data-fr="Licences">Lizentziak</a>
+  </nav>
+  <p id="copyright" data-eu="Copyright © 2026 NereaApp — Eskubide guztiak erreserbaturik" data-fr="Copyright © 2026 NereaApp — Tous droits réservés">Copyright © 2026 NereaApp — Eskubide guztiak erreserbaturik</p>
+</footer>
+<script>
+(function () {
+  var LANGS = ['eu', 'fr'];
+  function initialLang() {
+    var p = new URLSearchParams(location.search).get('l');
+    if (p && LANGS.indexOf(p) !== -1) return p;
+    try { var s = localStorage.getItem('aesh_lang'); if (s && LANGS.indexOf(s) !== -1) return s; } catch (e) {}
+    var n = (navigator.language || '').slice(0, 2).toLowerCase();
+    if (n === 'fr') return 'fr';
+    return 'eu';
+  }
+  var lang = initialLang();
+  function apply() {
+    document.documentElement.lang = lang;
+    var sec = document.querySelector('section[data-l="' + lang + '"]');
+    if (sec) document.title = sec.getAttribute('data-title');
+    document.querySelectorAll('section[data-l]').forEach(function (s) { s.hidden = s.getAttribute('data-l') !== lang; });
+    document.querySelectorAll('#langBar button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.l === lang ? 'true' : 'false'); });
+    document.querySelectorAll('a[data-page]').forEach(function (a) {
+      a.href = a.getAttribute('data-page') + '?l=' + lang;
+      a.textContent = lang === 'eu' ? a.getAttribute('data-eu') : a.getAttribute('data-fr');
+    });
+    var c = document.getElementById('copyright');
+    if (c) c.textContent = lang === 'eu' ? c.getAttribute('data-eu') : c.getAttribute('data-fr');
+  }
+  document.querySelectorAll('#langBar button').forEach(function (b) {
+    b.addEventListener('click', function () { lang = b.dataset.l; apply(); });
+  });
+  apply();
+})();
+</script>
+</body>
+</html>
