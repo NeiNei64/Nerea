@@ -1,16 +1,19 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="eu">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<meta name="description" content="Términos de uso de NereApp, la aplicación de registro diario para AESH.">
-<title>Términos de uso — NereApp</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="NereApp aplikazioaren erabilera-baldintzak. / Conditions d'utilisation de NereApp.">
+<title>Erabilera-baldintzak — NereApp</title>
 <style>
   :root { color-scheme: light; }
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.65; color: #1f2937; background: #f8fafc; margin: 0; }
-  header { background: #1d6fb8; color: #fff; padding: 1.5rem 1rem; }
+  #langBar { display: flex; gap: .5rem; justify-content: flex-end; max-width: 56rem; margin: 0 auto; padding: .75rem 1rem 0; }
+  #langBar button { font: inherit; font-size: .85rem; padding: .35rem .9rem; min-height: 36px; border-radius: 9999px; border: 1px solid #93c5fd; background: #fff; color: #1e40af; cursor: pointer; }
+  #langBar button[aria-pressed="true"] { background: #1e40af; border-color: #1e40af; color: #fff; font-weight: 600; }
+  header { background: #1d6fb8; color: #fff; padding: 1.25rem 1rem 1.5rem; }
   header h1 { max-width: 56rem; margin: 0 auto; font-size: 1.5rem; }
   header p { max-width: 56rem; margin: .25rem auto 0; font-size: .9rem; color: #dbeafe; }
   main { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 2rem; background: #fff; }
@@ -22,57 +25,138 @@
 </style>
 </head>
 <body>
+<div id="langBar" role="group" aria-label="Hizkuntza / Langue">
+  <button type="button" data-l="eu" aria-pressed="true">Euskara</button>
+  <button type="button" data-l="fr" aria-pressed="false">Français</button>
+</div>
 <header>
-  <h1>Términos de uso</h1>
-  <p>NereApp — Registro diario para AESH</p>
+  <section data-l="eu" data-title="Erabilera-baldintzak — NereApp">
+    <h1>Erabilera-baldintzak</h1>
+    <p>NereApp — AESHrentzako erregistro egunerokoa</p>
+  </section>
+  <section data-l="fr" data-title="Conditions d'utilisation — NereApp" hidden>
+    <h1>Conditions d'utilisation</h1>
+    <p>NereApp — Registre quotidien pour AESH</p>
+  </section>
 </header>
 <main>
-  <p>Al instalar o utilizar NereApp acepta estos términos. Si no los acepta, no utilice la aplicación. Estas páginas legales constituyen la información disponible sobre la aplicación.</p>
+<section data-l="eu">
+  <p>NereApp instalatzean edo erabiltzean baldintza hauek onartzen dituzu. Ez badituzu onartzen, ez erabili aplikazioa. Orri legal hauek dira aplikazioari buruzko eskuragarri dagoen informazioa.</p>
 
-  <h2>1. Objeto</h2>
-  <p>NereApp es una herramienta informática de apoyo para la elaboración y organización de registros diarios del personal de acompañamiento escolar (AESH / ASEM): seguimiento de alumnos, incidents, informes y estadísticas. Se ofrece para un uso educativo y asistencial de apoyo documental.</p>
+  <h2>1. Helburua</h2>
+  <p>NereApp eskola-laguntzako langileentzako (AESH) erregistro egunerokoak egiteko eta antolatzeko laguntza informatiko tresna bat da: ikasleen jarraipena, incidenteak, txostenak eta estatistikak. Erabilera didaktiko eta laguntzaile dokumentalerako eskaintzen da.</p>
 
-  <h2>2. No es un dispositivo médico</h2>
-  <p>NereApp <strong>no es un dispositivo médico</strong>, ni un producto sanitario, ni un software como dispositivo médico. No tiene finalidad diagnóstica, terapéutica ni de monitorización clínica. No sustituye el juicio de profesionales sanitarios, educativos ni de ningún otro tipo: los contenidos que se registren y las orientaciones que la aplicación pueda sugerir son ayudas documentales de carácter educativo y no constituyen consejo médico, psicológico ni pedagógico. Cualquier decisión relativa a la atención de un alumno debe tomarla el equipo profesional correspondiente.</p>
+  <h2>2. Ez da gailu medikoa</h2>
+  <p>NereApp <strong>ez da gailu medikoa</strong>, ez produktu sanitarioa, ez medikuntza-gailu gisa sailkatutako softwarea. Ez du helburu diagnostikorik, terapeutikorik ez klinika-jarraipenik. Ez du ordezkatzen osasun-, hezkuntza- eta beste edozein eremutako profesionalen iritzia: aplikazioan gorde daitezkeen edukiek eta aplikazioak proposa ditzakeen orientazioek laguntza dokumental didaktikoa besterik ez dute esan nahi, eta ez dute mediku-, psikologia- edo pedagogia-aholkurik osatzen. Ikasle baten arretari buruzko edozein erabaki dagokion talde profesionalak hartu behar du.</p>
 
-  <h2>3. Uso responsable</h2>
+  <h2>3. Erabilera arduratsua</h2>
   <ul>
-    <li>Usted es responsable del uso que haga de la aplicación y de la exactitud de los datos que registre.</li>
-    <li>Los registros pueden contener datos personales de alumnos, en particular menores de edad. Usted debe tratarlos conforme a la normativa de protección de datos aplicable y a los deberes de confidencialidad de su puesto.</li>
-    <li>No utilice la aplicación para fines ilícitos ni ajenos a su finalidad.</li>
-    <li>Proteja su PIN y su código de copia: son la única llave de sus datos, y la aplicación no puede recuperarlos por usted.</li>
+    <li>Zu zara aplikazioaren erabileraren eta erregistratzen dituzun datuen zehaztasunaren erantzule.</li>
+    <li>Erregistroek adingabeen (ikasleen) datu pertsonalak izan ditzakete. Datu horiek datu-pertsonalen araudian eta zure postuko konfidentzialtasun-betebeharren arabera tratatu behar dituzu.</li>
+    <li>Ez erabili aplikazioa helburu ilegaletarako ez bere xederi lotu gabekorako.</li>
+    <li>Babestu zure PINa eta kopia-kodea: horiek dira zure datuen gako bakarra, eta aplikazioak ezin dizku berreskuratu.</li>
   </ul>
 
-  <h2>4. Disponibilidad y soporte</h2>
-  <p>La aplicación funciona en el navegador y sin conexión. No se garantiza disponibilidad ininterrumpida ni compatibilidad con todos los dispositivos y navegadores. Estas páginas legales son la información disponible sobre la aplicación.</p>
+  <h2>4. Eskuragarritasuna</h2>
+  <p>Aplikazioa nabigatzailean eta konexiorik gabe funtzionatzen du. Ez da bermatzen etengabeko eskuragarritasuna ez gailu eta nabigatzaile guztiekin bateragarritasuna. Orri legal hauek dira aplikazioari buruzko eskuragarri dagoen informazioa.</p>
 
-  <h2>5. Propiedad intelectual</h2>
-  <p>El nombre NereApp y la aplicación son titularidad de su autor. La aplicación incorpora componentes de terceros publicados bajo licencias libres, cuya relación completa puede consultarse en la página <a href="licencias.html" style="color:#1d4ed8">Licencias</a>, que se aplican tal y como sus autores las publicaron.</p>
+  <h2>5. Jabetza intelektuala</h2>
+  <p>NereApp izena eta aplikazioa beraren egilearen jabetza dira. Aplikazioak libreki lizentziatutako hirugarrenen osagaiak ditu; horien zerrenda osoa <a href="licencias.html" data-page="licencias.html" data-eu="Lizentziak" data-fr="Licences" style="color:#1d4ed8">Lizentziak</a> orrian ikus daiteke, eta autoreek argitaratu zituzten lizentziek hala ezarritako moduan aplikatzen dira.</p>
 
-  <h2>6. Limitación de responsabilidad</h2>
-  <p>La aplicación se ofrece «tal cual» (as is), sin garantías de ningún tipo, expresas o implícitas. En la máxima medida permitida por la ley, el titular de la aplicación no será responsable de:</p>
+  <h2>6. Erantzukizunaren mugaketa</h2>
+  <p>Legeak ahalbidetzen duen neurri handienean, aplikazioaren titularra ez da erantzule izango honengatik:</p>
   <ul>
-    <li>Pérdida de datos: realice copias de seguridad periódicas y verifíquelas; el almacenamiento del navegador puede borrarse o llenarse por causas ajenas a la aplicación.</li>
-    <li>Decisiones educativas, sanitarias o administrativas adoptadas a partir de los registros.</li>
-    <li>Accesos al dispositivo por terceros, virus, fallos del navegador o del sistema operativo.</li>
-    <li>Cualquier daño indirecto o consecuente derivado del uso de la aplicación.</li>
+    <li>Datu-galerengatik: egin babeskopiak maiz eta egiaztatu itzazu; nabigatzailearen biltegiratzea aplikazioaren kontroletik kanpoko arrazoiengatik garbitu edo bete daiteke.</li>
+    <li>Erregistroetan oinarritutako hezkuntza-, osasun- edo administrazio-erabakiengatik.</li>
+    <li>Hirugarrenek gailura sartzeagatik, birusek, nabigatzailearen edo sistema eragilearen hutsegiteek.</li>
+    <li>Aplikazioaren erabileratik eratorritako zeharkako edo ondoriozko kalteengatik.</li>
   </ul>
 
-  <h2>7. Nulos parciales y modificación</h2>
-  <p>Si alguna cláusula de estos términos fuese nula, el resto seguirá vigente. La aplicación puede actualizarse; si los términos cambian, se publicarán en esta página.</p>
+  <h2>7. Itun partzialki baliogabeak eta aldaketak</h2>
+  <p>Baldintza hauetako klausula bat baliogabea balitz, gainerakoak indarrean jarraituko du. Aplikazioa eguneratu daiteke; baldintzak aldatuz gero, orri honetan argitaratuko dira.</p>
 
-  <h2>8. Ley aplicable</h2>
-  <p>Estos términos y el uso de la aplicación se rigen por la legislación francesa, sin perjuicio de las normas imperativas de protección del consumidor que resulten de aplicación en el lugar de residencia del usuario.</p>
+  <h2>8. Aplika daitekeen legea</h2>
+  <p>Baldintza hauek eta aplikazioaren erabilera frantziar legeak arautzen dituzte, erabiltzailearen bizilekuan aplikatu daitezkeen kontsumitzaile-babeserako araudi inperatiboen kalterik gabe.</p>
+</section>
+<section data-l="fr" data-title="Conditions d'utilisation — NereApp" hidden>
+  <p>En installant ou en utilisant NereApp, vous acceptez ces conditions. Si vous ne les acceptez pas, n'utilisez pas l'application. Ces pages légales constituent l'information disponible sur l'application.</p>
+
+  <h2>1. Objet</h2>
+  <p>NereApp est un outil informatique d'aide à l'élaboration et à l'organisation des registres quotidiens du personnel d'accompagnement scolaire (AESH) : suivi des élèves, incidents, rapports et statistiques. Elle est proposée pour un usage éducatif et de soutien documentaire.</p>
+
+  <h2>2. Ce n'est pas un dispositif médical</h2>
+  <p>NereApp <strong>n'est pas un dispositif médical</strong>, ni un produit de santé, ni un logiciel en tant que dispositif médical. Elle n'a aucune finalité diagnostique, thérapeutique ni de surveillance clinique. Elle ne remplace pas le jugement des professionnels de santé, de l'éducation ni d'aucun autre domaine : les contenus qui peuvent y être enregistrés et les orientations qu'elle peut suggérer sont des aides documentaires à caractère éducatif et ne constituent ni un conseil médical, ni psychologique, ni pédagogique. Toute décision concernant la prise en charge d'un élève relève de l'équipe professionnelle compétente.</p>
+
+  <h2>3. Utilisation responsable</h2>
+  <ul>
+    <li>Vous êtes responsable de l'usage que vous faites de l'application et de l'exactitude des données que vous enregistrez.</li>
+    <li>Les registres peuvent contenir des données personnelles d'élèves, en particulier mineurs. Vous devez les traiter conformément à la réglementation sur la protection des données et au secret professionnel de votre fonction.</li>
+    <li>N'utilisez pas l'application à des fins illicites ou étrangères à son objet.</li>
+    <li>Protégez votre code PIN et votre code de copie : ce sont les seules clés de vos données, et l'application ne peut pas les récupérer pour vous.</li>
+  </ul>
+
+  <h2>4. Disponibilité</h2>
+  <p>L'application fonctionne dans le navigateur et hors connexion. Aucune disponibilité ininterrompue ni compatibilité avec tous les appareils et navigateurs n'est garantie. Ces pages légales constituent l'information disponible sur l'application.</p>
+
+  <h2>5. Propriété intellectuelle</h2>
+  <p>Le nom NereApp et l'application sont la propriété de leur auteur. L'application incorpore des composants de tiers publiés sous licences libres ; leur liste complète figure sur la page <a href="licencias.html" data-page="licencias.html" data-eu="Lizentziak" data-fr="Licences" style="color:#1d4ed8">Licences</a>, et les licences s'appliquent telles que leurs auteurs les ont publiées.</p>
+
+  <h2>6. Limitation de responsabilité</h2>
+  <p>Dans la mesure maximale permise par la loi, le titulaire de l'application ne sera pas responsable :</p>
+  <ul>
+    <li>des pertes de données : effectuez des sauvegardes régulières et vérifiez-les ; le stockage du navigateur peut être effacé ou se remplir pour des raisons indépendantes de l'application ;</li>
+    <li>des décisions éducatives, sanitaires ou administratives prises à partir des registres ;</li>
+    <li>des accès à l'appareil par des tiers, des virus, ou des défaillances du navigateur ou du système d'exploitation ;</li>
+    <li>de tout dommage indirect ou consécutif résultant de l'utilisation de l'application.</li>
+  </ul>
+
+  <h2>7. Nullité partielle et modification</h2>
+  <p>Si une clause de ces conditions était nulle, les autres demeureraient applicables. L'application peut être mise à jour ; si les conditions changent, elles seront publiées sur cette page.</p>
+
+  <h2>8. Droit applicable</h2>
+  <p>Les présentes conditions et l'utilisation de l'application sont régies par le droit français, sans préjudice des règles impératives de protection du consommateur applicables au lieu de résidence de l'utilisateur.</p>
+</section>
 </main>
 <footer>
   <nav>
-    <a href="privacidad.html">Privacidad</a>
-    <a href="terminos.html">Términos de uso</a>
-    <a href="cookies.html">Cookies y almacenamiento</a>
-    <a href="transparencia.html">Transparencia</a>
-    <a href="licencias.html">Licencias</a>
+    <a href="privacidad.html" data-page="privacidad.html" data-eu="Pribatutasuna" data-fr="Confidentialité">Pribatutasuna</a>
+    <a href="terminos.html" data-page="terminos.html" data-eu="Erabilera-baldintzak" data-fr="Conditions d'utilisation">Erabilera-baldintzak</a>
+    <a href="cookies.html" data-page="cookies.html" data-eu="Cookieak eta biltegiratzea" data-fr="Cookies et stockage">Cookieak eta biltegiratzea</a>
+    <a href="transparencia.html" data-page="transparencia.html" data-eu="Gardentasuna" data-fr="Transparence">Gardentasuna</a>
+    <a href="licencias.html" data-page="licencias.html" data-eu="Lizentziak" data-fr="Licences">Lizentziak</a>
   </nav>
-  <p>Copyright © 2026 NereaApp — Todos los derechos reservados</p>
+  <p id="copyright" data-eu="Copyright © 2026 NereaApp — Eskubide guztiak erreserbaturik" data-fr="Copyright © 2026 NereaApp — Tous droits réservés">Copyright © 2026 NereaApp — Eskubide guztiak erreserbaturik</p>
 </footer>
+<script>
+(function () {
+  var LANGS = ['eu', 'fr'];
+  function initialLang() {
+    var p = new URLSearchParams(location.search).get('l');
+    if (p && LANGS.indexOf(p) !== -1) return p;
+    try { var s = localStorage.getItem('aesh_lang'); if (s && LANGS.indexOf(s) !== -1) return s; } catch (e) {}
+    var n = (navigator.language || '').slice(0, 2).toLowerCase();
+    if (n === 'fr') return 'fr';
+    return 'eu';
+  }
+  var lang = initialLang();
+  function apply() {
+    document.documentElement.lang = lang;
+    var sec = document.querySelector('section[data-l="' + lang + '"]');
+    if (sec) document.title = sec.getAttribute('data-title');
+    document.querySelectorAll('section[data-l]').forEach(function (s) { s.hidden = s.getAttribute('data-l') !== lang; });
+    document.querySelectorAll('#langBar button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.l === lang ? 'true' : 'false'); });
+    document.querySelectorAll('a[data-page]').forEach(function (a) {
+      a.href = a.getAttribute('data-page') + '?l=' + lang;
+      a.textContent = lang === 'eu' ? a.getAttribute('data-eu') : a.getAttribute('data-fr');
+    });
+    var c = document.getElementById('copyright');
+    if (c) c.textContent = lang === 'eu' ? c.getAttribute('data-eu') : c.getAttribute('data-fr');
+  }
+  document.querySelectorAll('#langBar button').forEach(function (b) {
+    b.addEventListener('click', function () { lang = b.dataset.l; apply(); });
+  });
+  apply();
+})();
+</script>
 </body>
 </html>

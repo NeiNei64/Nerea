@@ -1,16 +1,19 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="eu">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<meta name="description" content="Política de privacidad de NereApp, la aplicación de registro diario para AESH.">
-<title>Privacidad — NereApp</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="NereApp aplikazioaren pribatutasun-politika. / Politique de confidentialité de NereApp.">
+<title>Pribatutasuna — NereApp</title>
 <style>
   :root { color-scheme: light; }
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.65; color: #1f2937; background: #f8fafc; margin: 0; }
-  header { background: #1d6fb8; color: #fff; padding: 1.5rem 1rem; }
+  #langBar { display: flex; gap: .5rem; justify-content: flex-end; max-width: 56rem; margin: 0 auto; padding: .75rem 1rem 0; }
+  #langBar button { font: inherit; font-size: .85rem; padding: .35rem .9rem; min-height: 36px; border-radius: 9999px; border: 1px solid #93c5fd; background: #fff; color: #1e40af; cursor: pointer; }
+  #langBar button[aria-pressed="true"] { background: #1e40af; border-color: #1e40af; color: #fff; font-weight: 600; }
+  header { background: #1d6fb8; color: #fff; padding: 1.25rem 1rem 1.5rem; }
   header h1 { max-width: 56rem; margin: 0 auto; font-size: 1.5rem; }
   header p { max-width: 56rem; margin: .25rem auto 0; font-size: .9rem; color: #dbeafe; }
   main { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 2rem; background: #fff; }
@@ -26,80 +29,184 @@
 </style>
 </head>
 <body>
+<div id="langBar" role="group" aria-label="Hizkuntza / Langue">
+  <button type="button" data-l="eu" aria-pressed="true">Euskara</button>
+  <button type="button" data-l="fr" aria-pressed="false">Français</button>
+</div>
 <header>
-  <h1>Política de privacidad</h1>
-  <p>NereApp — Registro diario para AESH</p>
+  <section data-l="eu" data-title="Pribatutasuna — NereApp">
+    <h1>Pribatutasun-politika</h1>
+    <p>NereApp — AESHrentzako erregistro egunerokoa</p>
+  </section>
+  <section data-l="fr" data-title="Confidentialité — NereApp" hidden>
+    <h1>Politique de confidentialité</h1>
+    <p>NereApp — Registre quotidien pour AESH</p>
+  </section>
 </header>
 <main>
-  <p>Esta página explica, de forma clara y verificable en el propio funcionamiento de la aplicación, qué datos trata NereApp, dónde se guardan, cuándo salen del dispositivo y qué NO hace la aplicación.</p>
+<section data-l="eu">
+  <p>Orri honek azaltzen du, argi eta aplikazioaren funtzionamendu bera egiaztatuz, NereApp-ek zein datu tratatzen dituen, non gordetzen diren, noiz irteten diren gailutik eta zer EZ duen egiten aplikazioak.</p>
 
-  <h2>1. Qué es NereApp</h2>
-  <p>NereApp es una herramienta de registro diario para personal de apoyo escolar (AESH / ASEM). Funciona íntegramente en su navegador: no hay servidores propios de la aplicación, no hay cuentas de usuario y no existe ningún envío de datos a ningún servicio remoto.</p>
+  <h2>1. Zer da NereApp</h2>
+  <p>NereApp eskola-laguntzako langileentzako (AESH) erregistro egunerokoak egiteko tresna bat da. Nabigatzailean guztiz funtzionatzen du: ez dago aplikazioaren zerbitzaririk, ez dago erabiltzaile-konturik eta ez da daturik bidaltzen inongo zerbitzu urrunetara.</p>
 
-  <h2>2. Qué datos se guardan y dónde</h2>
-  <p>Todos los datos que introduce permanecen en su dispositivo, cifrados:</p>
+  <h2>2. Zer datu gordetzen dira eta non</h2>
+  <p>Sartzen dituzun datu guztiak zure gailuan gordetzen dira, zifratuta:</p>
   <table>
-    <tr><th>Dato</th><th>Dónde se guarda</th><th>Protección</th></tr>
-    <tr><td>Perfiles de alumnos y registros diarios</td><td>Almacenamiento local del navegador (localStorage)</td><td>Cifrados con AES-GCM de 256 bits; la clave se protege con su PIN (6 a 12 cifras) mediante derivación PBKDF2 (600.000 iteraciones)</td></tr>
-    <tr><td>Archivos adjuntos (imágenes, PDF, audio)</td><td>Base de datos IndexedDB del navegador</td><td>Cifrados con el mismo sistema</td></tr>
-    <tr><td>Preferencias (idioma, estado de copias, carpeta de copias elegida)</td><td>localStorage e IndexedDB</td><td>Sin contenido personal, salvo la referencia a la carpeta que usted elija</td></tr>
-    <tr><td>Copias de seguridad</td><td>Únicamente en la carpeta de su dispositivo que usted selecciona (carpeta NereappBakup) o en los archivos que usted descarga</td><td>Cifradas; se descifran con su código de copia</td></tr>
+    <tr><th>Datua</th><th>Non gordetzen da</th><th>Babesa</th></tr>
+    <tr><td>Ikasleen profilak eta erregistro egunerokoak</td><td>Nabigatzailearen biltegiratze lokala (localStorage)</td><td>AES-GCM 256 bitrekin zifratuta; gakoa zure PINak babesten du (6–12 zifra), PBKDF2 bidez eratorria (600.000 iterazio)</td></tr>
+    <tr><td>Erantsitako fitxategiak (irudiak, PDF, audioa)</td><td>Nabigatzailearen IndexedDB datu-basea</td><td>Sistema berarekin zifratuta</td></tr>
+    <tr><td>Hobespenak (hizkuntza, kopien egoera, aukeratutako karpeta)</td><td>localStorage eta IndexedDB</td><td>Pertsonazko edukirik gabe, zuk aukeratutako karpetaren erreferentzia izan ezik</td></tr>
+    <tr><td>Babeskopiak</td><td>Zuk aukeratutako karpetan bakarrik (NereappBakup karpeta) edo zuk deskargatzen dituzun fitxategietan</td><td>Zifratuta; zure kopia-kodearekin deszifratzen dira</td></tr>
   </table>
 
-  <h2>3. Qué datos salen del dispositivo y cuándo</h2>
-  <p>Nunca de forma automática. Ningún dato sale de su dispositivo salvo que usted lo decida expresamente, y en ese caso solo hacia destinos que usted elige:</p>
+  <h2>3. Zer datu irteten dira gailutik eta noiz</h2>
+  <p>Inoiz ez automatikoki. Daturik ez da ateratzen zure gailutik, zu esplizituki erabaki ezean, eta kasu horretan bakarrik zuk aukeratutako lekutara:</p>
   <ul>
-    <li>Al <strong>descargar</strong> una copia de seguridad o un PDF generado: el archivo se guarda donde usted indique.</li>
-    <li>Al <strong>compartir</strong> un PDF mediante la hoja de compartir del sistema: usted elige la aplicación de destino.</li>
-    <li>Al <strong>copiar</strong> el código de copia al portapapeles.</li>
-    <li>Las <strong>copias automáticas</strong> se escriben solo en la carpeta que usted autorizó en su propio dispositivo.</li>
+    <li><strong>Babeskopia edo PDF bat deskargatzean</strong>: fitxategia zuk adierazitako lekuan gordetzen da.</li>
+    <li><strong>PDF bat partekatzean</strong> sistemaren partekatzeko orriaren bidez: zuk aukeratzen duzu helburuko aplikazioa.</li>
+    <li><strong>Kopia-kodea arbelean kopiatzean</strong>.</li>
+    <li><strong>Babeskopia automatikoak</strong> zuk baimendutako karpetan idazten dira bakarrik, zure gailuan bertan.</li>
   </ul>
 
-  <h2>4. Permisos del dispositivo que pide la aplicación</h2>
-  <p>Estos son todos los permisos que NereApp puede solicitar, comprobables en el código de la aplicación:</p>
+  <h2>4. Aplikazioak eskatzen dituen baimenak</h2>
+  <p>Hauek dira NereApp-ek eska ditzakeen baimen guztiak, aplikazioaren kodean egiazta daitezkeenak:</p>
   <table>
-    <tr><th>Permiso</th><th>Cuándo</th><th>Para qué</th></tr>
-    <tr><td>Acceso a carpeta (solo lectura y escritura en la carpeta elegida)</td><td>Solo si usted pulsa «Elegir carpeta» en la configuración de copias</td><td>Guardar las copias de seguridad cifradas en la carpeta NereappBakup que usted selecciona. Es opcional: sin este permiso la aplicación funciona y las copias se descargan manualmente</td></tr>
-    <tr><td>Portapapeles (escritura)</td><td>Solo cuando usted pulsa el botón de copiar</td><td>Copiar el código de copia para guardarlo usted donde prefiera</td></tr>
-    <tr><td>Hoja de compartir del sistema</td><td>Solo cuando usted comparte un PDF</td><td>Entregar el archivo a la aplicación que usted elija (visor, correo, etc.)</td></tr>
+    <tr><th>Baimena</th><th>Noiz</th><th>Zer furatu</th></tr>
+    <tr><td>Karpeta baterako sarbidea (irakurketa eta idazketa, aukeratutako karpetan bakarrik)</td><td>Zuk «Karpeta aukeratu» sakatzen duzunean bakarrik</td><td>Babeskopiak zifratuta gordetzea zuk hautatutako NereappBakup karpetan. Aukerakoa da: baimen hori gabe aplikazioak funtzionatzen du eta kopiak eskuz deskargatzen dira</td></tr>
+    <tr><td>Arbelea (idazketa)</td><td>Zuk kopiatzeko botoia sakatzen duzunean bakarrik</td><td>Kopia-kodea kopiatzea, zuk nahi duzun lekuan gordetzea</td></tr>
+    <tr><td>Sistemaren partekatzeko orria</td><td>Zuk PDF bat partekatzean bakarrik</td><td>Fitxategia zuk aukeratutako aplikazioari ematea (ikustailea, posta, eta abar)</td></tr>
   </table>
-  <p>NereApp <strong>no</strong> solicita ubicación, cámara, micrófono, notificaciones ni ningún otro permiso.</p>
+  <p>NereApp-ek <strong>ez</strong> ditu eskatzen kokapena, kamera, mikrofonoa, jakinarazpenak eta ez beste baimenik.</p>
 
-  <h2>5. Qué NO hace la aplicación</h2>
+  <h2>5. Zer EZ duen egiten aplikazioak</h2>
   <ul>
-    <li>No crea cuentas de usuario ni pide datos de registro.</li>
-    <li>No envía datos a ningún servidor: no hay backend ni sincronización en la nube.</li>
-    <li>No utiliza analítica, telemetría ni seguimiento de ningún tipo.</li>
-    <li>No muestra publicidad ni contiene enlaces promocionales.</li>
-    <li>No vende, cede ni comparte datos con terceros.</li>
-    <li>No utiliza cookies (ver la página «Cookies y almacenamiento»).</li>
-    <li>No accede a datos de otras aplicaciones de su dispositivo.</li>
+    <li>Ez du erabiltzaile-konturik sortzen eta ez du erregistrorik eskatzen.</li>
+    <li>Ez du daturik zerbitzarira bidaltzen: ez dago atzerikotik (backend) eta ez dago hodeiko sinkronizaziorik.</li>
+    <li>Ez du analitikarik, telemetriarik ez jarraipenik egiten.</li>
+    <li>Ez du irrearlik erakusten ez esteka promozionalik.</li>
+    <li>Ez ditu datuak salten, uzten ez partekatzen inorekin.</li>
+    <li>Ez du cookierik erabiltzen (ikus «Cookieak eta biltegiratzea» orria).</li>
+    <li>Ez du zure gailuko beste aplikazio batzuetako daturik atzitzen.</li>
   </ul>
 
-  <h2>6. Derechos del usuario</h2>
-  <p>Como los datos nunca salen de su dispositivo y no existen titulares de datos frente a la aplicación, el control total es suyo en todo momento:</p>
+  <h2>6. Erabiltzailearen eskubideak</h2>
+  <p>Datuak ez direlako inoiz ateratzen zure gailutik eta titularririk ez dagoelako horien aurrean, kontrol osoa zuarena da uneoro:</p>
   <ul>
-    <li><strong>Acceso y rectificación:</strong> todos los datos son visibles y editables desde la propia aplicación.</li>
-    <li><strong>Portabilidad:</strong> puede descargar copias de seguridad cifradas (o de prueba, legibles) cuando quiera desde la configuración.</li>
-    <li><strong>Supresión:</strong> puede borrar registros y adjuntos concretos, vaciar la base de datos completa desde «Zona peligrosa» en la configuración, borrar los datos del sitio en la configuración de su navegador, o desinstalar la aplicación. Con cualquiera de estas acciones los datos desaparecen de su dispositivo, porque no existen copias en ningún otro sitio (salvo las copias de seguridad que usted haya guardado, que solo usted puede descifrar).</li>
-    <li><strong>Retirada del permiso de carpeta:</strong> puede revocar en cualquier momento el acceso a la carpeta de copias desde su navegador.</li>
+    <li><strong>Atzipena eta zuzenketa:</strong> datu guztiak ikusgai eta editagarri daude aplikazioan bertan.</li>
+    <li><strong>Eramangarritasuna:</strong> babeskopia zifratuak (edo irakurgarriak, probarako) deskarga ditzakezu noiz nahi konfigurazioan.</li>
+    <li><strong>Ezabaketa:</strong> erregistro eta erantsiak banaka bota ditzakezu, datu-base osoa hustu («Arrisku-eremua», konfigurazioan), nabigatzailearen guneko datuak ezabatu edo aplikazioa desinstalatu. Horietako edozeinekin datuak desagertu egiten dira zure gailutik, ez dagoelako bestelako kopiarik (zuk gorde dituzun babeskopiek izan ezik, eta horiek zuk bakarrik irakur ditzakezu).</li>
+    <li><strong>Karpetaren baimena atzera ematea:</strong> nabigatzailearen ezarpenetan ezezta diezaiokezu beti karpetarako sarbideari.</li>
   </ul>
 
-  <h2>7. Responsabilidad sobre los datos de terceros</h2>
-  <p>Los registros pueden contener datos personales de alumnos menores de edad. La aplicación es una herramienta de trabajo: quien la utiliza es responsable de tratar esos datos conforme a la normativa de protección de datos y a los deberes de confidencialidad de su puesto. La aplicación ayuda a cumplirlos manteniendo todos los datos cifrados en el dispositivo y sin enviarlos a nadie.</p>
+  <h2>7. Hirugarrenen datuei buruzko erantzukizuna</h2>
+  <p>Erregistroek adingabeen (ikasleen) datu pertsonalak izan ditzakete. Aplikazioa lan-tresna bat da: erabiltzen duzunak datu horiek datu-pertsonalen araudian eta zure postuko konfidentzialtasun- betebeharren arabera tratatu behar ditu. Aplikazioak horretan laguntzen du: datu guztiak gailuan zifratuta gordetzen ditu eta inori ez die bidaltzen.</p>
 
-  <h2>8. Conservación</h2>
-  <p>Los datos se conservan en su dispositivo hasta que usted los borra. No hay plazos de conservación impuestos por la aplicación ni copias ocultas.</p>
+  <h2>8. Kontserbazioa</h2>
+  <p>Datuak zure gailuan gordetzen dira zu ezabatu arte. Aplikazioak ez du kontserbazio-epe propioak ezartzen eta ez dago ezkutuko kopiarik.</p>
+</section>
+<section data-l="fr" data-title="Confidentialité — NereApp" hidden>
+  <p>Cette page explique, de façon claire et vérifiable dans le fonctionnement même de l'application, quelles données NereApp traite, où elles sont conservées, quand elles quittent l'appareil et ce que l'application ne fait pas.</p>
+
+  <h2>1. Qu'est-ce que NereApp</h2>
+  <p>NereApp est un outil de registre quotidien destiné au personnel d'accompagnement scolaire (AESH). Elle fonctionne entièrement dans votre navigateur : il n'existe aucun serveur propre à l'application, aucun compte utilisateur, et aucune donnée n'est envoyée vers un service distant.</p>
+
+  <h2>2. Quelles données sont conservées et où</h2>
+  <p>Toutes les données que vous saisissez restent sur votre appareil, chiffrées :</p>
+  <table>
+    <tr><th>Donnée</th><th>Où elle est conservée</th><th>Protection</th></tr>
+    <tr><td>Profils d'élèves et registres quotidiens</td><td>Stockage local du navigateur (localStorage)</td><td>Chiffrées en AES-GCM 256 bits ; la clé est protégée par votre code PIN (6 à 12 chiffres) dérivé via PBKDF2 (600 000 itérations)</td></tr>
+    <tr><td>Fichiers joints (images, PDF, audio)</td><td>Base de données IndexedDB du navigateur</td><td>Chiffrés avec le même système</td></tr>
+    <tr><td>Préférences (langue, état des copies, dossier choisi)</td><td>localStorage et IndexedDB</td><td>Sans contenu personnel, hormis la référence au dossier que vous avez choisi</td></tr>
+    <tr><td>Sauvegardes</td><td>Uniquement dans le dossier que vous avez choisi (dossier NereappBakup) ou dans les fichiers que vous téléchargez</td><td>Chiffrées ; elles se déchiffrent avec votre code de copie</td></tr>
+  </table>
+
+  <h2>3. Quand des données quittent l'appareil</h2>
+  <p>Jamais automatiquement. Aucune donnée ne quitte votre appareil à moins que vous ne le décidiez expressément, et dans ce cas uniquement vers des destinations que vous choisissez :</p>
+  <ul>
+    <li>Lorsque vous <strong>téléchargez</strong> une sauvegarde ou un PDF : le fichier est enregistré où vous l'indiquez.</li>
+    <li>Lorsque vous <strong>partagez</strong> un PDF via la feuille de partage du système : vous choisissez l'application de destination.</li>
+    <li>Lorsque vous <strong>copiez</strong> le code de copie vers le presse-papiers.</li>
+    <li>Les <strong>sauvegardes automatiques</strong> ne s'écrivent que dans le dossier que vous avez autorisé, sur votre propre appareil.</li>
+  </ul>
+
+  <h2>4. Autorisations demandées par l'application</h2>
+  <p>Voici toutes les autorisations que NereApp peut demander, vérifiables dans le code de l'application :</p>
+  <table>
+    <tr><th>Autorisation</th><th>Quand</th><th>Pour quoi</th></tr>
+    <tr><td>Accès à un dossier (lecture et écriture, uniquement dans le dossier choisi)</td><td>Uniquement si vous appuyez sur « Choisir le dossier »</td><td>Enregistrer les sauvegardes chiffrées dans le dossier NereappBakup que vous sélectionnez. Facultatif : sans cette autorisation, l'application fonctionne et les copies se téléchargent manuellement</td></tr>
+    <tr><td>Presse-papiers (écriture)</td><td>Uniquement lorsque vous appuyez sur le bouton copier</td><td>Copier le code de copie pour le conserver où vous le souhaitez</td></tr>
+    <tr><td>Feuille de partage du système</td><td>Uniquement lorsque vous partagez un PDF</td><td>Remettre le fichier à l'application que vous choisissez (lecteur, courriel, etc.)</td></tr>
+  </table>
+  <p>NereApp <strong>ne</strong> demande <strong>pas</strong> la localisation, l'appareil photo, le micro, les notifications ni aucune autre autorisation.</p>
+
+  <h2>5. Ce que l'application NE fait pas</h2>
+  <ul>
+    <li>Elle ne crée pas de comptes utilisateur et ne demande aucune inscription.</li>
+    <li>Elle n'envoie aucune donnée à un serveur : il n'y a ni backend ni synchronisation dans le cloud.</li>
+    <li>Elle n'utilise aucune analytique, télémétrie ni suivi d'aucune sorte.</li>
+    <li>Elle n'affiche aucune publicité ni lien promotionnel.</li>
+    <li>Elle ne vend, ne cède et ne partage aucune donnée avec qui que ce soit.</li>
+    <li>Elle n'utilise pas de cookies (voir la page « Cookies et stockage »).</li>
+    <li>Elle n'accède pas aux données des autres applications de votre appareil.</li>
+  </ul>
+
+  <h2>6. Droits de l'utilisateur</h2>
+  <p>Les données ne quittant jamais votre appareil, vous en avez le contrôle total à tout moment :</p>
+  <ul>
+    <li><strong>Accès et rectification :</strong> toutes les données sont visibles et modifiables dans l'application même.</li>
+    <li><strong>Portabilité :</strong> vous pouvez télécharger à tout moment des sauvegardes chiffrées (ou lisibles, pour un test) depuis la configuration.</li>
+    <li><strong>Suppression :</strong> vous pouvez supprimer des registres et des fichiers joints un par un, vider toute la base (« Zone dangereuse » dans la configuration), effacer les données du site dans votre navigateur ou désinstaller l'application. Dans tous ces cas, les données disparaissent de votre appareil, car il n'existe aucune autre copie (hormis les sauvegardes que vous avez enregistrées, que vous seul pouvez déchiffrer).</li>
+    <li><strong>Retrait de l'autorisation du dossier :</strong> vous pouvez révoquer à tout moment, dans les réglages du navigateur, l'accès au dossier des copies.</li>
+  </ul>
+
+  <h2>7. Responsabilité sur les données de tiers</h2>
+  <p>Les registres peuvent contenir des données personnelles d'élèves mineurs. L'application est un outil de travail : celui qui l'utilise est responsable de traiter ces données conformément à la réglementation sur la protection des données et au secret professionnel de sa fonction. L'application y contribue en gardant toutes les données chiffrées sur l'appareil, sans les envoyer à personne.</p>
+
+  <h2>8. Conservation</h2>
+  <p>Les données sont conservées sur votre appareil jusqu'à ce que vous les supprimiez. L'application n'impose aucun délai de conservation et il n'existe aucune copie cachée.</p>
+</section>
 </main>
 <footer>
   <nav>
-    <a href="privacidad.html">Privacidad</a>
-    <a href="terminos.html">Términos de uso</a>
-    <a href="cookies.html">Cookies y almacenamiento</a>
-    <a href="transparencia.html">Transparencia</a>
-    <a href="licencias.html">Licencias</a>
+    <a href="privacidad.html" data-page="privacidad.html" data-eu="Pribatutasuna" data-fr="Confidentialité">Pribatutasuna</a>
+    <a href="terminos.html" data-page="terminos.html" data-eu="Erabilera-baldintzak" data-fr="Conditions d'utilisation">Erabilera-baldintzak</a>
+    <a href="cookies.html" data-page="cookies.html" data-eu="Cookieak eta biltegiratzea" data-fr="Cookies et stockage">Cookieak eta biltegiratzea</a>
+    <a href="transparencia.html" data-page="transparencia.html" data-eu="Gardentasuna" data-fr="Transparence">Gardentasuna</a>
+    <a href="licencias.html" data-page="licencias.html" data-eu="Lizentziak" data-fr="Licences">Lizentziak</a>
   </nav>
-  <p>Copyright © 2026 NereaApp — Todos los derechos reservados</p>
+  <p id="copyright" data-eu="Copyright © 2026 NereaApp — Eskubide guztiak erreserbaturik" data-fr="Copyright © 2026 NereaApp — Tous droits réservés">Copyright © 2026 NereaApp — Eskubide guztiak erreserbaturik</p>
 </footer>
+<script>
+(function () {
+  var LANGS = ['eu', 'fr'];
+  function initialLang() {
+    var p = new URLSearchParams(location.search).get('l');
+    if (p && LANGS.indexOf(p) !== -1) return p;
+    try { var s = localStorage.getItem('aesh_lang'); if (s && LANGS.indexOf(s) !== -1) return s; } catch (e) {}
+    var n = (navigator.language || '').slice(0, 2).toLowerCase();
+    if (n === 'fr') return 'fr';
+    return 'eu';
+  }
+  var lang = initialLang();
+  function apply() {
+    document.documentElement.lang = lang;
+    var sec = document.querySelector('section[data-l="' + lang + '"]');
+    if (sec) document.title = sec.getAttribute('data-title');
+    document.querySelectorAll('section[data-l]').forEach(function (s) { s.hidden = s.getAttribute('data-l') !== lang; });
+    document.querySelectorAll('#langBar button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.l === lang ? 'true' : 'false'); });
+    document.querySelectorAll('a[data-page]').forEach(function (a) {
+      a.href = a.getAttribute('data-page') + '?l=' + lang;
+      a.textContent = lang === 'eu' ? a.getAttribute('data-eu') : a.getAttribute('data-fr');
+    });
+    var c = document.getElementById('copyright');
+    if (c) c.textContent = lang === 'eu' ? c.getAttribute('data-eu') : c.getAttribute('data-fr');
+  }
+  document.querySelectorAll('#langBar button').forEach(function (b) {
+    b.addEventListener('click', function () { lang = b.dataset.l; apply(); });
+  });
+  apply();
+})();
+</script>
 </body>
 </html>

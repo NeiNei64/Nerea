@@ -1,16 +1,19 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="eu">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<meta name="description" content="Transparencia: financiación, publicidad, analítica y servicios de terceros de NereApp.">
-<title>Transparencia — NereApp</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="NereApp-en gardentasuna: finantzazioa, irrearla, analitika eta hirugarrenen zerbitzuak. / Transparence : financement, publicité, analytique et services de tiers de NereApp.">
+<title>Gardentasuna — NereApp</title>
 <style>
   :root { color-scheme: light; }
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.65; color: #1f2937; background: #f8fafc; margin: 0; }
-  header { background: #1d6fb8; color: #fff; padding: 1.5rem 1rem; }
+  #langBar { display: flex; gap: .5rem; justify-content: flex-end; max-width: 56rem; margin: 0 auto; padding: .75rem 1rem 0; }
+  #langBar button { font: inherit; font-size: .85rem; padding: .35rem .9rem; min-height: 36px; border-radius: 9999px; border: 1px solid #93c5fd; background: #fff; color: #1e40af; cursor: pointer; }
+  #langBar button[aria-pressed="true"] { background: #1e40af; border-color: #1e40af; color: #fff; font-weight: 600; }
+  header { background: #1d6fb8; color: #fff; padding: 1.25rem 1rem 1.5rem; }
   header h1 { max-width: 56rem; margin: 0 auto; font-size: 1.5rem; }
   header p { max-width: 56rem; margin: .25rem auto 0; font-size: .9rem; color: #dbeafe; }
   main { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 2rem; background: #fff; }
@@ -22,38 +25,100 @@
 </style>
 </head>
 <body>
+<div id="langBar" role="group" aria-label="Hizkuntza / Langue">
+  <button type="button" data-l="eu" aria-pressed="true">Euskara</button>
+  <button type="button" data-l="fr" aria-pressed="false">Français</button>
+</div>
 <header>
-  <h1>Transparencia</h1>
-  <p>NereApp — Registro diario para AESH</p>
+  <section data-l="eu" data-title="Gardentasuna — NereApp">
+    <h1>Gardentasuna</h1>
+    <p>NereApp — AESHrentzako erregistro egunerokoa</p>
+  </section>
+  <section data-l="fr" data-title="Transparence — NereApp" hidden>
+    <h1>Transparence</h1>
+    <p>NereApp — Registre quotidien pour AESH</p>
+  </section>
 </header>
 <main>
-  <p>Esta página declara con claridad de qué vive la aplicación, qué intereses económicos hay detrás y qué relaciones tiene con terceros.</p>
+<section data-l="eu">
+  <p>Orri honek argi deklaratzen du zerrekin bizi den aplikazioa, zein interes ekonomiko daude atzean eta zer harreman ditu hirugarrenekin.</p>
 
-  <h2>1. Financiación</h2>
-  <p>NereApp no recibe financiación de empresas, instituciones ni inversores, no tiene versión de pago, suscripciones ni compras dentro de la aplicación, y no se financia con sus datos: los datos ni siquiera llegan a salir de su dispositivo.</p>
+  <h2>1. Finantzazioa</h2>
+  <p>NereApp-ek ez du finantzaziorik jasotzen enpresa, erakunde edo inbertitzaileetatik, ez du ordainpeko bertsiorik, harpidetzarik ez aplikazio barruko erosketarik, eta ez da bere datuekin finantzatzen: datuak ez dira inola ere iristen zure gailutik atera.</p>
 
-  <h2>2. Publicidad</h2>
-  <p>No hay publicidad de ningún tipo: ni banners, ni anuncios intersticiales, ni enlaces patrocinados, ni contenido promocional.</p>
+  <h2>2. Irrearla</h2>
+  <p>Ez dago irrearlik mota guztietan: ez bannerrik, ez tarteko iragarpenik, ez esteka babesturik, ez promozio-edukirik.</p>
 
-  <h2>3. Analítica y telemetría</h2>
-  <p>No hay analítica, ni estadísticas de uso, ni telemetría, ni informes de error enviados a nadie. La aplicación no realiza ninguna conexión de red más allá de descargarse a sí misma la primera vez; a partir de ahí funciona sin conexión.</p>
+  <h2>3. Analitika eta telemetria</h2>
+  <p>Ez dago analitikarik, ez erabilera-estatistikarik, ez telemetriarik, ez inori bidalitako erroreen berri-ematerik. Aplikazioak ez du sare-konexiorik egiten bere burua lehen aldiz deskargatzeko izan ezik; horretatik aurrera konexiorik gabe funtzionatzen du.</p>
 
-  <h2>4. Venta o cesión de datos</h2>
-  <p>No se venden, ceden, alquilan ni comparten datos con nadie, porque la aplicación no recoge datos en ningún servidor: todo permanece cifrado en su dispositivo y solo usted puede leerlo y decidir qué hacer con ello.</p>
+  <h2>4. Datuen salmenta edo uztea</h2>
+  <p>Ez dira datuak salten, uzten, alokatzen ez partekatzen inorekin, aplikazioak ez duelako daturik biltzen zerbitzari batean: dena zifratuta gordetzen da zure gailuan, eta zuk bakarrik irakur eta erabaki dezake zer egin harekin.</p>
 
-  <h2>5. Servicios de terceros</h2>
-  <p>NereApp <strong>no utiliza servicios de terceros remotos</strong>: no carga bibliotecas desde CDN, no usa fuentes externas, no llama a API externas y no incorpora rastreadores. Todos los componentes de terceros que emplea (bibliotecas de gráficas, generación de PDF y estilos) están incluidos dentro de los propios archivos de la aplicación y se ejecutan en su navegador sin contactar con nadie. Su titularidad y licencias se detallan en la página <a href="licencias.html" style="color:#1d4ed8">Licencias</a>.</p>
-  <p>El único servicio implicado es el alojamiento web desde el que su navegador descarga la aplicación la primera vez (o cuando hay actualización); ese alojamiento sirve los archivos públicos de la aplicación y no recibe datos suyos.</p>
+  <h2>5. Hirugarrenen zerbitzuak</h2>
+  <p>NereApp-ek <strong>ez ditu erabiltzen hirugarrenen urruneko zerbitzuak</strong>: ez ditu liburutegiak CDN-etik kargatzen, ez ditu kanpo letra-tipoak erabiltzen, ez ditu kanpo APIetara deirik egiten eta ez ditu jarraipen-elementurik sartzen. Erabiltzen dituen hirugarrenen osagai guztiak (grafika-, PDF- eta estilo-bibliotekak) aplikazioaren fitxategien barruan daude eta zure nabigatzailean exekutatzen dira inorekin kontaktatu gabe. Bere titulartasuna eta lizentziak <a href="licencias.html" data-page="licencias.html" data-eu="Lizentziak" data-fr="Licences" style="color:#1d4ed8">Lizentziak</a> orrian xehatzen dira.</p>
+  <p>Inplikatutako zerbitzu bakarra da aplikazioa lehen aldiz deskargatzen den webeko ostatua (edo eguneratze bat dagoenean); ostatu horrek aplikazioaren fitxategi publikoak besterik ez ditu zerbitzatzen, eta ez du zure daturik jasotzen.</p>
+</section>
+<section data-l="fr" data-title="Transparence — NereApp" hidden>
+  <p>Cette page déclare clairement de quoi vit l'application, quels intérêts économiques se trouvent derrière et quelles relations elle entretient avec des tiers.</p>
+
+  <h2>1. Financement</h2>
+  <p>NereApp ne reçoit aucun financement d'entreprises, d'institutions ni d'investisseurs, n'a pas de version payante, d'abonnements ni d'achats intégrés, et ne se finance pas avec vos données : les données ne quittent même pas votre appareil.</p>
+
+  <h2>2. Publicité</h2>
+  <p>Il n'y a aucune publicité d'aucune sorte : ni bannières, ni annonces interstitielles, ni liens sponsorisés, ni contenu promotionnel.</p>
+
+  <h2>3. Analytique et télémétrie</h2>
+  <p>Pas d'analytique, pas de statistiques d'usage, pas de télémétrie, aucun rapport d'erreur envoyé à qui que ce soit. L'application n'effectue aucune connexion réseau au-delà de son propre premier téléchargement ; ensuite, elle fonctionne hors connexion.</p>
+
+  <h2>4. Vente ou cession de données</h2>
+  <p>Aucune donnée n'est vendue, cédée, louée ni partagée avec quiconque, car l'application ne collecte aucune donnée sur un serveur : tout reste chiffré sur votre appareil, et vous seul pouvez le lire et décider quoi en faire.</p>
+
+  <h2>5. Services de tiers</h2>
+  <p>NereApp <strong>n'utilise aucun service de tiers distant</strong> : elle ne charge aucune bibliothèque depuis un CDN, n'utilise aucune police externe, n'appelle aucune API externe et n'incorpore aucun traceur. Tous les composants de tiers qu'elle emploie (bibliothèques de graphiques, de génération de PDF et de styles) sont inclus dans les propres fichiers de l'application et s'exécutent dans votre navigateur sans contacter personne. Leur titularité et leurs licences sont détaillées sur la page <a href="licencias.html" data-page="licencias.html" data-eu="Lizentziak" data-fr="Licences" style="color:#1d4ed8">Licences</a>.</p>
+  <p>Le seul service impliqué est l'hébergement web depuis lequel votre navigateur télécharge l'application la première fois (ou lorsqu'une mise à jour existe) ; cet hébergement sert uniquement les fichiers publics de l'application et ne reçoit aucune donnée de votre part.</p>
+</section>
 </main>
 <footer>
   <nav>
-    <a href="privacidad.html">Privacidad</a>
-    <a href="terminos.html">Términos de uso</a>
-    <a href="cookies.html">Cookies y almacenamiento</a>
-    <a href="transparencia.html">Transparencia</a>
-    <a href="licencias.html">Licencias</a>
+    <a href="privacidad.html" data-page="privacidad.html" data-eu="Pribatutasuna" data-fr="Confidentialité">Pribatutasuna</a>
+    <a href="terminos.html" data-page="terminos.html" data-eu="Erabilera-baldintzak" data-fr="Conditions d'utilisation">Erabilera-baldintzak</a>
+    <a href="cookies.html" data-page="cookies.html" data-eu="Cookieak eta biltegiratzea" data-fr="Cookies et stockage">Cookieak eta biltegiratzea</a>
+    <a href="transparencia.html" data-page="transparencia.html" data-eu="Gardentasuna" data-fr="Transparence">Gardentasuna</a>
+    <a href="licencias.html" data-page="licencias.html" data-eu="Lizentziak" data-fr="Licences">Lizentziak</a>
   </nav>
-  <p>Copyright © 2026 NereaApp — Todos los derechos reservados</p>
+  <p id="copyright" data-eu="Copyright © 2026 NereaApp — Eskubide guztiak erreserbaturik" data-fr="Copyright © 2026 NereaApp — Tous droits réservés">Copyright © 2026 NereaApp — Eskubide guztiak erreserbaturik</p>
 </footer>
+<script>
+(function () {
+  var LANGS = ['eu', 'fr'];
+  function initialLang() {
+    var p = new URLSearchParams(location.search).get('l');
+    if (p && LANGS.indexOf(p) !== -1) return p;
+    try { var s = localStorage.getItem('aesh_lang'); if (s && LANGS.indexOf(s) !== -1) return s; } catch (e) {}
+    var n = (navigator.language || '').slice(0, 2).toLowerCase();
+    if (n === 'fr') return 'fr';
+    return 'eu';
+  }
+  var lang = initialLang();
+  function apply() {
+    document.documentElement.lang = lang;
+    var sec = document.querySelector('section[data-l="' + lang + '"]');
+    if (sec) document.title = sec.getAttribute('data-title');
+    document.querySelectorAll('section[data-l]').forEach(function (s) { s.hidden = s.getAttribute('data-l') !== lang; });
+    document.querySelectorAll('#langBar button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.l === lang ? 'true' : 'false'); });
+    document.querySelectorAll('a[data-page]').forEach(function (a) {
+      a.href = a.getAttribute('data-page') + '?l=' + lang;
+      a.textContent = lang === 'eu' ? a.getAttribute('data-eu') : a.getAttribute('data-fr');
+    });
+    var c = document.getElementById('copyright');
+    if (c) c.textContent = lang === 'eu' ? c.getAttribute('data-eu') : c.getAttribute('data-fr');
+  }
+  document.querySelectorAll('#langBar button').forEach(function (b) {
+    b.addEventListener('click', function () { lang = b.dataset.l; apply(); });
+  });
+  apply();
+})();
+</script>
 </body>
 </html>

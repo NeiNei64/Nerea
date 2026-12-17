@@ -1,16 +1,19 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="eu">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<meta name="description" content="Cookies y almacenamiento local en NereApp: qué se guarda, por qué no se necesita consentimiento y cómo borrarlo.">
-<title>Cookies y almacenamiento — NereApp</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="NereApp-en cookieak eta biltegiratze lokala. / Cookies et stockage local dans NereApp.">
+<title>Cookieak eta biltegiratzea — NereApp</title>
 <style>
   :root { color-scheme: light; }
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.65; color: #1f2937; background: #f8fafc; margin: 0; }
-  header { background: #1d6fb8; color: #fff; padding: 1.5rem 1rem; }
+  #langBar { display: flex; gap: .5rem; justify-content: flex-end; max-width: 56rem; margin: 0 auto; padding: .75rem 1rem 0; }
+  #langBar button { font: inherit; font-size: .85rem; padding: .35rem .9rem; min-height: 36px; border-radius: 9999px; border: 1px solid #93c5fd; background: #fff; color: #1e40af; cursor: pointer; }
+  #langBar button[aria-pressed="true"] { background: #1e40af; border-color: #1e40af; color: #fff; font-weight: 600; }
+  header { background: #1d6fb8; color: #fff; padding: 1.25rem 1rem 1.5rem; }
   header h1 { max-width: 56rem; margin: 0 auto; font-size: 1.5rem; }
   header p { max-width: 56rem; margin: .25rem auto 0; font-size: .9rem; color: #dbeafe; }
   main { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 2rem; background: #fff; }
@@ -26,43 +29,110 @@
 </style>
 </head>
 <body>
+<div id="langBar" role="group" aria-label="Hizkuntza / Langue">
+  <button type="button" data-l="eu" aria-pressed="true">Euskara</button>
+  <button type="button" data-l="fr" aria-pressed="false">Français</button>
+</div>
 <header>
-  <h1>Cookies y almacenamiento</h1>
-  <p>NereApp — Registro diario para AESH</p>
+  <section data-l="eu" data-title="Cookieak eta biltegiratzea — NereApp">
+    <h1>Cookieak eta biltegiratzea</h1>
+    <p>NereApp — AESHrentzako erregistro egunerokoa</p>
+  </section>
+  <section data-l="fr" data-title="Cookies et stockage — NereApp" hidden>
+    <h1>Cookies et stockage</h1>
+    <p>NereApp — Registre quotidien pour AESH</p>
+  </section>
 </header>
 <main>
-  <h2>1. Conclusión: no se necesita aviso ni consentimiento de cookies</h2>
-  <p><strong>NereApp no utiliza cookies</strong> en ningún caso: no establece ninguna cookie HTTP (ninguna cabecera <code>Set-Cookie</code>), no utiliza cookies de seguimiento, de analítica, de publicidad ni de ningún otro tipo, ni carga recursos de terceros que pudieran establecerlas.</p>
-  <p>El almacenamiento local que utiliza (descrito a continuación) queda dentro de la <strong>excepción legal de consentimiento</strong> del artículo 5.3 de la Directiva 2002/58/CE (directiva ePrivacy), incorporada a los ordenamientos europeo, español y francés: no se exige consentimiento cuando el almacenamiento o acceso responde a la <em>ejecución de la prestación de un servicio de la sociedad de la información solicitado expresamente por el usuario</em>. Todo lo que NereApp guarda es estrictamente necesario para prestar el servicio que usted pide al usarla: conservar sus registros cifrados, sus adjuntos, sus copias de seguridad y sus preferencias. No hay almacenamiento orientado a analítica, publicidad o seguimiento, que es el que motivaría un banner de consentimiento.</p>
-  <p>Por tanto, <strong>la aplicación no necesita aviso de cookies ni solicitud de consentimiento</strong>, y así lo razona: no hay cookies; el almacenamiento funcional existente es indispensable para el servicio solicitado expresamente (si se vaciara, se perderían precisamente los datos que la aplicación existe para guardar); y no existen terceros que accedan al dispositivo con finalidad propia.</p>
+<section data-l="eu">
+  <h2>1. Ondorioa: ez da cookie-oharrik ez baimenik behar</h2>
+  <p><strong>NereApp-ek ez du cookierik erabiltzen</strong>, kasurik ere ez: ez du cookie HTTP bakar bat ezartzen (<code>Set-Cookie</code> goiburu bakar bat ere ez), ez jarraipen-, analitika-, irrearlako- ez bestelako cookierik erabiltzen, eta ez ditu kargatzen cookirik ezarri dezaketen hirugarrenen baliabideak.</p>
+  <p>Erabiltzen duen biltegiratze lokala (jarraian zehazten dena) <strong>baimenaren salbuespen legalaren</strong> barruan dago, 2002/58/EE Zuzentarauaren (ePrivacy) 5.3 artikuluaren arabera: ez da baimenik behar gailuan informazioa gorde edo atzitzeko, erabiltzaileak esplizituki eskatutako zerbitzua <em>prestatzeko</em> erabat beharrezkoa denean. NereApp-ek gordetzen duen guztia zorrozki beharrezkoa da eska diezazun zerbitzua emateko: zure erregistro zifratuak, erantsiak, babeskopiak eta hobespenak gordetzea. Ez dago analitika-, irrearlako- edo jarraipen-biltegiratzerik, hau da, baimen-oharra eskatuko lukeenik.</p>
+  <p>Hori dela eta, <strong>aplikazioak ez du cookie-oharrik ez baimen-eskaerarik behar</strong>, eta arrazoitzen da: ez da cookierik erabiltzen; funtzionaltasun-biltegiratzea ezinbestekoa da esplizituki eskatutako zerbitzurako (hustuko balitz, aplikazioa datu horiek gordetzeko existitzen baita); eta ez dago hirugarrenik gailura bere kabuz sartzen denik.</p>
 
-  <h2>2. Qué guarda exactamente la aplicación</h2>
+  <h2>2. Zehazki zer gordetzen du aplikazioak</h2>
   <table>
-    <tr><th>Almacén</th><th>Contenido</th><th>Finalidad</th></tr>
-    <tr><td>localStorage</td><td>Datos de la aplicación cifrados (perfiles, registros, ajustes), idioma elegido (<code>aesh_lang</code>), referencias de estado de las copias de seguridad</td><td>Prestar el servicio: conservar sus datos en el dispositivo, de forma cifrada y disponible sin conexión</td></tr>
-    <tr><td>IndexedDB</td><td>Archivos adjuntos cifrados (imágenes, PDF, audio) y el identificador interno de la carpeta de copias que usted autorizó</td><td>Guardar archivos que exceden del tamaño del almacenamiento local y poder escribir copias en su carpeta</td></tr>
-    <tr><td>Caché del service worker (Cache API)</td><td>Los archivos de la propia aplicación (interfaz, iconos, manifest)</td><td>Permitir que la aplicación funcione sin conexión y se instale como aplicación</td></tr>
-    <tr><td>Descargas</td><td>Copias de seguridad cifradas y PDF que usted genera o descarga</td><td>Solo se crean cuando usted lo pide, en las carpetas que usted indique</td></tr>
+    <tr><th>Biltegiratzea</th><th>Edukia</th><th>Xedea</th></tr>
+    <tr><td>localStorage</td><td>Aplikazioaren datu zifratuak (profilak, erregistroak, ezarpenak), aukeratutako hizkuntza (<code>aesh_lang</code>), babeskopien egoeraren erreferentziak</td><td>Zerbitzua ematea: zure datuak zure gailuan gordetzea, zifratuta eta konexiorik gabe eskuragarri</td></tr>
+    <tr><td>IndexedDB</td><td>Erantsitako fitxategi zifratuak (irudiak, PDF, audioa) eta zuk baimendutako kopien karpetaren barne-identifikatzailea</td><td>Biltegiratze lokalarentzako handiegiak diren fitxategiak gordetzea eta kopien karpetan idatz ahal izatea</td></tr>
+    <tr><td>Service worker-en katxeaa (Cache API)</td><td>Aplikazioaren fitxategiak (interfazea, ikonoak, manifest-a)</td><td>Aplikazioak konexiorik gabe funtziona dezan eta aplikazio gisa instala daitezen</td></tr>
+    <tr><td>Deskargak</td><td>Zifratutako babeskopiak eta zuk sortu edo deskargatzen dituzun PDF-ak</td><td>Zuk eskatzen duzunean bakarrik sortzen dira, zuk adierazitako karpetetan</td></tr>
   </table>
-  <p>El código de copia y el PIN no se envían a ningún sitio: el primero se guarda cifrado junto a sus datos y el segundo no se almacena nunca en claro.</p>
+  <p>Kopia-kodea eta PINa inora bidaltzen ez dira: lehena zure datuekin batera zifratuta gordetzen da, eta bigarrena inoiz ez da testu garbian gordetzen.</p>
 
-  <h2>3. Cómo borrarlo</h2>
+  <h2>3. Nola ezabatu</h2>
   <ul>
-    <li><strong>Desde la aplicación:</strong> puede borrar registros y adjuntos concretos, o vaciar toda la base de datos desde «Zona peligrosa» en la configuración.</li>
-    <li><strong>Desde el navegador:</strong> en la configuración de su navegador, borre los datos del sitio de NereApp («Borrar datos de navegación» → cookies y datos de sitios). Eso elimina localStorage, IndexedDB y la caché del service worker a la vez.</li>
-    <li><strong>Desinstalar la aplicación:</strong> si la tiene instalada como aplicación, desinstalarla y borrar los datos del sitio elimina todo lo almacenado.</li>
-    <li><strong>Copias de seguridad:</strong> los archivos de copia que usted guardó (por ejemplo en la carpeta NereappBakup) no se borran automáticamente: bórrelos usted desde su gestor de archivos si así lo desea. Nadie sin su código de copia puede leerlos.</li>
+    <li><strong>Aplikaziotik:</strong> erregistro eta erantsiak banaka bota ditzakezu, edo datu-base osoa hustu konfigurazioko «Arrisku-eremuan».</li>
+    <li><strong>Nabigatzailetik:</strong> nabigatzailearen ezarpenetan, ezabatu NereApp gunearen datuak («Nabigazio-datuak ezabatu» → cookieak eta guneen datuak). Horrek localStorage, IndexedDB eta service worker-en katxeaa batera ezabatzen ditu.</li>
+    <li><strong>Aplikazioa desinstalatzea:</strong> aplikazio gisa instalatuta baduzu, desinstalatzeak eta guneko datuak ezabatzeak gordetako guztia ezabatzen du.</li>
+    <li><strong>Babeskopiak:</strong> zuk gorde zituztun kopia-fitxategiak (adibidez, NereappBakup karpetan) ez dira automatikoki ezabatzen: zuk ezabatu itzazu zure fitxategi-kudeatzailetik nahi baduzu. Kopia-koderik gabe inork ezin ditu irakurri.</li>
   </ul>
+</section>
+<section data-l="fr" data-title="Cookies et stockage — NereApp" hidden>
+  <h2>1. Conclusion : ni bandeau ni consentement ne sont nécessaires</h2>
+  <p><strong>NereApp n'utilise aucun cookie</strong>, en aucun cas : elle ne pose aucun cookie HTTP (aucun en-tête <code>Set-Cookie</code>), n'utilise aucun cookie de suivi, d'analytique, de publicité ni d'aucune autre nature, et ne charge aucun ressource de tiers qui pourrait en poser.</p>
+  <p>Le stockage local qu'elle utilise (décrit ci-dessous) relève de <strong>l'exception légale de consentement</strong> de l'article 5.3 de la directive 2002/58/CE (directive ePrivacy) : le consentement n'est pas exigé lorsque le stockage ou l'accès est strictement nécessaire à <em>la fourniture d'un service de la société de l'information expressément demandé par l'utilisateur</em>. Tout ce que NereApp conserve est strictement nécessaire au service que vous demandez en l'utilisant : conserver vos registres chiffrés, vos fichiers joints, vos sauvegardes et vos préférences. Il n'existe aucun stockage à finalité d'analytique, de publicité ou de suivi, seul type qui justifierait un bandeau de consentement.</p>
+  <p>Par conséquent, <strong>l'application n'a besoin ni d'un avis relatif aux cookies ni d'un recueil de consentement</strong>, et voici pourquoi : aucun cookie n'est utilisé ; le stockage fonctionnel existant est indispensable au service expressément demandé (s'il était vidé, ce sont précisément les données que l'application existe pour conserver qui seraient perdues) ; et aucun tiers n'accède à l'appareil avec une finalité propre.</p>
+
+  <h2>2. Ce que l'application conserve exactement</h2>
+  <table>
+    <tr><th>Stockage</th><th>Contenu</th><th>Finalité</th></tr>
+    <tr><td>localStorage</td><td>Données chiffrées de l'application (profils, registres, réglages), langue choisie (<code>aesh_lang</code>), références d'état des sauvegardes</td><td>Fournir le service : conserver vos données sur votre appareil, chiffrées et disponibles hors connexion</td></tr>
+    <tr><td>IndexedDB</td><td>Fichiers joints chiffrés (images, PDF, audio) et identifiant interne du dossier de copies que vous avez autorisé</td><td>Conserver les fichiers trop volumineux pour le stockage local et pouvoir écrire les copies dans votre dossier</td></tr>
+    <tr><td>Cache du service worker (Cache API)</td><td>Les fichiers de l'application elle-même (interface, icônes, manifest)</td><td>Permettre le fonctionnement hors connexion et l'installation comme application</td></tr>
+    <tr><td>Téléchargements</td><td>Sauvegardes chiffrées et PDF que vous générez ou téléchargez</td><td>Créés uniquement à votre demande, dans les dossiers que vous indiquez</td></tr>
+  </table>
+  <p>Le code de copie et le code PIN ne sont envoyés nulle part : le premier est conservé chiffré avec vos données, le second n'est jamais stocké en clair.</p>
+
+  <h2>3. Comment tout effacer</h2>
+  <ul>
+    <li><strong>Depuis l'application :</strong> supprimez des registres et des fichiers joints un par un, ou videz toute la base depuis la « Zone dangereuse » de la configuration.</li>
+    <li><strong>Depuis le navigateur :</strong> dans les réglages de votre navigateur, effacez les données du site NereApp (« Effacer les données de navigation » → cookies et données de sites). Cela supprime d'un coup le localStorage, l'IndexedDB et le cache du service worker.</li>
+    <li><strong>Désinstaller l'application :</strong> si vous l'avez installée comme application, la désinstaller et effacer les données du site supprime tout ce qui était conservé.</li>
+    <li><strong>Sauvegardes :</strong> les fichiers de copie que vous avez enregistrés (par exemple dans le dossier NereappBakup) ne sont pas effacés automatiquement : supprimez-les vous-même depuis votre gestionnaire de fichiers si vous le souhaitez. Personne ne peut les lire sans votre code de copie.</li>
+  </ul>
+</section>
 </main>
 <footer>
   <nav>
-    <a href="privacidad.html">Privacidad</a>
-    <a href="terminos.html">Términos de uso</a>
-    <a href="cookies.html">Cookies y almacenamiento</a>
-    <a href="transparencia.html">Transparencia</a>
-    <a href="licencias.html">Licencias</a>
+    <a href="privacidad.html" data-page="privacidad.html" data-eu="Pribatutasuna" data-fr="Confidentialité">Pribatutasuna</a>
+    <a href="terminos.html" data-page="terminos.html" data-eu="Erabilera-baldintzak" data-fr="Conditions d'utilisation">Erabilera-baldintzak</a>
+    <a href="cookies.html" data-page="cookies.html" data-eu="Cookieak eta biltegiratzea" data-fr="Cookies et stockage">Cookieak eta biltegiratzea</a>
+    <a href="transparencia.html" data-page="transparencia.html" data-eu="Gardentasuna" data-fr="Transparence">Gardentasuna</a>
+    <a href="licencias.html" data-page="licencias.html" data-eu="Lizentziak" data-fr="Licences">Lizentziak</a>
   </nav>
-  <p>Copyright © 2026 NereaApp — Todos los derechos reservados</p>
+  <p id="copyright" data-eu="Copyright © 2026 NereaApp — Eskubide guztiak erreserbaturik" data-fr="Copyright © 2026 NereaApp — Tous droits réservés">Copyright © 2026 NereaApp — Eskubide guztiak erreserbaturik</p>
 </footer>
+<script>
+(function () {
+  var LANGS = ['eu', 'fr'];
+  function initialLang() {
+    var p = new URLSearchParams(location.search).get('l');
+    if (p && LANGS.indexOf(p) !== -1) return p;
+    try { var s = localStorage.getItem('aesh_lang'); if (s && LANGS.indexOf(s) !== -1) return s; } catch (e) {}
+    var n = (navigator.language || '').slice(0, 2).toLowerCase();
+    if (n === 'fr') return 'fr';
+    return 'eu';
+  }
+  var lang = initialLang();
+  function apply() {
+    document.documentElement.lang = lang;
+    var sec = document.querySelector('section[data-l="' + lang + '"]');
+    if (sec) document.title = sec.getAttribute('data-title');
+    document.querySelectorAll('section[data-l]').forEach(function (s) { s.hidden = s.getAttribute('data-l') !== lang; });
+    document.querySelectorAll('#langBar button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.l === lang ? 'true' : 'false'); });
+    document.querySelectorAll('a[data-page]').forEach(function (a) {
+      a.href = a.getAttribute('data-page') + '?l=' + lang;
+      a.textContent = lang === 'eu' ? a.getAttribute('data-eu') : a.getAttribute('data-fr');
+    });
+    var c = document.getElementById('copyright');
+    if (c) c.textContent = lang === 'eu' ? c.getAttribute('data-eu') : c.getAttribute('data-fr');
+  }
+  document.querySelectorAll('#langBar button').forEach(function (b) {
+    b.addEventListener('click', function () { lang = b.dataset.l; apply(); });
+  });
+  apply();
+})();
+</script>
 </body>
 </html>
