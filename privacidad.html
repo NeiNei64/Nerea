@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Política de privacidad de NereApp, la aplicación de registro diario para AESH.">
+<title>Privacidad — NereApp</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.65; color: #1f2937; background: #f8fafc; margin: 0; }
+  header { background: #1d6fb8; color: #fff; padding: 1.5rem 1rem; }
+  header h1 { max-width: 56rem; margin: 0 auto; font-size: 1.5rem; }
+  header p { max-width: 56rem; margin: .25rem auto 0; font-size: .9rem; color: #dbeafe; }
+  main { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 2rem; background: #fff; }
+  h2 { font-size: 1.15rem; margin: 2rem 0 .5rem; color: #1e40af; }
+  ul, ol { padding-left: 1.4rem; }
+  li { margin: .3rem 0; }
+  table { border-collapse: collapse; width: 100%; margin: .5rem 0; }
+  th, td { border: 1px solid #d1d5db; padding: .5rem; text-align: left; vertical-align: top; }
+  th { background: #eff6ff; }
+  code { background: #f3f4f6; padding: 0 .3rem; border-radius: 4px; font-size: .9em; }
+  footer { max-width: 56rem; margin: 0 auto; padding: 1rem 1rem 2rem; color: #4b5563; font-size: .85rem; }
+  footer nav a { color: #1d4ed8; margin-right: .75rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Política de privacidad</h1>
+  <p>NereApp — Registro diario para AESH</p>
+</header>
+<main>
+  <p>Esta página explica, de forma clara y verificable en el propio funcionamiento de la aplicación, qué datos trata NereApp, dónde se guardan, cuándo salen del dispositivo y qué NO hace la aplicación.</p>
+
+  <h2>1. Qué es NereApp</h2>
+  <p>NereApp es una herramienta de registro diario para personal de apoyo escolar (AESH / ASEM). Funciona íntegramente en su navegador: no hay servidores propios de la aplicación, no hay cuentas de usuario y no existe ningún envío de datos a ningún servicio remoto.</p>
+
+  <h2>2. Qué datos se guardan y dónde</h2>
+  <p>Todos los datos que introduce permanecen en su dispositivo, cifrados:</p>
+  <table>
+    <tr><th>Dato</th><th>Dónde se guarda</th><th>Protección</th></tr>
+    <tr><td>Perfiles de alumnos y registros diarios</td><td>Almacenamiento local del navegador (localStorage)</td><td>Cifrados con AES-GCM de 256 bits; la clave se protege con su PIN (6 a 12 cifras) mediante derivación PBKDF2 (600.000 iteraciones)</td></tr>
+    <tr><td>Archivos adjuntos (imágenes, PDF, audio)</td><td>Base de datos IndexedDB del navegador</td><td>Cifrados con el mismo sistema</td></tr>
+    <tr><td>Preferencias (idioma, estado de copias, carpeta de copias elegida)</td><td>localStorage e IndexedDB</td><td>Sin contenido personal, salvo la referencia a la carpeta que usted elija</td></tr>
+    <tr><td>Copias de seguridad</td><td>Únicamente en la carpeta de su dispositivo que usted selecciona (carpeta NereappBakup) o en los archivos que usted descarga</td><td>Cifradas; se descifran con su código de copia</td></tr>
+  </table>
+
+  <h2>3. Qué datos salen del dispositivo y cuándo</h2>
+  <p>Nunca de forma automática. Ningún dato sale de su dispositivo salvo que usted lo decida expresamente, y en ese caso solo hacia destinos que usted elige:</p>
+  <ul>
+    <li>Al <strong>descargar</strong> una copia de seguridad o un PDF generado: el archivo se guarda donde usted indique.</li>
+    <li>Al <strong>compartir</strong> un PDF mediante la hoja de compartir del sistema: usted elige la aplicación de destino.</li>
+    <li>Al <strong>copiar</strong> el código de copia al portapapeles.</li>
+    <li>Las <strong>copias automáticas</strong> se escriben solo en la carpeta que usted autorizó en su propio dispositivo.</li>
+  </ul>
+
+  <h2>4. Permisos del dispositivo que pide la aplicación</h2>
+  <p>Estos son todos los permisos que NereApp puede solicitar, comprobables en el código de la aplicación:</p>
+  <table>
+    <tr><th>Permiso</th><th>Cuándo</th><th>Para qué</th></tr>
+    <tr><td>Acceso a carpeta (solo lectura y escritura en la carpeta elegida)</td><td>Solo si usted pulsa «Elegir carpeta» en la configuración de copias</td><td>Guardar las copias de seguridad cifradas en la carpeta NereappBakup que usted selecciona. Es opcional: sin este permiso la aplicación funciona y las copias se descargan manualmente</td></tr>
+    <tr><td>Portapapeles (escritura)</td><td>Solo cuando usted pulsa el botón de copiar</td><td>Copiar el código de copia para guardarlo usted donde prefiera</td></tr>
+    <tr><td>Hoja de compartir del sistema</td><td>Solo cuando usted comparte un PDF</td><td>Entregar el archivo a la aplicación que usted elija (visor, correo, etc.)</td></tr>
+  </table>
+  <p>NereApp <strong>no</strong> solicita ubicación, cámara, micrófono, notificaciones ni ningún otro permiso.</p>
+
+  <h2>5. Qué NO hace la aplicación</h2>
+  <ul>
+    <li>No crea cuentas de usuario ni pide datos de registro.</li>
+    <li>No envía datos a ningún servidor: no hay backend ni sincronización en la nube.</li>
+    <li>No utiliza analítica, telemetría ni seguimiento de ningún tipo.</li>
+    <li>No muestra publicidad ni contiene enlaces promocionales.</li>
+    <li>No vende, cede ni comparte datos con terceros.</li>
+    <li>No utiliza cookies (ver la página «Cookies y almacenamiento»).</li>
+    <li>No accede a datos de otras aplicaciones de su dispositivo.</li>
+  </ul>
+
+  <h2>6. Derechos del usuario</h2>
+  <p>Como los datos nunca salen de su dispositivo y no existen titulares de datos frente a la aplicación, el control total es suyo en todo momento:</p>
+  <ul>
+    <li><strong>Acceso y rectificación:</strong> todos los datos son visibles y editables desde la propia aplicación.</li>
+    <li><strong>Portabilidad:</strong> puede descargar copias de seguridad cifradas (o de prueba, legibles) cuando quiera desde la configuración.</li>
+    <li><strong>Supresión:</strong> puede borrar registros y adjuntos concretos, vaciar la base de datos completa desde «Zona peligrosa» en la configuración, borrar los datos del sitio en la configuración de su navegador, o desinstalar la aplicación. Con cualquiera de estas acciones los datos desaparecen de su dispositivo, porque no existen copias en ningún otro sitio (salvo las copias de seguridad que usted haya guardado, que solo usted puede descifrar).</li>
+    <li><strong>Retirada del permiso de carpeta:</strong> puede revocar en cualquier momento el acceso a la carpeta de copias desde su navegador.</li>
+  </ul>
+
+  <h2>7. Responsabilidad sobre los datos de terceros</h2>
+  <p>Los registros pueden contener datos personales de alumnos menores de edad. La aplicación es una herramienta de trabajo: quien la utiliza es responsable de tratar esos datos conforme a la normativa de protección de datos y a los deberes de confidencialidad de su puesto. La aplicación ayuda a cumplirlos manteniendo todos los datos cifrados en el dispositivo y sin enviarlos a nadie.</p>
+
+  <h2>8. Conservación</h2>
+  <p>Los datos se conservan en su dispositivo hasta que usted los borra. No hay plazos de conservación impuestos por la aplicación ni copias ocultas.</p>
+</main>
+<footer>
+  <nav>
+    <a href="privacidad.html">Privacidad</a>
+    <a href="terminos.html">Términos de uso</a>
+    <a href="cookies.html">Cookies y almacenamiento</a>
+    <a href="transparencia.html">Transparencia</a>
+    <a href="licencias.html">Licencias</a>
+  </nav>
+  <p>Copyright © 2026 NereaApp — Todos los derechos reservados</p>
+</footer>
+</body>
+</html>
