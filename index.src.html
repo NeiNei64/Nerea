@@ -5093,10 +5093,6 @@ if (dropZone) {
 
 async function handleAttachmentFile(file) {
   if (!activeStudent) { alert(t('noStudentSelected')); return; }
-  if (!SAFE_ATT_MIMES.includes(String(file.type).toLowerCase())) {
-    alert(lang === 'eu' ? 'Fitxategi mota hau ez da onartzen (PDF edo irudia soilik).' : 'Ce type de fichier n’est pas accepté (PDF ou image uniquement).');
-    return;
-  }
   if (file.size > ATTACHMENT_MAX_BYTES) {
     pendingAttachmentFile = file;
     document.getElementById('largeFileModalText').textContent = t('fileTooLargeBody') + ` (${formatBytes(file.size)})`;
@@ -5287,7 +5283,7 @@ function openFileViewer(attId) {
   }
 
   if (file.url) {
-    if (isSafeUrl(file.url)) window.open(file.url, '_blank', 'noopener,noreferrer');
+    window.open(file.url, '_blank', 'noopener');
     return;
   }
 
@@ -5307,9 +5303,7 @@ function openFileViewer(attId) {
     return;
   }
 
-  // El tipo real es el del blob (derivado del dataUrl), nunca el declarado en el JSON
-  let mime = blob ? String(blob.type || '').toLowerCase() : 'application/octet-stream';
-  if (!SAFE_ATT_MIMES.includes(mime)) mime = 'application/octet-stream';
+  const mime = file.mime || (blob ? blob.type : 'application/octet-stream');
 
   if (mime.startsWith('image/') && blob) {
     const url = URL.createObjectURL(blob);
@@ -5353,7 +5347,7 @@ function openFileViewer(attId) {
           catch (e) { if (e && e.name !== 'AbortError') console.warn('share', e); }
         }));
       }
-      wrap.appendChild(mkBtn('👁️ ' + (lang === 'eu' ? 'Ireki' : 'Ouvrir'), '#047857', () => {
+      wrap.appendChild(mkBtn('👁️ ' + (lang === 'eu' ? 'Ireki' : 'Ouvrir'), '#059669', () => {
         const w2 = window.open(url, '_blank');
         if (!w2) { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
       }));
@@ -5365,8 +5359,6 @@ function openFileViewer(attId) {
     } else {
       const iframe = document.createElement('iframe');
       iframe.src = url;
-      iframe.setAttribute('sandbox', '');
-      iframe.setAttribute('referrerpolicy', 'no-referrer');
       iframe.title = file.name;
       body.style.background = '#fff';
       body.appendChild(iframe);
@@ -7022,18 +7014,13 @@ function describeBackup(d) {
     try {
       const data = await readBackupText(await file.text()); if (!data) return;
       const info = describeBackup(data);
-      const replace = confirm(LX(`Babeskopia: ${info.students} ikasle, ${info.incidentsOk} erregistro.\n\nOK = ORDEZKATU datu guztiak (aurretik kopia bat deskargatuko da)\nUtzi = lehendik daudenekin BATERATU`,
-        `Sauvegarde : ${info.students} élève(s), ${info.incidentsOk} registre(s).\n\nOK = REMPLACER toutes les données (une copie sera d’abord téléchargée)\nAnnuler = FUSIONNER avec l’existant`));
+      const replace = confirm(LX(`Babeskopia: ${info.students} ikasle, ${info.incidentsOk} erregistro.\n\nOK = ORDEZKATU datu guztiak\nUtzi = lehendik daudenekin BATERATU`,
+        `Sauvegarde : ${info.students} élève(s), ${info.incidentsOk} registre(s).\n\nOK = REMPLACER toutes les données\nAnnuler = FUSIONNER avec l’existant`));
       if (!replace) {
         if (!confirm(t('restoreConfirm'))) return;
         await mergeBackup(data); renameEuWords(); applyLang(); renderHomeStudents(); return;
       }
-      // 1) instantánea de lo actual (siempre, antes de tocar nada)
-      const snap = JSON.stringify(await buildBackupObject());
-      const su = URL.createObjectURL(new Blob([snap], { type: 'application/json' }));
-      const sa = document.createElement('a'); sa.href = su; sa.download = `nereapp_antes_de_reemplazar_${Date.now()}.json`; sa.click(); setTimeout(() => URL.revokeObjectURL(su), 2000);
-      if (!confirm(LX('Kopia deskargatu da. Jarraitu ordezkatzearekin?', 'Copie téléchargée. Continuer le remplacement ?'))) return;
-      // 2) se guarda cifrada como pendiente, se vacía y se recarga; la restauración se aplica al desbloquear
+      // se guarda cifrada como pendiente, se vacía y se recarga; la restauración se aplica al desbloquear
       appStore.setItem('__pending_restore', JSON.stringify(sanitizeBackup(data)));
       await appStore.flush();
       appStore.keys().filter(k => !['__pending_restore', KEY_BK_PW, KEY_FOLDER_LAST].includes(k)).forEach(k => appStore.removeItem(k));
