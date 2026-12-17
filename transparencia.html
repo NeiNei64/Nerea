@@ -50,14 +50,16 @@
   <p>Ez dago irrearlik mota guztietan: ez bannerrik, ez tarteko iragarpenik, ez esteka babesturik, ez promozio-edukirik.</p>
 
   <h2>3. Analitika eta telemetria</h2>
-  <p>Ez dago analitikarik, ez erabilera-estatistikarik, ez telemetriarik, ez inori bidalitako erroreen berri-ematerik. Aplikazioak ez du sare-konexiorik egiten bere burua lehen aldiz deskargatzeko izan ezik; horretatik aurrera konexiorik gabe funtzionatzen du.</p>
+  <p>NereApp-ek trafiko-neurketa agregatu bakarra erabiltzen du: <strong>Cloudflare Web Analytics</strong>. Horri esker jakin daiteke zenbat bisita eta orri-ikustaldi dituen aplikazioak, modu globalean eta inor identifikatu gabe. Neurketa hori <strong>cookie-gabe</strong> da: ez du cookie HTTP bakar bat ezartzen, ez du norbanakorik identifikatzen, ez du profilik sortzen eta ez du ikusten ez bidaltzen aplikazioan sartzen den edo bertan sortzen den ezer (erregistroak, ikasleak, erantsiak, babeskopiak...).</p>
+  <p>Identifikagaitza eta agregatua denez, neurketa hori ez da analitika-cookietzat hartzen eta <strong>ez du baimenik eskatzen</strong> (2002/58/EE Zuzentaraua, ePrivacy). Tratamendua EBko 2016/679 Araudiaren (RGPD) 6.1(f) artikuluko interes legitimoan oinarritzen da (aplikazioaren erabilera anonimoa ezagutzea, hura hobetzeko), eta Cloudflare da tratamendu-arduraduna. Neurketa horren harira ez da ezer gordetzen zure gailuan.</p>
+  <p>Beste telemetriarik ez dago: ez dago errore automatikoen berriematerik, ez barne-erabilera-estatistikarik, eta aplikazioak ez du beste inolako sare-konexiorik egiten bere burua eta baliabide estatikoak deskargatzeko izan ezik.</p>
 
   <h2>4. Datuen salmenta edo uztea</h2>
   <p>Ez dira datuak salten, uzten, alokatzen ez partekatzen inorekin, aplikazioak ez duelako daturik biltzen zerbitzari batean: dena zifratuta gordetzen da zure gailuan, eta zuk bakarrik irakur eta erabaki dezake zer egin harekin.</p>
 
   <h2>5. Hirugarrenen zerbitzuak</h2>
   <p>NereApp-ek <strong>ez ditu erabiltzen hirugarrenen urruneko zerbitzuak</strong>: ez ditu liburutegiak CDN-etik kargatzen, ez ditu kanpo letra-tipoak erabiltzen, ez ditu kanpo APIetara deirik egiten eta ez ditu jarraipen-elementurik sartzen. Erabiltzen dituen hirugarrenen osagai guztiak (grafika-, PDF- eta estilo-bibliotekak) aplikazioaren fitxategien barruan daude eta zure nabigatzailean exekutatzen dira inorekin kontaktatu gabe. Bere titulartasuna eta lizentziak <a href="licencias.html" data-page="licencias.html" data-eu="Lizentziak" data-fr="Licences" style="color:#1d4ed8">Lizentziak</a> orrian xehatzen dira.</p>
-  <p>Inplikatutako zerbitzu bakarra da aplikazioa lehen aldiz deskargatzen den webeko ostatua (edo eguneratze bat dagoenean); ostatu horrek aplikazioaren fitxategi publikoak besterik ez ditu zerbitzatzen, eta ez du zure daturik jasotzen.</p>
+  <p>Inplikatutako urruneko zerbitzuak bi dira: aplikazioaren fitxategiak zerbitzatzen dituen ostatua (zure daturik jaso gabe) eta 3. puntuan deskribatutako trafiko-neurketa (Cloudflare Web Analytics, agregatua eta cookie-gabe). Ez dago bestelako hirugarrenen zerbitzurik.</p>
 </section>
 <section data-l="fr" data-title="Transparence — NereApp" hidden>
   <p>Cette page déclare clairement de quoi vit l'application, quels intérêts économiques se trouvent derrière et quelles relations elle entretient avec des tiers.</p>
@@ -69,14 +71,16 @@
   <p>Il n'y a aucune publicité d'aucune sorte : ni bannières, ni annonces interstitielles, ni liens sponsorisés, ni contenu promotionnel.</p>
 
   <h2>3. Analytique et télémétrie</h2>
-  <p>Pas d'analytique, pas de statistiques d'usage, pas de télémétrie, aucun rapport d'erreur envoyé à qui que ce soit. L'application n'effectue aucune connexion réseau au-delà de son propre premier téléchargement ; ensuite, elle fonctionne hors connexion.</p>
+  <p>NereApp utilise une seule mesure de trafic agrégée : <strong>Cloudflare Web Analytics</strong>. Elle permet de connaître globalement, sans identifier personne, le nombre de visites et de pages vues de l'application. Cette mesure se fait <strong>sans cookies</strong> : aucun cookie HTTP n'est déposé, aucun individu n'est identifié, aucun profil n'est créé, et rien de ce qui est saisi ou créé dans l'application (registres, élèves, fichiers joints, sauvegardes...) n'est vu ni transmis.</p>
+  <p>Étant agrégée et non identifiante, cette mesure n'est pas considérée comme un cookie analytique et <strong>ne requiert pas de consentement</strong> (directive 2002/58/CE, ePrivacy). Le traitement repose sur l'intérêt légitime de l'article 6.1(f) du RGPD (règlement UE 2016/679) — connaître l'usage anonyme de l'application pour l'améliorer —, Cloudflare étant le responsable du traitement. Cette mesure ne stocke rien sur votre appareil.</p>
+  <p>Il n'existe aucune autre télémétrie : pas de rapport automatique d'erreurs, pas de statistiques d'usage internes, et l'application n'effectue aucune autre connexion réseau que le téléchargement de ses propres fichiers statiques.</p>
 
   <h2>4. Vente ou cession de données</h2>
   <p>Aucune donnée n'est vendue, cédée, louée ni partagée avec quiconque, car l'application ne collecte aucune donnée sur un serveur : tout reste chiffré sur votre appareil, et vous seul pouvez le lire et décider quoi en faire.</p>
 
   <h2>5. Services de tiers</h2>
   <p>NereApp <strong>n'utilise aucun service de tiers distant</strong> : elle ne charge aucune bibliothèque depuis un CDN, n'utilise aucune police externe, n'appelle aucune API externe et n'incorpore aucun traceur. Tous les composants de tiers qu'elle emploie (bibliothèques de graphiques, de génération de PDF et de styles) sont inclus dans les propres fichiers de l'application et s'exécutent dans votre navigateur sans contacter personne. Leur titularité et leurs licences sont détaillées sur la page <a href="licencias.html" data-page="licencias.html" data-eu="Lizentziak" data-fr="Licences" style="color:#1d4ed8">Licences</a>.</p>
-  <p>Le seul service impliqué est l'hébergement web depuis lequel votre navigateur télécharge l'application la première fois (ou lorsqu'une mise à jour existe) ; cet hébergement sert uniquement les fichiers publics de l'application et ne reçoit aucune donnée de votre part.</p>
+  <p>Deux services distants sont impliqués : l'hébergement web qui sert les fichiers de l'application (sans recevoir de données de votre part) et la mesure de trafic décrite au point 3 (Cloudflare Web Analytics, agrégée et sans cookies). Il n'existe aucun autre service de tiers.</p>
 </section>
 </main>
 <footer>
