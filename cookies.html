@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Cookies y almacenamiento local en NereApp: qué se guarda, por qué no se necesita consentimiento y cómo borrarlo.">
+<title>Cookies y almacenamiento — NereApp</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.65; color: #1f2937; background: #f8fafc; margin: 0; }
+  header { background: #1d6fb8; color: #fff; padding: 1.5rem 1rem; }
+  header h1 { max-width: 56rem; margin: 0 auto; font-size: 1.5rem; }
+  header p { max-width: 56rem; margin: .25rem auto 0; font-size: .9rem; color: #dbeafe; }
+  main { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 2rem; background: #fff; }
+  h2 { font-size: 1.15rem; margin: 2rem 0 .5rem; color: #1e40af; }
+  ul, ol { padding-left: 1.4rem; }
+  li { margin: .3rem 0; }
+  table { border-collapse: collapse; width: 100%; margin: .5rem 0; }
+  th, td { border: 1px solid #d1d5db; padding: .5rem; text-align: left; vertical-align: top; }
+  th { background: #eff6ff; }
+  code { background: #f3f4f6; padding: 0 .3rem; border-radius: 4px; font-size: .9em; }
+  footer { max-width: 56rem; margin: 0 auto; padding: 1rem 1rem 2rem; color: #4b5563; font-size: .85rem; }
+  footer nav a { color: #1d4ed8; margin-right: .75rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Cookies y almacenamiento</h1>
+  <p>NereApp — Registro diario para AESH</p>
+</header>
+<main>
+  <h2>1. Conclusión: no se necesita aviso ni consentimiento de cookies</h2>
+  <p><strong>NereApp no utiliza cookies</strong> en ningún caso: no establece ninguna cookie HTTP (ninguna cabecera <code>Set-Cookie</code>), no utiliza cookies de seguimiento, de analítica, de publicidad ni de ningún otro tipo, ni carga recursos de terceros que pudieran establecerlas.</p>
+  <p>El almacenamiento local que utiliza (descrito a continuación) queda dentro de la <strong>excepción legal de consentimiento</strong> del artículo 5.3 de la Directiva 2002/58/CE (directiva ePrivacy), incorporada a los ordenamientos europeo, español y francés: no se exige consentimiento cuando el almacenamiento o acceso responde a la <em>ejecución de la prestación de un servicio de la sociedad de la información solicitado expresamente por el usuario</em>. Todo lo que NereApp guarda es estrictamente necesario para prestar el servicio que usted pide al usarla: conservar sus registros cifrados, sus adjuntos, sus copias de seguridad y sus preferencias. No hay almacenamiento orientado a analítica, publicidad o seguimiento, que es el que motivaría un banner de consentimiento.</p>
+  <p>Por tanto, <strong>la aplicación no necesita aviso de cookies ni solicitud de consentimiento</strong>, y así lo razona: no hay cookies; el almacenamiento funcional existente es indispensable para el servicio solicitado expresamente (si se vaciara, se perderían precisamente los datos que la aplicación existe para guardar); y no existen terceros que accedan al dispositivo con finalidad propia.</p>
+
+  <h2>2. Qué guarda exactamente la aplicación</h2>
+  <table>
+    <tr><th>Almacén</th><th>Contenido</th><th>Finalidad</th></tr>
+    <tr><td>localStorage</td><td>Datos de la aplicación cifrados (perfiles, registros, ajustes), idioma elegido (<code>aesh_lang</code>), referencias de estado de las copias de seguridad</td><td>Prestar el servicio: conservar sus datos en el dispositivo, de forma cifrada y disponible sin conexión</td></tr>
+    <tr><td>IndexedDB</td><td>Archivos adjuntos cifrados (imágenes, PDF, audio) y el identificador interno de la carpeta de copias que usted autorizó</td><td>Guardar archivos que exceden del tamaño del almacenamiento local y poder escribir copias en su carpeta</td></tr>
+    <tr><td>Caché del service worker (Cache API)</td><td>Los archivos de la propia aplicación (interfaz, iconos, manifest)</td><td>Permitir que la aplicación funcione sin conexión y se instale como aplicación</td></tr>
+    <tr><td>Descargas</td><td>Copias de seguridad cifradas y PDF que usted genera o descarga</td><td>Solo se crean cuando usted lo pide, en las carpetas que usted indique</td></tr>
+  </table>
+  <p>El código de copia y el PIN no se envían a ningún sitio: el primero se guarda cifrado junto a sus datos y el segundo no se almacena nunca en claro.</p>
+
+  <h2>3. Cómo borrarlo</h2>
+  <ul>
+    <li><strong>Desde la aplicación:</strong> puede borrar registros y adjuntos concretos, o vaciar toda la base de datos desde «Zona peligrosa» en la configuración.</li>
+    <li><strong>Desde el navegador:</strong> en la configuración de su navegador, borre los datos del sitio de NereApp («Borrar datos de navegación» → cookies y datos de sitios). Eso elimina localStorage, IndexedDB y la caché del service worker a la vez.</li>
+    <li><strong>Desinstalar la aplicación:</strong> si la tiene instalada como aplicación, desinstalarla y borrar los datos del sitio elimina todo lo almacenado.</li>
+    <li><strong>Copias de seguridad:</strong> los archivos de copia que usted guardó (por ejemplo en la carpeta NereappBakup) no se borran automáticamente: bórrelos usted desde su gestor de archivos si así lo desea. Nadie sin su código de copia puede leerlos.</li>
+  </ul>
+</main>
+<footer>
+  <nav>
+    <a href="privacidad.html">Privacidad</a>
+    <a href="terminos.html">Términos de uso</a>
+    <a href="cookies.html">Cookies y almacenamiento</a>
+    <a href="transparencia.html">Transparencia</a>
+    <a href="licencias.html">Licencias</a>
+  </nav>
+  <p>Copyright © 2026 NereaApp — Todos los derechos reservados</p>
+</footer>
+</body>
+</html>
