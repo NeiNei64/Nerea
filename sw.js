@@ -62,7 +62,7 @@ self.addEventListener('fetch', (event) => {
 
   // Resto: caché primero, luego red
   event.respondWith(
-    caches.match(req).then((cached) => {
+    caches.match(req, { ignoreSearch: true }).then((cached) => {
       if (cached) return cached;
       return fetch(req).then(async (res) => {
         if (res && res.ok) {
