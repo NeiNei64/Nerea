@@ -1956,7 +1956,7 @@ const I18N = {
     showAll: "Denak ikusi",
     showFewer: "Gutxiago ikusi",
     favourite: "Gogokoa",
-    pending: "Osatzeke",
+    pending: "Osatzeko",
     completeNow: "Osatu",
     profileEmpty: "Oraindik aukeratu gabe. Sakatu erregistroa egokitzeko.",
     profileChosen: "Erregistroa profil honetara egokituta.",
@@ -6703,7 +6703,7 @@ function renderHomeStats() {
   const tile = (ic, n, label, cls) => `<div class="stat-tile"><div class="si ${cls}">${icon(ic)}</div><div><div class="n">${n}</div><div class="l">${label}</div></div></div>`;
   el.innerHTML = tile('users', students.length, tx('Ikasleak', 'Élèves'), '')
     + tile('chart', week, tx('Aste honetako erregistroak', 'Registres cette semaine'), 't')
-    + tile('clock', pend, tx('Osatzeke daudenak', 'À compléter'), 'a');
+    + tile('clock', pend, tx('Osatzeko daudenak', 'À compléter'), 'a');
 }
 
 /* ---------- ficha del alumno: avatar, datos y cifras ---------- */
