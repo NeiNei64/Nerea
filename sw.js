@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nereapp-cache-v15';
+const CACHE_NAME = 'nereapp-cache-v16';
 
 const ASSETS_TO_CACHE = [
   './',
@@ -53,6 +53,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
+  if (req.url.indexOf('cloudflareinsights.com') !== -1) return;
 
   // Navegaciones: red primero, caché solo si no hay conexión
   if (req.mode === 'navigate') {
