@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Registro de coparentalidad</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div>
+      <h1>Registro de coparentalidad</h1>
+      <p class="subtitle">Registro personal y probatorio &middot; almacenamiento local</p>
+    </div>
+    <div class="topbar-actions">
+      <button id="btnInforme" class="btn btn-primary" type="button">Generar informe / Exportar</button>
+      <button id="btnBackup" class="btn" type="button">Copia de seguridad</button>
+    </div>
+  </div>
+</header>
+
+<div id="sampleBanner" class="banner hidden">
+  <span>Estás viendo <strong>datos de ejemplo ficticios</strong> para probar la aplicación.</span>
+  <button id="btnBorrarEjemplo" class="btn btn-sm" type="button">Borrar datos de ejemplo</button>
+</div>
+
+<nav class="tabs" id="tabs" aria-label="Secciones">
+  <button class="tab" data-tab="panel" type="button"><span class="tab-ico">📊</span><span class="tab-lbl">Panel</span></button>
+  <button class="tab" data-tab="calendario" type="button"><span class="tab-ico">📅</span><span class="tab-lbl">Calendario</span></button>
+  <button class="tab" data-tab="escuela" type="button"><span class="tab-ico">🏫</span><span class="tab-lbl">Escuela</span></button>
+  <button class="tab" data-tab="gastos" type="button"><span class="tab-ico">€</span><span class="tab-lbl">Gastos</span></button>
+  <button class="tab" data-tab="incidencias" type="button"><span class="tab-ico">📵</span><span class="tab-lbl">Llamadas</span></button>
+  <button class="tab" data-tab="redes" type="button"><span class="tab-ico">▶️</span><span class="tab-lbl">Redes</span></button>
+  <button class="tab" data-tab="mensajes" type="button"><span class="tab-ico">✉️</span><span class="tab-lbl">Mensajes</span></button>
+  <button class="tab" data-tab="ajustes" type="button"><span class="tab-ico">⚙️</span><span class="tab-lbl">Ajustes</span></button>
+</nav>
+
+<main id="main"></main>
+
+<button class="fab" id="fab" type="button" aria-label="Añadir registro">＋</button>
+
+<div id="modalRoot"></div>
+
+<script src="js/db.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/views.js"></script>
+<script src="js/informe.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
